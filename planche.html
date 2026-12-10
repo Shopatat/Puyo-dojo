@@ -176,8 +176,20 @@ const CN = { 1: 'rouge', 2: 'vert', 3: 'bleu', 4: 'jaune', 9: 'Ojama' };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let gid = 0;
 function defs() { return `<defs>${[1, 2, 3, 4, 9].map(c => `<radialGradient id="g${c}" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="${COL[c]}"/><stop offset="1" stop-color="${shade(COL[c], 0.72)}"/></radialGradient>`).join('')}</defs>`; }
-function mochiD(x, y, r) { const X = n => (x + n * r).toFixed(1), Y = n => (y + n * r).toFixed(1);
-  return `M${X(0)} ${Y(-1.02)}C${X(0.2)} ${Y(-0.92)} ${X(0.98)} ${Y(-0.5)} ${X(1.02)} ${Y(0.18)}C${X(1.05)} ${Y(0.74)} ${X(0.72)} ${Y(0.97)} ${X(0)} ${Y(0.97)}C${X(-0.72)} ${Y(0.97)} ${X(-1.05)} ${Y(0.74)} ${X(-1.02)} ${Y(0.18)}C${X(-0.98)} ${Y(-0.5)} ${X(-0.2)} ${Y(-0.92)} ${X(0)} ${Y(-1.02)}Z`; }
+// silhouettes par couleur, en unités de rayon : chaque couleur a son caractère (dessins originaux)
+// rouge fonceur : goutte haute à pointe vive · vert curieux : bulle bien ronde · bleu zen : mochi bas et large
+// jaune rigolo : haricot à deux petites bosses · violet rêveur : goutte à pointe recourbée · Ojama : galet rond
+const SHAPES = {
+  1: [['M', 0, -1.08], ['C', 0.16, -0.95, 0.98, -0.52, 1.02, 0.18], ['C', 1.05, 0.74, 0.72, 0.97, 0, 0.97], ['C', -0.72, 0.97, -1.05, 0.74, -1.02, 0.18], ['C', -0.98, -0.52, -0.16, -0.95, 0, -1.08]],
+  2: [['M', 0, -0.98], ['C', 0.6, -0.98, 1.03, -0.55, 1.03, 0.02], ['C', 1.03, 0.62, 0.62, 0.97, 0, 0.97], ['C', -0.62, 0.97, -1.03, 0.62, -1.03, 0.02], ['C', -1.03, -0.55, -0.6, -0.98, 0, -0.98]],
+  3: [['M', -0.72, 0.96], ['L', 0.72, 0.96], ['C', 1.0, 0.96, 1.05, 0.62, 1.04, 0.28], ['C', 1.02, -0.42, 0.62, -0.84, 0, -0.84], ['C', -0.62, -0.84, -1.02, -0.42, -1.04, 0.28], ['C', -1.05, 0.62, -1.0, 0.96, -0.72, 0.96]],
+  4: [['M', 0, 0.97], ['C', -0.72, 0.97, -1.05, 0.7, -1.03, 0.12], ['C', -1.0, -0.5, -0.8, -0.98, -0.42, -0.98], ['C', -0.18, -0.98, -0.1, -0.76, 0, -0.76], ['C', 0.1, -0.76, 0.18, -0.98, 0.42, -0.98], ['C', 0.8, -0.98, 1.0, -0.5, 1.03, 0.12], ['C', 1.05, 0.7, 0.72, 0.97, 0, 0.97]],
+  5: [['M', 0.18, -1.05], ['C', 0.05, -0.9, 0.98, -0.5, 1.02, 0.18], ['C', 1.05, 0.74, 0.72, 0.97, 0, 0.97], ['C', -0.72, 0.97, -1.05, 0.74, -1.02, 0.18], ['C', -0.98, -0.55, -0.2, -0.86, 0.18, -1.05]],
+  9: [['M', 0, -0.95], ['C', 0.62, -0.95, 1.02, -0.55, 1.02, 0.04], ['C', 1.02, 0.66, 0.6, 0.96, 0, 0.96], ['C', -0.6, 0.96, -1.02, 0.66, -1.02, 0.04], ['C', -1.02, -0.55, -0.62, -0.95, 0, -0.95]]
+};
+function mochiD(x, y, r, v) {
+  return (SHAPES[v] || SHAPES[2]).map(([k, ...n]) => k + n.map((z, i) => (i % 2 ? y + z * r : x + z * r).toFixed(1)).join(' ')).join('') + 'Z';
+}
 function faceSvg(x, y, r) {
   const ex = r * 0.3, ey = y - r * 0.05, d = '#1b1530';
   return `<ellipse cx="${x - r * 0.55}" cy="${y + r * 0.22}" rx="${r * 0.15}" ry="${r * 0.09}" fill="#ff7896" fill-opacity=".4"/><ellipse cx="${x + r * 0.55}" cy="${y + r * 0.22}" rx="${r * 0.15}" ry="${r * 0.09}" fill="#ff7896" fill-opacity=".4"/>` +
@@ -214,7 +226,7 @@ function grid(cells, step, rows, pop, numbers) {
       o += `<text x="${cx}" y="${cy + 6}" text-anchor="middle" font-size="18" fill="#fff">★</text>`;
     } else {
       const op = dim ? 0.35 : p.y > 11 ? 0.55 : 1, dk = p.c === 9 ? '#5d6a7a' : shade(COL[p.c], 0.42);
-      o += `<g opacity="${op}"><path d="${mochiD(cx, cy, r)}" fill="${dk}"/><path d="${mochiD(cx, cy, r - 2.4)}" fill="url(#g${p.c})"/>`;
+      o += `<g opacity="${op}"><path d="${mochiD(cx, cy, r, p.c)}" fill="${dk}"/><path d="${mochiD(cx, cy, r - 2.4, p.c)}" fill="url(#g${p.c})"/>`;
       if (p.c !== 9 && !(numbers && step[p.id])) o += faceSvg(cx, cy + 1, r);
       o += `<ellipse cx="${cx - r * 0.28}" cy="${cy - r * 0.4}" rx="${r * 0.32}" ry="${r * 0.18}" transform="rotate(-25 ${cx - r * 0.28} ${cy - r * 0.4})" fill="#fff" fill-opacity=".75"/></g>`;
       if (popset.has(p.id)) o += `<circle cx="${cx}" cy="${cy}" r="${r + 1}" fill="none" stroke="#fff" stroke-width="3"/>`;
