@@ -673,7 +673,7 @@ const LS = matchMedia('(max-height:500px) and (orientation:landscape)');
 const cv = $('cv'), cx = cv.getContext('2d'), nx = $('nx'), nc = nx.getContext('2d');
 let done = new Set();
 try { done = new Set(JSON.parse(localStorage.getItem('puyodojo.done') || '[]')); } catch (e) {}
-const S = { squash: {}, danger: false, mode:'lecon', li:0, pi:0, speed:1, grav:false, paused:false, board:E.emptyBoard(), queue:[], qi:0, piece:null, phase:'control',
+const S = { squash: {}, danger: false, parts: [], mode:'lecon', li:0, pi:0, speed:1, grav:false, paused:false, board:E.emptyBoard(), queue:[], qi:0, piece:null, phase:'control',
   frames:[], fi:0, ft:0, hist:[], score:0, sent:0, rest:0, chain:0, best:0, flags:{}, status:'', macro:[], mt:0, hint:null,
   fallT:0, lockT:0, downT:0, rand:E.rng(Date.now() % 100000), map:{}, edit:0, popAnim:0 };
 
@@ -685,7 +685,7 @@ function ensureQueue() { if (S.mode !== 'lecon') while (S.queue.length < S.qi + 
 function setup() {
   if (S.guide && S.phase === 'guide') { S.guide = null; delete document.body.dataset.guide; $('guide').hidden = true; }
   S.hist = []; S.score = 0; S.sent = 0; S.rest = 0; S.chain = 0; S.best = 0; S.flags = { placed:0, pop:false, simul:false, ac:false, maxChain:0 };
-  S.status = ''; S.macro = []; S.hint = null; S.result = null; S.chain = 0; S.frames = []; S.map = {}; S.phase = 'control'; S.qi = 0;
+  S.status = ''; S.parts = []; S.macro = []; S.hint = null; S.result = null; S.chain = 0; S.frames = []; S.map = {}; S.phase = 'control'; S.qi = 0;
   if (S.mode === 'lecon') { const L = lesson(); S.board = E.parseBoard(L.board); S.queue = L.queue.map(E.pairOf); }
   else { S.board = E.emptyBoard(); S.queue = []; }
   if (S.mode === 'atelier') S.patternChain = chainOf(pattern());
@@ -752,6 +752,7 @@ function act(k) {
   else if (k === 'ccw') q = E.tryRotate(b, p, -1);
   else if (k === 'down') { q = E.tryDown(b, p); if (!q) { lock(); return; } S.score += 1; }
   else if (k === 'place') { lock(); return; }
+  if (q && (k === 'cw' || k === 'ccw')) S.rotT = S.popAnim;
   if (q) { if (q.qt && !p.qt) say('Bloquée des deux côtés : appuie encore pour le demi-tour rapide.'); S.piece = q; S.lockT = 0; }
 }
 function lock() {
@@ -1104,25 +1105,29 @@ function loop(now) {
       S.ft += dt;
       const f = S.frames[S.fi];
       if (S.ft >= frameDur(f)) {
-        if (f.kind === 'fall') colPairs(f).forEach(p => { if (p.from !== p.to) S.squash[p.x + ',' + p.to] = S.popAnim; });
+        if (f.kind === 'fall') colPairs(f).forEach(p => { if (p.from !== p.to) {
+          const sp = Math.min(1, (p.from - p.to) / 6) * 0.5 + 0.5;
+          S.squash[p.x + ',' + p.to] = { t: S.popAnim, a: 0.3 * sp };
+          for (let y = p.to - 1, k = 1; y >= 0 && k <= 4; y--, k++) { const o = S.squash[p.x + ',' + y]; if (!o || o.a < 0.12 / k) S.squash[p.x + ',' + y] = { t: S.popAnim + k * 45, a: 0.14 * sp / k }; }
+        } });
         S.fi++; S.ft = 0;
         if (S.fi >= S.frames.length) {
           S.fi = S.frames.length - 1;
           if (S.replay) { S.replay = false; S.phase = 'control'; S.piece = S.queue[S.qi] && S.status !== 'ko' ? E.spawn(S.queue[S.qi]) : null; }
           else finishMove();
-        } else if (S.frames[S.fi].kind === 'pop') { S.chain = S.frames[S.fi].link.chain; }
+        } else if (S.frames[S.fi].kind === 'pop') { S.chain = S.frames[S.fi].link.chain; spawnPop(S.frames[S.fi]); }
       }
     } else if (S.phase === 'control' && S.piece) {
       if (held.down) { S.downT += dt; while (S.downT > 45) { S.downT -= 45; act('down'); if (S.phase !== 'control') break; } }
       else if (S.grav) { S.fallT += dt; if (S.fallT > 700) { S.fallT = 0; const q = E.tryDown(S.board, S.piece); if (q) S.piece = q; } }
       if (S.piece && S.grav && !E.tryDown(S.board, S.piece)) { S.lockT += dt; if (S.lockT > 500) { S.lockT = 0; lock(); } } else S.lockT = 0;
     }
-    S.popAnim += dt;
+    S.popAnim += dt; stepParts(dt);
   }
   das(rdt);
   S.danger = !!S.board && [1, 2, 3].some(x => S.board[x][9]); draw(); drawNext(); updateCoach(); updateTip();
   $('chain').textContent = S.phase === 'anim' ? S.chain : (S.result && S.result.chain) || 0;
-  $('best').textContent = S.best; $('score').textContent = S.score; $('sent').textContent = S.sent;
+  $('best').textContent = S.best; { const pf = S.phase === 'anim' && S.frames[S.fi] && S.frames[S.fi].kind === 'pop' ? S.frames[S.fi].link : null; $('score').textContent = pf ? `${pf.pc} × ${pf.bonus}` : S.score; } $('sent').textContent = S.sent;
   requestAnimationFrame(loop);
 }
 
@@ -1145,13 +1150,13 @@ function neck(g, px, py, len, up, he, hm) {   // pont de gelée pincé au milieu
 }
 function blobPass(g, px, py, c, v, alpha, links, pass, o) {
   o = o || {};
-  const r = c * 0.46, lw = Math.max(1.5, c * 0.05), garb = v === E.GARB, col = COL[v];
+  const r = c * 0.485, lw = Math.max(1.5, c * 0.05), garb = v === E.GARB, col = COL[v];
   const dark = garb ? "#5d6a7a" : shade(col, 0.42);
   const sx = o.sx || 1, syy = o.sy || 1;
   if (r - lw <= 0.5) return;
   g.save(); g.globalAlpha = alpha;
   if (links && !garb && (links.r || links.u)) {
-    const he0 = r * 0.9, hm0 = r * 0.58;
+    const he0 = r * 0.93, hm0 = r * 0.74;
     [['r', false], ['u', true]].forEach(([k, up]) => {
       if (!links[k]) return;
       if (pass === 0) { neck(g, px, py, c, up, he0, hm0); g.fillStyle = dark; g.fill(); g.restore(); }
@@ -1180,6 +1185,7 @@ function blobPass(g, px, py, c, v, alpha, links, pass, o) {
     if (!garb) { g.fillStyle = 'rgba(255,255,255,.18)'; g.beginPath(); g.ellipse(0, ri * 0.62, ri * 0.55, ri * 0.2, 0, 0, 7); g.fill(); }
     if (garb) { g.strokeStyle = '#8793a3'; g.lineWidth = lw; g.beginPath(); g.moveTo(-ri * 0.35, 0); g.lineTo(0, -ri * 0.35); g.lineTo(ri * 0.35, 0); g.lineTo(0, ri * 0.35); g.closePath(); g.stroke(); }
   } else {
+    if (o.glow) { g.fillStyle = `rgba(255,255,255,${0.25 + 0.25 * Math.sin(S.popAnim / 40)})`; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); }
     if (!garb && c >= 16) face(g, 0, r * 0.05, r, o, v);
     g.fillStyle = 'rgba(255,255,255,.85)';
     g.beginPath(); g.ellipse(-r * 0.3, -r * 0.5, r * 0.3, r * 0.15, -0.35, 0, 7); g.fill();
@@ -1245,12 +1251,13 @@ function blob(g, px, py, c, v, alpha, links, o) { for (let k = 0; k < 4; k++) bl
 function lifeOf(x, y, px, py, popping) {
   const T = S.popAnim, o = {};
   const seed = ((x * 73 + y * 151) % 97) / 97;
-  if (popping) { o.mood = 'happy'; const k = 1 + 0.12 * Math.sin(T / 60); o.sx = k; o.sy = k; return o; }
+  if (popping) { o.mood = 'happy'; const k = 1.04 + 0.1 * Math.sin(T / 55); o.sx = k; o.sy = k; o.glow = true; return o; }
+  o.sx = 1.03; o.sy = 0.96;     // au repos : un peu plus larges que hauts, posés sur leur base
   const sq = S.squash[x + ',' + y];
-  if (sq !== undefined) {
-    const t = (T - sq) / 320;
+  if (sq) {
+    const t = (T - sq.t) / 420;
     if (t >= 1) delete S.squash[x + ',' + y];
-    else { const a = Math.exp(-4 * t) * Math.cos(t * 14); o.sy = 1 - 0.22 * a; o.sx = 1 + 0.16 * a; }
+    else if (t > 0) { const a = sq.a * Math.exp(-4.5 * t) * Math.cos(t * 17); o.sy = 0.96 - a; o.sx = 1.03 + a * 0.75; }
   }
   if (S.piece && S.phase === 'control') {
     const [ax, ay] = E.pieceCells(S.piece)[0];
@@ -1274,7 +1281,8 @@ function drawBoard(b, popSet, flash) {
   }
   for (let k = 0; k < 4; k++) items.forEach(([px, py, v, a, l, o]) => blobPass(cx, px, py, C, v, a, l, k, o));
 }
-function draw() {
+function draw() { drawMain(); if (!S.guide) drawParts(); }
+function drawMain() {
   const w = C * 6, h = OY + C * 12;
   cx.clearRect(0, 0, w, h + 2);
   // 13e ligne
@@ -1296,13 +1304,13 @@ function draw() {
       const t = Math.min(1, S.ft / frameDur(f));
       const flash = t < 0.6 ? (Math.floor(t * 8) % 2 ? 0.6 : 1) : Math.max(0, 1 - (t - 0.6) / 0.4);
       drawBoard(f.board, new Set(f.pop), flash);
-      label(`${f.link.chain} maillon${f.link.chain > 1 ? 's' : ''}`);
+      chainLabel(f, t);
     } else {
       const t = Math.min(1, S.ft / frameDur(f)), e = t * t;
       const settled = E.emptyBoard();
       colPairs(f).forEach(p => { if (p.from === p.to) settled[p.x][p.to] = p.v; });
       drawBoard(settled);
-      colPairs(f).forEach(p => { if (p.from !== p.to) { const y = p.from + (p.to - p.from) * e; blob(cx, (p.x + 0.5) * C, sy(y) + C / 2, C, p.v, 1, null, { ly: 1, sx: 0.94, sy: 1.06, mood: S.danger ? 'scared' : '' }); } });
+      colPairs(f).forEach(p => { if (p.from !== p.to) { const y = p.from + (p.to - p.from) * e, st = Math.min(0.14, 0.03 + 0.11 * t * Math.min(1, (p.from - p.to) / 4)); blob(cx, (p.x + 0.5) * C, sy(y) + C / 2, C, p.v, 1, null, { ly: 1, sx: 1 - st * 0.7, sy: 1 + st, mood: S.danger ? 'scared' : '' }); } });
     }
   } else {
     drawBoard(S.board);
@@ -1310,11 +1318,55 @@ function draw() {
       const g = E.landing(S.board, S.piece);
       g.forEach(c => { cx.save(); cx.globalAlpha = 0.35; cx.strokeStyle = COL[c.v]; cx.lineWidth = 3; cx.setLineDash([5, 4]); cx.beginPath(); cx.arc((c.x + 0.5) * C, sy(c.y) + C / 2, C * 0.36, 0, 7); cx.stroke(); cx.restore(); });
       if (S.hint) E.landing(S.board, S.hint).forEach(c => { cx.save(); cx.globalAlpha = 0.5 + 0.3 * Math.sin(S.popAnim / 150); cx.strokeStyle = '#fff'; cx.lineWidth = 3; cx.beginPath(); cx.arc((c.x + 0.5) * C, sy(c.y) + C / 2, C * 0.46, 0, 7); cx.stroke(); cx.restore(); });
-      { const k = Math.sin(S.popAnim / 260) * 0.035; E.pieceCells(S.piece).forEach(([x, y], i) => blob(cx, (x + 0.5) * C, sy(y) + C / 2, C, i ? S.piece.b : S.piece.a, 1, null, { sx: 1 + k, sy: 1 - k, ly: 1, mood: ((S.popAnim / 1000) % 4.1) < 0.12 ? 'blink' : '' })); }
+      { const rt = (S.popAnim - (S.rotT || -1e9)) / 220, k = Math.sin(S.popAnim / 260) * 0.035 + (rt < 1 ? 0.12 * Math.exp(-4 * rt) * Math.cos(rt * 12) : 0); E.pieceCells(S.piece).forEach(([x, y], i) => blob(cx, (x + 0.5) * C, sy(y) + C / 2, C, i ? S.piece.b : S.piece.a, 1, null, { sx: 1 + k, sy: 1 - k, ly: 1, mood: ((S.popAnim / 1000) % 4.1) < 0.12 ? 'blink' : '' })); }
       const [ax, ay] = E.pieceCells(S.piece)[0];
       cx.fillStyle = '#ffffffdd'; cx.beginPath(); cx.arc((ax + 0.5) * C, sy(ay) + C / 2, C * 0.07, 0, 7); cx.fill();
     }
   }
+}
+/* éclatement : éclair blanc puis gouttelettes de gelée qui jaillissent et retombent */
+function spawnPop(f) {
+  f.pop.forEach(k => {
+    const [x, y] = k.split(',').map(Number), v = f.board[x][y]; if (!v) return;
+    const px = (x + 0.5) * C, py = sy(y) + C / 2;
+    S.parts.push({ ring: 1, x: px, y: py, t: 0, life: 260 });
+    for (let i = 0; i < 7; i++) {
+      const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.6, sp = (0.12 + Math.random() * 0.22) * C / 16;
+      S.parts.push({ x: px, y: py, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: C * (0.07 + Math.random() * 0.09), v, t: -120, life: 700 + Math.random() * 300 });
+    }
+  });
+}
+function stepParts(dt) {
+  S.parts = S.parts.filter(p => (p.t += dt) < p.life);
+  S.parts.forEach(p => { if (p.ring || p.t < 0) return; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 0.0009 * C / 16 * dt; });
+}
+function drawParts() {
+  S.parts.forEach(p => {
+    if (p.t < 0) return; const k = p.t / p.life;
+    cx.save();
+    if (p.ring) { cx.globalAlpha = 1 - k; cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(p.x, p.y, C * (0.3 + k * 0.5), 0, 7); cx.fill(); }
+    else {
+      cx.globalAlpha = 1 - k * k; const col = COL[p.v] || '#ccc';
+      cx.fillStyle = shade(col, 0.5); cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 7); cx.fill();
+      cx.fillStyle = col; cx.beginPath(); cx.arc(p.x, p.y, p.r * 0.8, 0, 7); cx.fill();
+      cx.fillStyle = 'rgba(255,255,255,.8)'; cx.beginPath(); cx.arc(p.x - p.r * 0.3, p.y - p.r * 0.3, p.r * 0.28, 0, 7); cx.fill();
+    }
+    cx.restore();
+  });
+}
+// « N maillons ! » qui surgit à côté du groupe qui éclate
+function chainLabel(f, t) {
+  let mx = 0, my = -1; f.pop.forEach(k => { const [x, y] = k.split(',').map(Number); mx += x; my = Math.max(my, y); }); mx /= f.pop.length;
+  const n = f.link.chain, txt = n > 1 ? `${n} maillons !` : '1 maillon';
+  const s = t < 0.25 ? 0.4 + 0.9 * (t / 0.25) : t < 0.4 ? 1.3 - 0.3 * ((t - 0.25) / 0.15) : 1;
+  const fs = Math.round(C * 0.62);
+  cx.save(); cx.font = `800 ${fs}px "Baloo 2", sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  const w = cx.measureText(txt).width;
+  let x = (mx + 0.5) * C, y = sy(my) + C / 2 - C * 0.9;
+  x = Math.max(w / 2 + 4, Math.min(C * 6 - w / 2 - 4, x)); y = Math.max(OY + fs, y - t * C * 0.4);
+  cx.translate(x, y); cx.scale(s, s); cx.rotate(-0.06);
+  cx.lineJoin = 'round'; cx.lineWidth = Math.max(5, C * 0.2); cx.strokeStyle = '#1a2380'; cx.fillStyle = '#ffd23f';
+  cx.strokeText(txt, 0, 0); cx.fillText(txt, 0, 0); cx.restore();
 }
 function label(t) {
   cx.save(); cx.font = `800 ${Math.round(C * 0.8)}px "Baloo 2", sans-serif`; cx.textAlign = 'center';
