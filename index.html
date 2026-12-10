@@ -107,6 +107,10 @@ body[data-guide] .acts,body[data-guide] .coach{display:none}
 .pal button[aria-pressed=true]{border-color:var(--ink)}
 .keys .gb{font-weight:800;color:inherit}
 #btnStyle{font:inherit;font-size:16px;background:transparent;color:inherit;border:1px solid var(--line);border-radius:8px;padding:2px 6px}
+#padtest{position:fixed;inset:0;z-index:99;background:rgba(5,12,15,.85);display:flex;align-items:center;justify-content:center;padding:16px}
+#padtest .ptin{background:#fff;color:#13232b;border-radius:16px;padding:16px;width:min(420px,100%);max-height:90vh;overflow:auto}
+#padtest h2{margin:0 0 6px}#padtest p{margin:0 0 10px;font-size:14px}
+#ptout{background:#0b171c;color:#cfe;font-size:12px;padding:10px;border-radius:10px;white-space:pre-wrap;word-break:break-all;min-height:160px;margin:0 0 12px}
 .keys{margin-top:18px;font-size:14px;color:var(--soft)}
 .keys table{border-collapse:collapse;width:100%}
 .keys td{padding:4px 0;border-top:1px solid var(--line);text-align:left;vertical-align:top}
@@ -215,6 +219,7 @@ body[data-mode=atelier] #goalbar .goal,body[data-guide] #goalbar .goal{display:n
     <a class="btn" href="planche.html" style="text-decoration:none;display:inline-flex;align-items:center">Planche des formes</a>
     <span class="pill" id="pad">Manette : <b>aucune</b></span>
     <label class="spd" for="btnStyle">Boutons <select id="btnStyle"><option value="auto">Auto</option><option value="nin">8BitDo / Switch</option><option value="ps">PlayStation</option><option value="xb">Xbox</option></select></label>
+    <button class="btn" id="bPadTest">Tester la manette</button>
   </div>
 </header>
 <div class="chips" id="chips"></div>
@@ -272,6 +277,7 @@ body[data-mode=atelier] #goalbar .goal,body[data-guide] #goalbar .goal{display:n
     </div>
   </aside>
 </div>
+<div id="padtest" hidden><div class="ptin"><h2>Test manette</h2><p>Appuie sur des boutons de ta manette. Ce que l’appli reçoit s’affiche ici.</p><pre id="ptout">…</pre><button class="btn pri" id="ptClose">Fermer</button></div></div>
 <div class="sheet" id="shMenu" hidden><div class="shin"><div class="shhead"><h2>Menu</h2><button class="btn" data-close>Fermer</button></div><div id="shMenuBody"></div></div></div>
 <div class="sheet" id="shLesson" hidden><div class="shin"><div class="shhead"><h2>Leçon</h2><button class="btn pri" data-close>Jouer</button></div><div id="shLessonBody"></div></div></div>
 <script>
@@ -1255,6 +1261,32 @@ $('btnStyle').addEventListener('change', e => {
   btnStyle = btnPref === 'auto' ? (padAuto || 'ps') : btnPref; applyBtnLabels();
 });
 applyBtnLabels();
+let padEv = { on: 0, off: 0, last: '' };
+addEventListener('gamepadconnected', e => { padEv.on++; padEv.last = e.gamepad.id; });
+addEventListener('gamepaddisconnected', () => { padEv.off++; });
+function padTestTick() {
+  if ($('padtest').hidden) return;
+  const L = [];
+  L.push('Gamepad API : ' + (navigator.getGamepads ? 'oui' : 'NON'));
+  L.push('Mode : ' + (matchMedia('(display-mode: standalone)').matches || navigator.standalone ? 'appli écran d’accueil' : 'navigateur') + ' · https : ' + (isSecureContext ? 'oui' : 'non'));
+  L.push('Événements connexion : ' + padEv.on + ' / déconnexion : ' + padEv.off + (padEv.last ? ' (' + padEv.last + ')' : ''));
+  let pads = []; try { pads = navigator.getGamepads ? [...navigator.getGamepads()] : []; } catch (e) { L.push('Erreur : ' + e.message); }
+  const real = pads.filter(Boolean);
+  L.push('Manettes vues : ' + real.length + ' (emplacements : ' + pads.length + ')');
+  real.forEach(g => {
+    L.push('');
+    L.push('#' + g.index + ' ' + g.id);
+    L.push('mapping : ' + (g.mapping || '(aucun)') + ' · connectée : ' + g.connected + ' · ' + g.buttons.length + ' boutons, ' + g.axes.length + ' axes');
+    const pr = g.buttons.map((b, i) => b.pressed || b.value > 0.5 ? i : null).filter(i => i !== null);
+    L.push('boutons appuyés : ' + (pr.length ? pr.join(', ') : '—'));
+    L.push('axes : ' + g.axes.map(a => a.toFixed(2)).join(' '));
+  });
+  if (!real.length) L.push('\nAucune manette : appuie sur un bouton (pas seulement Home).');
+  $('ptout').textContent = L.join('\n');
+  requestAnimationFrame(padTestTick);
+}
+$('bPadTest').onclick = () => { if (typeof closeSheets === 'function') closeSheets(); $('padtest').hidden = false; requestAnimationFrame(padTestTick); };
+$('ptClose').onclick = () => { $('padtest').hidden = true; };
 
 /* ---------- boutons ---------- */
 function setSpeed(v) { S.speed = Math.max(0.1, Math.min(1, Math.round(v * 20) / 20)); $('speed').value = Math.round(S.speed * 100); $('spdv').textContent = Math.round(S.speed * 100) + ' %'; }
