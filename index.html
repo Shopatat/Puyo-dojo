@@ -670,7 +670,7 @@ const LS = matchMedia('(max-height:500px) and (orientation:landscape)');
 const cv = $('cv'), cx = cv.getContext('2d'), nx = $('nx'), nc = nx.getContext('2d');
 let done = new Set();
 try { done = new Set(JSON.parse(localStorage.getItem('puyodojo.done') || '[]')); } catch (e) {}
-const S = { mode:'lecon', li:0, pi:0, speed:1, grav:false, paused:false, board:E.emptyBoard(), queue:[], qi:0, piece:null, phase:'control',
+const S = { squash: {}, danger: false, mode:'lecon', li:0, pi:0, speed:1, grav:false, paused:false, board:E.emptyBoard(), queue:[], qi:0, piece:null, phase:'control',
   frames:[], fi:0, ft:0, hist:[], score:0, sent:0, rest:0, chain:0, best:0, flags:{}, status:'', macro:[], mt:0, hint:null,
   fallT:0, lockT:0, downT:0, rand:E.rng(Date.now() % 100000), map:{}, edit:0, popAnim:0 };
 
@@ -1101,6 +1101,7 @@ function loop(now) {
       S.ft += dt;
       const f = S.frames[S.fi];
       if (S.ft >= frameDur(f)) {
+        if (f.kind === 'fall') colPairs(f).forEach(p => { if (p.from !== p.to) S.squash[p.x + ',' + p.to] = S.popAnim; });
         S.fi++; S.ft = 0;
         if (S.fi >= S.frames.length) {
           S.fi = S.frames.length - 1;
@@ -1116,7 +1117,7 @@ function loop(now) {
     S.popAnim += dt;
   }
   das(rdt);
-  draw(); drawNext(); updateCoach(); updateTip();
+  S.danger = !!S.board && [1, 2, 3].some(x => S.board[x][9]); draw(); drawNext(); updateCoach(); updateTip();
   $('chain').textContent = S.phase === 'anim' ? S.chain : (S.result && S.result.chain) || 0;
   $('best').textContent = S.best; $('score').textContent = S.score; $('sent').textContent = S.sent;
   requestAnimationFrame(loop);
@@ -1132,44 +1133,82 @@ function fit() {
 }
 const ro = new ResizeObserver(fit); ro.observe(cv); ro.observe(nx);
 function sy(y) { return OY + (11 - y) * C; }   // haut de la case
-function blobPass(g, px, py, c, v, alpha, links, pass) {
+/* o (optionnel) : sx, sy = écrasement (rebond), lx, ly = direction du regard (-1..1), mood = 'blink' | 'happy' | 'scared' */
+function blobPass(g, px, py, c, v, alpha, links, pass, o) {
+  o = o || {};
   const r = c * 0.45, lw = Math.max(1.5, c * 0.055), garb = v === E.GARB, col = COL[v];
   const dark = garb ? "#5d6a7a" : shade(col, 0.42), bw = r * 1.5;
+  const sx = o.sx || 1, syy = o.sy || 1;
   g.save(); g.globalAlpha = alpha;
+  // liaisons (non déformées)
+  if (links && !garb && pass < 2) {
+    g.fillStyle = pass === 0 ? dark : col; const w = pass === 0 ? bw : bw - lw * 2;
+    if (links.r) g.fillRect(px, py - w / 2, c, w); if (links.u) g.fillRect(px - w / 2, py - c, w, c);
+  }
+  // le Puyo, écrasé vers le bas pour le rebond
+  g.translate(px, py + r * (1 - syy)); g.scale(sx, syy);
   if (pass === 0) {
-    g.fillStyle = dark;
-    g.beginPath(); g.arc(px, py, r, 0, 7); g.fill();
-    if (links && !garb) { if (links.r) g.fillRect(px, py - bw / 2, c, bw); if (links.u) g.fillRect(px - bw / 2, py - c, bw, c); }
+    g.fillStyle = dark; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill();
   } else if (pass === 1) {
     const ri = r - lw;
-    if (links && !garb) { g.fillStyle = col; const w = bw - lw * 2; if (links.r) g.fillRect(px, py - w / 2, c, w); if (links.u) g.fillRect(px - w / 2, py - c, w, c); }
-    const gr = g.createRadialGradient(px - ri * 0.3, py - ri * 0.35, ri * 0.05, px, py + ri * 0.1, ri * 1.05);
+    const gr = g.createRadialGradient(-ri * 0.3, -ri * 0.35, ri * 0.05, 0, ri * 0.1, ri * 1.05);
     if (garb) { gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.55, '#d3dae3'); gr.addColorStop(1, '#9aa6b4'); }
     else { gr.addColorStop(0, tint(col, 0.45)); gr.addColorStop(0.45, col); gr.addColorStop(1, shade(col, 0.72)); }
-    g.fillStyle = gr; g.beginPath(); g.arc(px, py, ri, 0, 7); g.fill();
-    if (garb) { g.strokeStyle = '#8793a3'; g.lineWidth = lw; g.beginPath(); g.moveTo(px - ri * 0.35, py); g.lineTo(px, py - ri * 0.35); g.lineTo(px + ri * 0.35, py); g.lineTo(px, py + ri * 0.35); g.closePath(); g.stroke(); }
+    g.fillStyle = gr; g.beginPath(); g.arc(0, 0, ri, 0, 7); g.fill();
+    if (garb) { g.strokeStyle = '#8793a3'; g.lineWidth = lw; g.beginPath(); g.moveTo(-ri * 0.35, 0); g.lineTo(0, -ri * 0.35); g.lineTo(ri * 0.35, 0); g.lineTo(0, ri * 0.35); g.closePath(); g.stroke(); }
   } else {
-    if (!garb && c >= 16) face(g, px, py + r * 0.06, r, dark);
+    if (!garb && c >= 16) face(g, 0, r * 0.06, r, o);
     g.fillStyle = 'rgba(255,255,255,.78)';
-    g.beginPath(); g.ellipse(px - r * 0.28, py - r * 0.4, r * 0.34, r * 0.19, -0.45, 0, 7); g.fill();
+    g.beginPath(); g.ellipse(-r * 0.28, -r * 0.4, r * 0.34, r * 0.19, -0.45, 0, 7); g.fill();
     g.fillStyle = 'rgba(255,255,255,.55)';
-    g.beginPath(); g.arc(px + r * 0.12, py - r * 0.6, r * 0.07, 0, 7); g.fill();
+    g.beginPath(); g.arc(r * 0.12, -r * 0.6, r * 0.07, 0, 7); g.fill();
   }
   g.restore();
 }
-// bouille originale : petits yeux noirs brillants, joues roses, mini sourire
-function face(g, px, py, r, dark) {
-  const ex = r * 0.3, ey = py - r * 0.05;
+// bouille originale : petits yeux noirs brillants, joues roses, mini sourire ; le regard et l'humeur changent
+function face(g, px, py, r, o) {
+  const ink = '#1b1530', lx = (o.lx || 0) * r * 0.1, ly = (o.ly || 0) * r * 0.08;
+  const ex = r * 0.3, ey = py - r * 0.05 + ly, mood = o.mood;
   g.fillStyle = 'rgba(255,120,150,.38)';
   [-1, 1].forEach(k => { g.beginPath(); g.ellipse(px + k * r * 0.55, py + r * 0.22, r * 0.15, r * 0.09, 0, 0, 7); g.fill(); });
-  g.fillStyle = '#1b1530';
-  [-1, 1].forEach(k => { g.beginPath(); g.ellipse(px + k * ex, ey, r * 0.1, r * 0.15, 0, 0, 7); g.fill(); });
-  g.fillStyle = '#fff';
-  [-1, 1].forEach(k => { g.beginPath(); g.arc(px + k * ex - r * 0.03, ey - r * 0.06, r * 0.04, 0, 7); g.fill(); });
-  g.strokeStyle = '#1b1530'; g.lineWidth = Math.max(1, r * 0.07); g.lineCap = 'round';
-  g.beginPath(); g.arc(px, py + r * 0.16, r * 0.11, 0.2 * Math.PI, 0.8 * Math.PI); g.stroke();
+  g.strokeStyle = ink; g.fillStyle = ink; g.lineCap = 'round'; g.lineWidth = Math.max(1, r * 0.08);
+  if (mood === 'happy') {          // yeux plissés de joie : ^ ^
+    [-1, 1].forEach(k => { const x = px + k * ex; g.beginPath(); g.moveTo(x - r * 0.1, ey + r * 0.04); g.lineTo(x, ey - r * 0.08); g.lineTo(x + r * 0.1, ey + r * 0.04); g.stroke(); });
+    g.beginPath(); g.ellipse(px, py + r * 0.2, r * 0.12, r * 0.1, 0, 0, Math.PI); g.fill();
+    return;
+  }
+  if (mood === 'blink') {
+    [-1, 1].forEach(k => { const x = px + k * ex + lx; g.beginPath(); g.moveTo(x - r * 0.09, ey); g.lineTo(x + r * 0.09, ey); g.stroke(); });
+  } else {
+    const big = mood === 'scared' ? 1.25 : 1;
+    [-1, 1].forEach(k => { g.beginPath(); g.ellipse(px + k * ex + lx, ey, r * 0.1 * big, r * 0.15 * big, 0, 0, 7); g.fill(); });
+    g.fillStyle = '#fff';
+    [-1, 1].forEach(k => { g.beginPath(); g.arc(px + k * ex + lx - r * 0.03, ey - r * 0.06, r * 0.04, 0, 7); g.fill(); });
+  }
+  if (mood === 'scared') { g.beginPath(); g.arc(px, py + r * 0.27, r * 0.07, 0, 7); g.stroke(); }
+  else { g.beginPath(); g.arc(px, py + r * 0.16, r * 0.11, 0.2 * Math.PI, 0.8 * Math.PI); g.stroke(); }
 }
-function blob(g, px, py, c, v, alpha, links) { for (let k = 0; k < 3; k++) blobPass(g, px, py, c, v, alpha, links, k); }
+function blob(g, px, py, c, v, alpha, links, o) { for (let k = 0; k < 3; k++) blobPass(g, px, py, c, v, alpha, links, k, o); }
+// vie des Puyos : regard vers la paire, clignement, rebond, peur quand ça monte
+function lifeOf(x, y, px, py, popping) {
+  const T = S.popAnim, o = {};
+  const seed = ((x * 73 + y * 151) % 97) / 97;
+  if (popping) { o.mood = 'happy'; const k = 1 + 0.12 * Math.sin(T / 60); o.sx = k; o.sy = k; return o; }
+  const sq = S.squash[x + ',' + y];
+  if (sq !== undefined) {
+    const t = (T - sq) / 320;
+    if (t >= 1) delete S.squash[x + ',' + y];
+    else { const a = Math.exp(-4 * t) * Math.cos(t * 14); o.sy = 1 - 0.22 * a; o.sx = 1 + 0.16 * a; }
+  }
+  if (S.piece && S.phase === 'control') {
+    const [ax, ay] = E.pieceCells(S.piece)[0];
+    const tx = (ax + 0.5) * C - px, ty = sy(ay) + C / 2 - py, d = Math.hypot(tx, ty) || 1;
+    o.lx = tx / d; o.ly = ty / d;
+  } else if (S.phase === 'anim') o.ly = -1;
+  if (S.danger) o.mood = 'scared';
+  else if (((T / 1000 + seed * 9) % (3.5 + seed * 2)) < 0.13) o.mood = 'blink';
+  return o;
+}
 function tint(h, f) { const n = parseInt(h.slice(1), 16); const t = v => Math.round(v + (255 - v) * f); return `rgb(${t(n >> 16)},${t((n >> 8) & 255)},${t(n & 255)})`; }
 function shade(h, k = 0.6) { const n = parseInt(h.slice(1), 16); const f = v => Math.max(0, Math.floor(v * k)); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; }
 function drawBoard(b, popSet, flash) {
@@ -1178,9 +1217,10 @@ function drawBoard(b, popSet, flash) {
     const v = b[x][y]; if (!v) continue;
     const popping = popSet && popSet.has(x + ',' + y);
     const links = { r: x < 5 && b[x + 1][y] === v && y < 12, u: y < 11 && b[x][y + 1] === v };
-    items.push([(x + 0.5) * C, sy(y) + C / 2, v, popping ? flash : (y >= 12 ? 0.45 : 1), popping ? null : links]);
+    const px = (x + 0.5) * C, py = sy(y) + C / 2;
+    items.push([px, py, v, popping ? flash : (y >= 12 ? 0.45 : 1), popping ? null : links, lifeOf(x, y, px, py, popping)]);
   }
-  for (let k = 0; k < 3; k++) items.forEach(([px, py, v, a, l]) => blobPass(cx, px, py, C, v, a, l, k));
+  for (let k = 0; k < 3; k++) items.forEach(([px, py, v, a, l, o]) => blobPass(cx, px, py, C, v, a, l, k, o));
 }
 function draw() {
   const w = C * 6, h = OY + C * 12;
@@ -1202,7 +1242,7 @@ function draw() {
     const f = S.frames[S.fi];
     if (f.kind === 'pop') {
       const t = Math.min(1, S.ft / frameDur(f));
-      const flash = t < 0.6 ? (Math.floor(t * 12) % 2 ? 0.35 : 1) : Math.max(0, 1 - (t - 0.6) / 0.4);
+      const flash = t < 0.6 ? (Math.floor(t * 8) % 2 ? 0.6 : 1) : Math.max(0, 1 - (t - 0.6) / 0.4);
       drawBoard(f.board, new Set(f.pop), flash);
       label(`${f.link.chain} maillon${f.link.chain > 1 ? 's' : ''}`);
     } else {
@@ -1210,7 +1250,7 @@ function draw() {
       const settled = E.emptyBoard();
       colPairs(f).forEach(p => { if (p.from === p.to) settled[p.x][p.to] = p.v; });
       drawBoard(settled);
-      colPairs(f).forEach(p => { if (p.from !== p.to) { const y = p.from + (p.to - p.from) * e; blob(cx, (p.x + 0.5) * C, sy(y) + C / 2, C, p.v, 1); } });
+      colPairs(f).forEach(p => { if (p.from !== p.to) { const y = p.from + (p.to - p.from) * e; blob(cx, (p.x + 0.5) * C, sy(y) + C / 2, C, p.v, 1, null, { ly: 1, sx: 0.94, sy: 1.06, mood: S.danger ? 'scared' : '' }); } });
     }
   } else {
     drawBoard(S.board);
@@ -1218,7 +1258,7 @@ function draw() {
       const g = E.landing(S.board, S.piece);
       g.forEach(c => { cx.save(); cx.globalAlpha = 0.35; cx.strokeStyle = COL[c.v]; cx.lineWidth = 3; cx.setLineDash([5, 4]); cx.beginPath(); cx.arc((c.x + 0.5) * C, sy(c.y) + C / 2, C * 0.36, 0, 7); cx.stroke(); cx.restore(); });
       if (S.hint) E.landing(S.board, S.hint).forEach(c => { cx.save(); cx.globalAlpha = 0.5 + 0.3 * Math.sin(S.popAnim / 150); cx.strokeStyle = '#fff'; cx.lineWidth = 3; cx.beginPath(); cx.arc((c.x + 0.5) * C, sy(c.y) + C / 2, C * 0.46, 0, 7); cx.stroke(); cx.restore(); });
-      E.pieceCells(S.piece).forEach(([x, y], i) => blob(cx, (x + 0.5) * C, sy(y) + C / 2, C, i ? S.piece.b : S.piece.a, 1));
+      { const k = Math.sin(S.popAnim / 260) * 0.035; E.pieceCells(S.piece).forEach(([x, y], i) => blob(cx, (x + 0.5) * C, sy(y) + C / 2, C, i ? S.piece.b : S.piece.a, 1, null, { sx: 1 + k, sy: 1 - k, ly: 1, mood: ((S.popAnim / 1000) % 4.1) < 0.12 ? 'blink' : '' })); }
       const [ax, ay] = E.pieceCells(S.piece)[0];
       cx.fillStyle = '#ffffffdd'; cx.beginPath(); cx.arc((ax + 0.5) * C, sy(ay) + C / 2, C * 0.07, 0, 7); cx.fill();
     }
