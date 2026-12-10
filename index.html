@@ -193,7 +193,6 @@ body[data-mode=atelier] #goalbar .goal,body[data-guide] #goalbar .goal{display:n
 .side .box{flex:1 1 90px}
 #logbox{display:none}
 #tipbox{flex-basis:100%}
-#logbox{display:block!important;flex-basis:100%}
 .side .pbtns{display:flex;flex-basis:100%;margin:0}
 .side .pbtns #pLesson{display:none}
 .side .pbtns .btn{flex:1;background:#1b313b;border-color:#2a4652;color:#e8eef1}
@@ -204,9 +203,15 @@ body[data-mode=atelier] #goalbar .goal,body[data-guide] #goalbar .goal{display:n
 .pad .pr{grid-column:3}
 .pad .btn{min-height:52px}
 #toast.show{top:calc(env(safe-area-inset-top,0px) + 10px);bottom:auto;left:30%;right:30%}
+.side .pbtns .btn{min-height:38px;padding:4px 8px}
+.side{gap:6px}
+.side .box{padding:6px 10px}
+.side .big{font-size:22px}
+#tipbox{flex:1 1 100%}
 .side .box:nth-child(3) .pill{display:block}
 }
 /* THÈME arcade : couleurs vives, cadres épais blancs, panneaux bleus, boutons bonbon (visuels originaux) */
+:root{color-scheme:light}
 :root{--acc:#ff4f8b;--sky1:#2a4fe0;--sky2:#6b2fd6;--sky3:#d23a96;--pan1:#3d8dff;--pan2:#1e4fd0;--navy:#141c6b;--sun:#ffd23f}
 .top{background:linear-gradient(90deg,var(--sky1),var(--sky2));color:#fff;border-bottom:3px solid #fff}
 .top h1{color:#fff;text-shadow:0 3px 0 var(--navy),2px 0 0 var(--navy),-2px 0 0 var(--navy),0 -2px 0 var(--navy)}
@@ -1608,7 +1613,8 @@ function sizeField() {
   if (!PH.matches) { f.style.width = ''; f.style.height = ''; return; }
   const c = $('fcell'), w = c.clientWidth, h = c.clientHeight;
   const F = 22; // place pour le cadre autour du plateau
-  const fw = Math.floor(Math.min(w - F, (h - F) * 6 / 12.6)); f.style.width = fw + 'px'; f.style.height = Math.floor(fw * 12.6 / 6) + 'px';
+  // en paysage la colonne du plateau prend la largeur du plateau : on part de la hauteur seule (sinon la taille se réduit à chaque mesure)
+  const fw = Math.floor(LS.matches ? (h - F) * 6 / 12.6 : Math.min(w - F, (h - F) * 6 / 12.6)); f.style.width = fw + 'px'; f.style.height = Math.floor(fw * 12.6 / 6) + 'px';
 }
 function openSheet(id) { closeSheets(); $(id).hidden = false; }
 function closeSheets() { $('shMenu').hidden = true; $('shLesson').hidden = true; }
