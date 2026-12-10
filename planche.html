@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
 <title>Planche des formes Puyo</title>
 <meta name="claude:search" content="Planche visuelle en français des formes de chaîne et techniques de Puyo Puyo : escalier, sandwich, GTR, éclatement simultané, Ojama, All Clear, Puyo fantôme et demi-tour rapide. Chaque exemple est une petite grille de 6 colonnes où chaque Puyo porte le numéro du maillon où il éclate, avec un pas à pas pour voir la chaîne se dérouler. Ressemble à une fiche d'exercices ou un manuel de stratégie illustré.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -11,6 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
 <style>
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+
 /* VOICE everyday learning, a patient coach's reference sheet
    IDEA a printed strategy chart pinned in the dojo: small dark boards in rows, numbers on each blob telling the order
    PICTURE the boards themselves, many of them, each showing one form with its chain order
@@ -66,6 +68,15 @@ section p{margin:0}
 <nav class="toc" id="toc"></nav>
 <main id="main"></main>
 <footer class="band foot">Toutes les grilles sont vérifiées par le moteur de Puyo Dojo, avec les règles du Versus de Puyo Puyo Tetris. Les couleurs sont interchangeables : seule la disposition compte.</footer>
+<script>
+/* Pas de zoom : pincement, double-tap (touch-action) bloqués */
+(function(){
+  var no=function(e){e.preventDefault()};
+  ['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,no,{passive:false})});
+  document.addEventListener('touchmove',function(e){if(e.touches.length>1||(e.scale&&e.scale!==1))e.preventDefault()},{passive:false});
+  document.addEventListener('dblclick',no,{passive:false});
+})();
+</script>
 <script>
 // Suivi Puyo par Puyo : à quel maillon chaque Puyo éclate (pour la planche)
 const TC = { '.': 0, A: 1, B: 2, C: 3, D: 4, R: 1, G: 2, U: 3, Y: 4, O: 9 };

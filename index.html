@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -15,6 +15,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap">
 <style>
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+
 /* VOICE everyday learning, a patient coach: calm page, lively board
    IDEA a practice dojo: the board sits in a dark lacquered cabinet, lessons are cards on a white wall
    PICTURE the live 6x12 board, large, with glossy colour blobs, ghost landing and chain counter
@@ -269,6 +271,15 @@ body[data-mode=atelier] #goalbar .goal,body[data-guide] #goalbar .goal{display:n
 </div>
 <div class="sheet" id="shMenu" hidden><div class="shin"><div class="shhead"><h2>Menu</h2><button class="btn" data-close>Fermer</button></div><div id="shMenuBody"></div></div></div>
 <div class="sheet" id="shLesson" hidden><div class="shin"><div class="shhead"><h2>Leçon</h2><button class="btn pri" data-close>Jouer</button></div><div id="shLessonBody"></div></div></div>
+<script>
+/* Pas de zoom : pincement, double-tap (touch-action) bloqués */
+(function(){
+  var no=function(e){e.preventDefault()};
+  ['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,no,{passive:false})});
+  document.addEventListener('touchmove',function(e){if(e.touches.length>1||(e.scale&&e.scale!==1))e.preventDefault()},{passive:false});
+  document.addEventListener('dblclick',no,{passive:false});
+})();
+</script>
 <script>
 // Moteur Puyo : règle Tsu (Versus de Puyo Puyo Tetris)
 const W = 6, H = 13, VIS = 12;           // 6 colonnes, 12 lignes visibles + 13e cachée (y=12)
