@@ -1148,14 +1148,14 @@ function neck(g, px, py, len, up, he, hm) {   // pont de gelée pincé au milieu
   g.beginPath(); g.moveTo(0, -he); g.quadraticCurveTo(len / 2, -hm, len, -he); g.lineTo(len, he); g.quadraticCurveTo(len / 2, hm, 0, he); g.closePath();
   return g;
 }
-// silhouette « mochi » : dôme arrondi en haut, flancs pleins, base large et plate
+// silhouette « goutte » : base large et ronde, épaules pleines, sommet qui se resserre en petite pointe souple
 function mochi(g, r) {
   g.beginPath();
-  g.moveTo(-0.7 * r, 0.96 * r); g.lineTo(0.7 * r, 0.96 * r);
-  g.bezierCurveTo(0.98 * r, 0.96 * r, 1.04 * r, 0.62 * r, 1.02 * r, 0.22 * r);
-  g.bezierCurveTo(1.0 * r, -0.58 * r, 0.6 * r, -0.97 * r, 0, -0.97 * r);
-  g.bezierCurveTo(-0.6 * r, -0.97 * r, -1.0 * r, -0.58 * r, -1.02 * r, 0.22 * r);
-  g.bezierCurveTo(-1.04 * r, 0.62 * r, -0.98 * r, 0.96 * r, -0.7 * r, 0.96 * r);
+  g.moveTo(0, -1.02 * r);
+  g.bezierCurveTo(0.2 * r, -0.92 * r, 0.98 * r, -0.5 * r, 1.02 * r, 0.18 * r);
+  g.bezierCurveTo(1.05 * r, 0.74 * r, 0.72 * r, 0.97 * r, 0, 0.97 * r);
+  g.bezierCurveTo(-0.72 * r, 0.97 * r, -1.05 * r, 0.74 * r, -1.02 * r, 0.18 * r);
+  g.bezierCurveTo(-0.98 * r, -0.5 * r, -0.2 * r, -0.92 * r, 0, -1.02 * r);
   g.closePath();
 }
 function blobPass(g, px, py, c, v, alpha, links, pass, o) {

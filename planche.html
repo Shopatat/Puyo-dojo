@@ -176,8 +176,8 @@ const CN = { 1: 'rouge', 2: 'vert', 3: 'bleu', 4: 'jaune', 9: 'Ojama' };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let gid = 0;
 function defs() { return `<defs>${[1, 2, 3, 4, 9].map(c => `<radialGradient id="g${c}" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="${COL[c]}"/><stop offset="1" stop-color="${shade(COL[c], 0.72)}"/></radialGradient>`).join('')}</defs>`; }
-function mochiD(x, y, r) { const f = n => (n * r).toFixed(1); const X = n => (x + n * r).toFixed(1), Y = n => (y + n * r).toFixed(1);
-  return `M${X(-0.7)} ${Y(0.96)}L${X(0.7)} ${Y(0.96)}C${X(0.98)} ${Y(0.96)} ${X(1.04)} ${Y(0.62)} ${X(1.02)} ${Y(0.22)}C${X(1)} ${Y(-0.58)} ${X(0.6)} ${Y(-0.97)} ${X(0)} ${Y(-0.97)}C${X(-0.6)} ${Y(-0.97)} ${X(-1)} ${Y(-0.58)} ${X(-1.02)} ${Y(0.22)}C${X(-1.04)} ${Y(0.62)} ${X(-0.98)} ${Y(0.96)} ${X(-0.7)} ${Y(0.96)}Z`; }
+function mochiD(x, y, r) { const X = n => (x + n * r).toFixed(1), Y = n => (y + n * r).toFixed(1);
+  return `M${X(0)} ${Y(-1.02)}C${X(0.2)} ${Y(-0.92)} ${X(0.98)} ${Y(-0.5)} ${X(1.02)} ${Y(0.18)}C${X(1.05)} ${Y(0.74)} ${X(0.72)} ${Y(0.97)} ${X(0)} ${Y(0.97)}C${X(-0.72)} ${Y(0.97)} ${X(-1.05)} ${Y(0.74)} ${X(-1.02)} ${Y(0.18)}C${X(-0.98)} ${Y(-0.5)} ${X(-0.2)} ${Y(-0.92)} ${X(0)} ${Y(-1.02)}Z`; }
 function faceSvg(x, y, r) {
   const ex = r * 0.3, ey = y - r * 0.05, d = '#1b1530';
   return `<ellipse cx="${x - r * 0.55}" cy="${y + r * 0.22}" rx="${r * 0.15}" ry="${r * 0.09}" fill="#ff7896" fill-opacity=".4"/><ellipse cx="${x + r * 0.55}" cy="${y + r * 0.22}" rx="${r * 0.15}" ry="${r * 0.09}" fill="#ff7896" fill-opacity=".4"/>` +
