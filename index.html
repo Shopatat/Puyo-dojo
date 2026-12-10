@@ -249,14 +249,77 @@ body[data-mode=atelier] #goalbar .goal,body[data-guide] #goalbar .goal{display:n
 nav button[aria-current=true],.chips button[aria-current=true]{background:var(--sky1);color:#fff}
 #lt{border:3px solid #fff;box-shadow:0 4px 0 rgba(20,28,107,.45)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== Accueil, barre d'actions, chaîne prête (refonte interface) ===== */
+#bHome{margin-right:4px}
+.ready{margin-top:4px;font-size:12px;font-weight:800;color:#fff;background:rgba(255,255,255,.16);border-radius:8px;padding:2px 6px;display:inline-block}
+.ready b{color:var(--sun);font-size:15px}
+.qacts{display:none}
+#pHome,#pTitle{display:none}
+#home:not([hidden]){position:fixed;inset:0;z-index:30;overflow:auto;display:block;-webkit-overflow-scrolling:touch;
+  background:radial-gradient(circle at 20% 10%,rgba(255,255,255,.14) 0 2px,transparent 3px) 0 0/26px 26px,linear-gradient(160deg,#2346e8 0%,#5b2fd6 55%,#c2369b 100%);
+  padding:calc(env(safe-area-inset-top,0px) + 16px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 24px) max(16px,env(safe-area-inset-left,0px));color:#fff}
+.hin{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.hbrand{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hbrand h1{font-size:34px;margin:0}.hbrand h1 span{color:var(--sun,#ffd23f)}
+.hbrand p{margin:2px 0 0;font-weight:700;opacity:.9;font-size:14px}
+.hcard{background:#fff;color:var(--navy,#141c6b);border-radius:18px;padding:14px 16px;border:3px solid #fff;box-shadow:0 5px 0 rgba(20,28,107,.45);text-align:left;width:100%;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start}
+.hbar{width:100%}
+.hcard h2{font-size:20px;margin:0 0 2px}
+.hcard p{margin:0;font-size:14px;color:#3c4a8a;font-weight:600}
+.hcard.go{background:linear-gradient(180deg,#ffe46b,#ffc21a);border-color:#fff}
+.hcard.go .lbl{font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#7a4b00}
+.hbar{height:10px;border-radius:6px;background:rgba(20,28,107,.15);margin-top:8px;overflow:hidden}.hbar i{display:block;height:100%;background:#2346e8;border-radius:6px}
+.hsec{font-size:13px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--sun,#ffd23f);margin:6px 2px -4px}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.hcard .tag{display:inline-block;font-size:11px;font-weight:900;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle;background:#ff4fa3;color:#fff}
+.hchap{background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);border-radius:16px;padding:10px 12px}
+.hchap summary{cursor:pointer;font-weight:900;font-size:17px;list-style:none;display:flex;align-items:center;gap:8px}
+.hchap summary::-webkit-details-marker{display:none}
+.hchap summary .lv{font-size:11px;font-weight:900;background:#fff;color:#5b2fd6;border-radius:6px;padding:1px 6px}
+.hchap summary .ct{margin-left:auto;font-size:13px;opacity:.9}
+.hchap .hl{display:grid;gap:6px;margin-top:8px}
+.hchap .hl button{display:flex;align-items:center;gap:8px;text-align:left;background:#fff;color:#141c6b;border:0;border-radius:12px;padding:9px 12px;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.hchap .hl button .dot{width:20px;height:20px;border-radius:50%;border:2px solid #9aa6d8;flex:none;display:grid;place-items:center;font-size:12px}
+.hchap .hl button.done .dot{background:#2fb84f;border-color:#2fb84f;color:#fff}
+.hchap .hl button.cur{outline:3px solid var(--sun,#ffd23f)}
+.hpat{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.hpat button{border:2px solid #c9d2ff;background:#eef1ff;color:#141c6b;border-radius:10px;padding:5px 9px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.hfoot{display:flex;flex-wrap:wrap;gap:8px}
+.hfoot .btn{flex:1 1 140px;text-align:center;text-decoration:none}
+.cgoal{display:flex;gap:6px;margin:8px 0}
+.cgoal button{flex:1;border:2px solid #c9d2ff;background:#eef1ff;color:#141c6b;border-radius:10px;padding:6px 4px;font:inherit;font-weight:800;cursor:pointer}
+.cgoal button[aria-pressed=true]{background:#2346e8;color:#fff;border-color:#2346e8}
+@media(max-width:600px),(max-height:500px) and (orientation:landscape){
+  .top h1,#bHome{display:none}
+  .top .pbtns{width:100%;margin:0}
+  #pHome{display:inline-flex;font-size:20px;min-width:44px;justify-content:center}
+  #pLesson{flex:1;min-width:0;display:flex;align-items:center;gap:6px;justify-content:flex-start;text-align:left}
+  #pTitle{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
+  #pLesson i{font-style:normal;font-weight:900;font-size:12px;width:18px;height:18px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center;flex:none}
+  .stage{grid-template-rows:auto minmax(0,1fr) auto auto}
+  .qacts{display:flex;grid-column:1/-1;grid-row:3;gap:6px}
+  .qacts .btn{flex:1;min-height:38px;padding:4px 6px;font-size:14px;white-space:nowrap}
+  .qacts .btn[hidden]{display:none}
+  .pad{grid-row:4}
+  .ready{font-size:11px;padding:1px 5px}
+}
+@media(max-height:500px) and (orientation:landscape){ .stage{grid-template-rows:minmax(0,1fr) auto} .qacts{display:none} .side .pbtns #pHome{display:inline-flex} .side .pbtns #pLesson{display:none} }
+
+#padmap:not([hidden]){position:fixed;inset:0;z-index:40;background:#0009;display:flex;align-items:center;justify-content:center;padding:16px}
+#padmap .ptin{background:#fff;color:#13232b;border-radius:16px;padding:16px;width:min(460px,100%);max-height:90dvh;overflow:auto}
+.pmrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #e3e8f5;font-size:14px;font-weight:700}
+.pmrow span{flex:1}.pmrow b{min-width:56px;text-align:center;color:#2346e8}.pmrow .btn{min-height:34px;padding:4px 10px;font-size:13px}
 </style>
 </head>
 <body>
 <header class="top">
   <h1>Puyo <span>Dojo</span></h1>
-  <div class="pbtns"><button class="btn" id="pLesson">Leçon</button><button class="btn" id="pPause" aria-label="Pause">❚❚</button><button class="btn" id="pMenu" aria-label="Menu">☰</button></div>
+  <button class="btn" id="bHome">⌂ Accueil</button>
+  <div class="pbtns"><button class="btn" id="pHome" aria-label="Accueil">⌂</button><button class="btn" id="pLesson"><span id="pTitle">Leçon</span><i>i</i></button><button class="btn" id="pPause" aria-label="Pause">❚❚</button><button class="btn" id="pMenu" aria-label="Réglages">⚙</button></div>
   <div class="seg" role="group" aria-label="Mode">
     <button id="mLecon" aria-pressed="true">Leçons</button>
+    <button id="mChantier" aria-pressed="false">Chantier</button>
     <button id="mAtelier" aria-pressed="false">Atelier</button>
     <button id="mLibre" aria-pressed="false">Libre</button>
   </div>
@@ -267,6 +330,7 @@ nav button[aria-current=true],.chips button[aria-current=true]{background:var(--
     <a class="btn" href="planche.html" style="text-decoration:none;display:inline-flex;align-items:center">Planche des formes</a>
     <span class="pill" id="pad">Manette : <b>aucune</b></span>
     <label class="spd" for="btnStyle">Boutons <select id="btnStyle"><option value="auto">Auto</option><option value="nin">8BitDo / Switch</option><option value="ps">PlayStation</option><option value="xb">Xbox</option></select></label>
+    <button class="btn" id="bPadMap">Assigner les boutons</button>
     <button class="btn" id="bPadTest">Tester la manette</button>
   </div>
 </header>
@@ -283,12 +347,13 @@ nav button[aria-current=true],.chips button[aria-current=true]{background:var(--
     </div></div>
     <div class="side">
       <div class="box"><h3>Suivantes</h3><canvas id="nx"></canvas></div>
-      <div class="box"><h3>Chaîne</h3><div class="big" id="chain">0</div><div class="pill" style="color:#9fb6c0">meilleure : <b id="best" style="color:#fff">0</b></div></div>
+      <div class="box"><h3>Chaîne</h3><div class="big" id="chain">0</div><div class="pill" style="color:#9fb6c0">meilleure : <b id="best" style="color:#fff">0</b></div><div class="ready" id="readyP" title="La plus longue chaîne que tu déclencherais en ajoutant 1 ou 2 Puyos">prête : <b id="ready">0</b></div></div>
       <div class="box"><h3>Score</h3><div class="big" id="score">0</div><div class="pill" style="color:#9fb6c0"><b id="sent" style="color:#fff">0</b> Ojama envoyés</div></div>
       <div class="box" id="logbox"><h3>Détail</h3><div class="log" id="log">Le détail de chaque maillon s'affiche ici.</div></div>
       <div class="box" id="tipbox"><h3>Conseil</h3><p id="tipT"></p><div class="tipb"><button class="btn" id="tipSee">Voir</button><button class="btn" id="tipWhy">Pourquoi ?</button><button class="btn" id="tipUndo">Annuler</button></div></div>
       <div class="steps" id="steps"><button class="btn" id="stPrev" aria-label="Étape précédente">◀</button><button class="btn" id="stNext" aria-label="Étape suivante">▶</button></div>
     </div>
+    <div class="qacts" id="qacts"><button class="btn" id="qUndo">↶ Annuler</button><button class="btn" id="qReset">⟲ Refaire</button><button class="btn" id="qExplain">? Explique</button><button class="btn pri" id="qNext">Suivant ▶</button></div>
     <div class="pad" id="tpad">
       <div class="pl"><button class="btn" data-k="left" aria-label="Gauche">◀</button><button class="btn" data-k="right" aria-label="Droite">▶</button><button class="btn" data-k="down" aria-label="Descendre">▼</button></div>
       <div class="pr"><button class="btn" data-k="ccw" aria-label="Tourner anti-horaire">↺</button><button class="btn" data-k="cw" aria-label="Tourner horaire">↻</button><button class="btn" data-k="place" aria-label="Poser">⤓</button></div>
@@ -312,23 +377,29 @@ nav button[aria-current=true],.chips button[aria-current=true]{background:var(--
     <div class="keys">
       <table>
         <tr><td>◀ ▶</td><td>Déplacer (croix directionnelle)</td></tr>
-        <tr><td>X / <b class="gb" data-b="0">✕</b></td><td>Tourner anti-horaire (bouton du bas)</td></tr>
-        <tr><td>C / <b class="gb" data-b="1">○</b></td><td>Tourner horaire (bouton de droite)</td></tr>
+        <tr><td>X / <b class="gk" data-k="ccw"></b></td><td>Tourner anti-horaire</td></tr>
+        <tr><td>C / <b class="gk" data-k="cw"></b></td><td>Tourner horaire</td></tr>
         <tr><td>▼</td><td>Descendre plus vite</td></tr>
         <tr><td>▲</td><td>Poser d'un coup (entraînement)</td></tr>
-        <tr><td>Espace / <b class="gb" data-b="9">Options</b></td><td>Pause, plateau visible</td></tr>
-        <tr><td>− + / <b class="gb" data-b="6">L2</b> <b class="gb" data-b="7">R2</b></td><td>Ralentir, accélérer</td></tr>
-        <tr><td>U / <b class="gb" data-b="3">△</b></td><td>Annuler le coup</td></tr>
-        <tr><td>H / <b class="gb" data-b="2">□</b></td><td>Indice</td></tr>
-        <tr><td>R / <b class="gb" data-b="8">Create</b></td><td>Recommencer</td></tr>
-        <tr><td><b class="gb" data-b="4">L1</b> <b class="gb" data-b="5">R1</b></td><td>Leçon précédente, suivante</td></tr>
+        <tr><td>Espace / <b class="gk" data-k="pause"></b></td><td>Pause, plateau visible</td></tr>
+        <tr><td>− / <b class="gk" data-k="slower"></b></td><td>Ralentir</td></tr>
+        <tr><td>+ / <b class="gk" data-k="faster"></b></td><td>Accélérer</td></tr>
+        <tr><td>U / <b class="gk" data-k="undo"></b></td><td>Annuler le coup (revenir en arrière)</td></tr>
+        <tr><td>Y / <b class="gk" data-k="redo"></b></td><td>Refaire le coup annulé</td></tr>
+        <tr><td>H / <b class="gk" data-k="hint"></b></td><td>Aide visuelle</td></tr>
+        <tr><td>W / <b class="gk" data-k="why"></b></td><td>Pourquoi ? / Explique-moi</td></tr>
+        <tr><td>R / <b class="gk" data-k="reset"></b></td><td>Recommencer</td></tr>
+        <tr><td>Échap / <b class="gk" data-k="home"></b></td><td>Accueil</td></tr>
       </table>
     </div>
   </aside>
 </div>
 <div id="tipmodal" hidden><div class="ptin"><h2 id="tmT"></h2><p id="tmP"></p><p id="tmR" style="color:#2c6e8a;font-weight:700"></p><button class="btn pri" id="tmClose">Compris</button></div></div>
+<div id="padmap" hidden><div class="ptin"><h2>Boutons de la manette</h2><p>Touche « Changer », puis appuie sur le bouton de ta manette. Un bouton ne fait qu’une chose : s’il servait ailleurs, il y est retiré. La croix sert toujours à bouger (haut = poser).</p><div id="pmList"></div><div class="tipb" style="flex-direction:row;margin-top:10px"><button class="btn" id="pmDef">Par défaut</button><button class="btn pri" id="pmClose">Fermer</button></div></div></div>
 <div id="padtest" hidden><div class="ptin"><h2>Test manette</h2><p>Appuie sur des boutons de ta manette. Ce que l’appli reçoit s’affiche ici.</p><pre id="ptout">…</pre><button class="btn pri" id="ptClose">Fermer</button></div></div>
-<div class="sheet" id="shMenu" hidden><div class="shin"><div class="shhead"><h2>Menu</h2><button class="btn" data-close>Fermer</button></div><div id="shMenuBody"></div></div></div>
+<div id="home" hidden></div>
+<div id="parkHide" hidden></div>
+<div class="sheet" id="shMenu" hidden><div class="shin"><div class="shhead"><h2>Réglages</h2><button class="btn" data-close>Fermer</button></div><div id="shMenuBody"></div></div></div>
 <div class="sheet" id="shLesson" hidden><div class="shin"><div class="shhead"><h2>Leçon</h2><button class="btn pri" data-close>Jouer</button></div><div id="shLessonBody"></div></div></div>
 <script>
 /* Pas de zoom : pincement, double-tap (touch-action) bloqués */
@@ -486,8 +557,19 @@ function placeAt(b, pair, x, rot) { return hardPlace(b, { x, y: 11, rot, a: pair
 // Générateur de paires (4 couleurs), graine fixe possible
 function rng(seed) { let s = (seed >>> 0) || 1; return () => (s = s * 16807 % 2147483647) / 2147483647; }
 
+// Tirage officiel (règle Tsu) : 256 Puyos = 128 paires, 64 de chaque couleur, mélangés.
+// Les 2 premières paires n'utilisent que 3 couleurs. Après 128 paires, la série recommence.
+function makeDeck(R, colors = 4) {
+  const pool = n => { const a = []; for (let i = 0; i < 256; i++) a.push(1 + (i % n)); for (let i = 255; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const d = pool(colors), p3 = pool(3);
+  for (let i = 0; i < 4; i++) d[i] = p3[i];
+  const pm = [1, 2, 3, 4, 5].slice(0, Math.max(colors, 3)); for (let i = pm.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [pm[i], pm[j]] = [pm[j], pm[i]]; }
+  for (let i = 0; i < 256; i++) d[i] = pm[d[i] - 1];
+  const pairs = []; for (let i = 0; i < 256; i += 2) pairs.push({ a: d[i], b: d[i + 1] });
+  return pairs;
+}
 const PuyoEngine = { W, H, VIS, GARB, CH, OFF, TARGET, emptyBoard, cloneBoard, parseBoard, pairOf, spawn, fits, pieceCells,
-  tryMove, tryDown, tryRotate, hardPlace, landing, gravity, findGroups, resolve, isDead, countGarbage, isEmpty, placeAt, rng };
+  tryMove, tryDown, tryRotate, hardPlace, landing, gravity, findGroups, resolve, isDead, countGarbage, isEmpty, placeAt, rng, makeDeck };
 if (typeof module !== 'undefined') module.exports = PuyoEngine;
 
 // Leçons. Plateaux écrits de haut en bas (dernière chaîne = ligne 1). Paires : "AB" = pivot A (en bas), satellite B (en haut).
@@ -679,12 +761,132 @@ LESSONS.push({"id":"escalier4","ch":2,"title":"L'escalier sur 4 colonnes","text"
   {"id":"chaine6z","ch":3,"title":"6 maillons de zéro","text":"<p>Le même escalier de 6, mais presque tout est à construire. Prends ton temps : ralentis le jeu si besoin.</p><p>Construis <b>de gauche à droite et de bas en haut</b>.</p>","goal":{"type":"chain","n":6},"goalText":"Construis les 6 maillons et déclenche","board":["...R..","...Y..",".R.YR."],"queue":["GG","GG","GR","GG","RG","BB","RR","YB","BY","RB"],"sol":[[1,0],[2,3],[5,3],[5,3],[3,1],[2,2],[0,0],[2,3],[1,1],[0,0]]},
   {"id":"virage","ch":3,"title":"Le virage","text":"<p>Arrivée au mur de droite, la chaîne ne peut plus avancer : elle <b>fait demi-tour</b>. Les maillons repartent vers la gauche, un étage plus haut.</p><p>Regarde la flèche des maillons pendant la chaîne : à droite, puis retour.</p>","goal":{"type":"chain","n":8},"goalText":"Finis la construction et fais 8 maillons","board":[".Y.YR.",".B.YG.",".G.GY.",".B.BG.",".BYBB.",".GYRG.",".GBRG.",".GBYR.",".RGYR."],"queue":["GG","BG","RR","GR","RB"],"sol":[[5,2],[5,0],[0,0],[2,2],[0,0]]},
   {"id":"etage","ch":3,"title":"Le 2e étage","text":"<p>La chaîne du bas finit à droite. Mais au-dessus, un <b>deuxième étage</b> est prêt : en retombant, il forme de nouveaux groupes et la chaîne <b>remonte</b>.</p>","goal":{"type":"chain","n":8},"goalText":"Prépare le 2e étage et fais 8 maillons","board":[".RRB..",".RYY..",".YGGG.",".BBRB.",".BYYB.",".GYRGB",".GBRGY",".GBYRG",".RGYRG"],"queue":["YY","RG","RR","GY","RB"],"sol":[[5,2],[5,0],[0,0],[4,2],[0,0]]},
+  {"id":"chaine10","ch":3,"title":"10 maillons : virage complet","text":"<p>Voici une vraie <b>chaîne de 10</b>. En bas, l'escalier de 6 va jusqu'au mur. Au-dessus, la chaîne fait <b>demi-tour</b> et revient vers la gauche, puis remonte encore.</p><p>Il manque quelques pièces. Pour chacune, le conseil te dit à quel maillon elle servira.</p>","goal":{"type":"chain","n":10},"goalText":"Complète la chaîne et fais 10 maillons","board":[".B.B..",".R.R..",".Y.YR.",".BRYG.",".GGGY.",".BRBG.",".BYBBR",".GYRGG",".GBRGB",".GBYRG",".RGYRG"],"queue":["RB","RB","RY","RR","RB","RB"],"sol":[[5,0],[5,2],[5,0],[0,0],[4,2],[0,0]]},
+  {"id":"chaine10z","ch":3,"title":"10 maillons : grand chantier","text":"<p>Une grosse partie de la chaîne de 10 est à construire. Prends ton temps, ralentis le jeu, et suis les conseils si besoin.</p><p>Règle d'or : <b>bas d'abord, haut ensuite</b>, et ne laisse jamais 4 Puyos d'une couleur se toucher avant le déclenchement.</p>","goal":{"type":"chain","n":10},"goalText":"Construis la chaîne de 10 et déclenche","board":[".B....",".R....",".Y....",".B....",".G.G..",".BRB..",".BYB..",".GYRGG",".GBRGB",".GBYRG",".RGYRG"],"queue":["BG","YY","RR","YG","BG","BR","RR","YR","BR","BR","RR","RB"],"sol":[[4,0],[4,3],[5,2],[3,3],[5,3],[5,0],[4,3],[5,2],[4,0],[3,3],[0,0],[0,0]]},
   {"id":"ojama1","ch":4,"title":"Ojama sur ta chaîne","text":"<p>L'adversaire t'a envoyé des <b>Ojama</b> pendant que tu construisais. Bonne nouvelle : ils ne cassent pas ta chaîne.</p><p>Ils tombent avec le reste, et ceux qui touchent un groupe qui éclate disparaissent.</p>","goal":{"type":"chain","n":3},"goalText":"Termine l'escalier malgré les Ojama et fais 3 maillons","board":[".O....",".B....",".B....",".G....",".G....",".GBO..",".RGO.."],"queue":["YB","RR","RY"],"sol":[[2,2],[0,2],[0,0]]},
   {"id":"creuser","ch":4,"title":"Creuser jusqu'au déclencheur","text":"<p>Un Ojama est tombé <b>pile sur la case du déclencheur</b>. Impossible de lancer la chaîne tant qu'il est là.</p><p>Fais éclater un petit groupe <b>collé à lui</b> : il disparaîtra, et la case sera libre.</p>","goal":{"type":"chain","n":3},"goalText":"Libère le déclencheur, puis fais 3 maillons","board":[".B....",".B....",".GY...","OGB...","RGB...","RRG..."],"queue":["YY","YY","RB"],"sol":[[0,0],[0,0],[0,0]]},
   {"id":"nettoyer","ch":4,"title":"Nettoyer en déclenchant","text":"<p>Des Ojama collent à ton escalier. Bien construite, ta chaîne les fait <b>tous</b> disparaître en éclatant.</p>","goal":{"type":"garbage"},"goalText":"Fais disparaître tous les Ojama avec ta chaîne","board":[".O....",".B....",".B....",".G....",".G.O..",".GBO..",".RGO.."],"queue":["YB","RR","RY"],"sol":[[2,2],[0,2],[0,0]]});
-Object.assign(GUIDES, {"escalier4":{"intro":"Un escalier sur 4 colonnes est déjà commencé. Il manque des marches : on les pose de façon à ce qu'aucune couleur ne touche encore son groupe.","steps":[{"tip":"Couchée en colonnes 2-3 : bleu à gauche, vert à droite.","move":"Le vert est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 2. Le bleu se colle à ses bleus (2 ensemble) : il en manque encore, le groupe se complètera au maillon 3, quand les colonnes seront descendues.","chain":[]},{"tip":"Les 2 bleus debout en colonne 3.","move":"Les 2 bleus se collent à leurs bleus (2 ensemble) : il en manque encore, le groupe se complètera au maillon 3, quand les colonnes seront descendues.","chain":[]},{"tip":"Les 2 jaunes debout en colonne 4.","move":"Les 2 jaunes se collent à leurs jaunes (2 ensemble) : il en manque encore, le groupe se complètera au maillon 4, quand les colonnes seront descendues.","chain":[]},{"tip":"Les 2 rouges debout en colonne 1.","move":"Les 2 rouges rejoignent le premier groupe : 3 rouges collés, il ne manquera plus que le déclencheur.","chain":[]},{"tip":"Les 2 jaunes debout en colonne 3.","move":"Les 2 jaunes se collent à leurs jaunes (2 ensemble) : il en manque encore, le groupe se complètera au maillon 4, quand les colonnes seront descendues.","chain":[]},{"tip":"Debout en colonne 1 : rouge en bas, bleu dessus.","move":"Le rouge est le déclencheur : il complète le premier groupe et tout démarre. Le bleu est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 3.","chain":["Le premier groupe éclate : le déclencheur a complété les 4.","Maillon 2 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 3 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 4 : les Puyos du dessus sont tombés et ont complété le groupe suivant."]}],"end":"Plus l'escalier est large, plus la chaîne est longue. Chaque colonne = un maillon de plus."},"sandwich2":{"intro":"Le sandwich se répète : chaque couleur du milieu sépare deux morceaux d'une autre couleur.","steps":[{"tip":"Couchée en colonnes 2-3 : rouge à gauche, bleu à droite.","move":"Le bleu est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 3. Le rouge prépare le premier groupe : pas encore collé aux autres, il en manquera encore.","chain":[]},{"tip":"Debout en colonne 1 : vert en bas, bleu dessus.","move":"Le vert est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 2. Le bleu est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 3.","chain":[]},{"tip":"Couchée en colonnes 2-3 : rouge à gauche, bleu à droite.","move":"Le rouge rejoint le premier groupe : 3 rouges collés, il ne manquera plus que le déclencheur. Le bleu se colle à ses bleus (2 ensemble) : il en manque encore, le groupe se complètera au maillon 3, quand les colonnes seront descendues.","chain":[]},{"tip":"Debout en colonne 2 : rouge en bas, bleu dessus.","move":"Le rouge est le déclencheur : il complète le premier groupe et tout démarre. Le bleu se colle à ses bleus (2 ensemble) : il en manque encore, le groupe se complètera au maillon 3, quand les colonnes seront descendues.","chain":["Le premier groupe éclate : le déclencheur a complété les 4.","Maillon 2 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 3 : les Puyos du dessus sont tombés et ont complété le groupe suivant."]}],"end":"Un sandwich, c'est un étage. Deux sandwichs empilés, deux maillons gratuits."},"rallonger":{"intro":"Rallonger, c'est préparer le maillon suivant AVANT de déclencher : on pose une couleur qui attend, séparée de son groupe par une seule case.","steps":[{"tip":"Les 2 jaunes debout en colonne 3.","move":"Deux jaunes sur la colonne 3 : ils sont au-dessus des bleus. Quand les bleus éclateront, ils descendront.","chain":[]},{"tip":"Les 2 jaunes debout en colonne 4.","move":"Deux jaunes sur la colonne 4, au sol. Ils ne touchent pas les jaunes de la colonne 3, qui sont plus haut : c'est voulu, ils se rejoindront après la chute.","chain":[]},{"tip":"Debout en colonne 1 : rouge en bas, bleu dessus.","move":"Maintenant seulement, le déclencheur rouge en colonne 1.","chain":["Le premier groupe éclate : le déclencheur a complété les 4.","Maillon 2 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 3 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 4 : les Puyos du dessus sont tombés et ont complété le groupe suivant."]}],"end":"Avant de déclencher, demande-toi toujours : est-ce que je peux ajouter une couleur qui attend au bout ?"},"gtr0":{"intro":"Le GTR complet tient en 3 lignes. Chaque paire a une place précise.","steps":[{"tip":"Debout en colonne 3 : bleu en bas, vert dessus.","move":"Le bleu est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 3. Le vert est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 2.","chain":[]},{"tip":"Debout en colonne 2 : rouge en bas, vert dessus.","move":"Le rouge prépare le premier groupe : pas encore collé aux autres, il en manquera encore. Le vert est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 2.","chain":[]},{"tip":"Couchée en colonnes 3-4 : bleu à gauche, jaune à droite.","move":"Le bleu est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 3. Le jaune est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 4.","chain":[]},{"tip":"Couchée en colonnes 4-5 : bleu à gauche, jaune à droite.","move":"Le jaune se colle à ses jaunes (2 ensemble) : il en manque encore, le groupe se complètera au maillon 4, quand les colonnes seront descendues. Le bleu est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 3.","chain":[]},{"tip":"Debout en colonne 6 : jaune en bas, bleu dessus.","move":"Le jaune se colle à ses jaunes (3 ensemble) : il en manque encore, le groupe se complètera au maillon 4, quand les colonnes seront descendues. Le bleu est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 3.","chain":[]},{"tip":"Les 2 rouges debout en colonne 1.","move":"Les 2 rouges rejoignent le premier groupe : 3 rouges collés, il ne manquera plus que le déclencheur.","chain":[]},{"tip":"Couchée en colonnes 4-5 : jaune à gauche, bleu à droite.","move":"Le jaune est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 4. Le bleu se colle à ses bleus (3 ensemble) : il en manque encore, le groupe se complètera au maillon 3, quand les colonnes seront descendues.","chain":[]},{"tip":"Debout en colonne 1 : rouge en bas, jaune dessus.","move":"Le rouge est le déclencheur : il complète le premier groupe et tout démarre. Le jaune est une cale : il ne fera pas partie de la chaîne, juste remplir la place sans toucher sa couleur.","chain":["Le premier groupe éclate : le déclencheur a complété les 4.","Maillon 2 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 3 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 4 : les Puyos du dessus sont tombés et ont complété le groupe suivant."]}],"end":"Refais-le jusqu'à le monter sans regarder les conseils : c'est l'ouverture la plus jouée."},"chaine6":{"intro":"Le rouge revient deux fois (colonne 1 et colonne 4), le vert aussi. Ce n'est pas grave : ils sont loin les uns des autres.","steps":[{"tip":"Debout en colonne 4 : jaune en bas, rouge dessus.","move":"Le jaune se colle à ses jaunes (2 ensemble) : il en manque encore, le groupe se complètera au maillon 4, quand les colonnes seront descendues. Le rouge est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 5.","chain":[]},{"tip":"Debout en colonne 5 : rouge en bas, vert dessus.","move":"Le rouge se colle à ses rouges (2 ensemble) : il en manque encore, le groupe se complètera au maillon 5, quand les colonnes seront descendues. Le vert est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 6.","chain":[]},{"tip":"Les 2 verts debout en colonne 6.","move":"Les 2 verts se collent à leurs verts (2 ensemble) : il en manque encore, le groupe se complètera au maillon 6, quand les colonnes seront descendues.","chain":[]},{"tip":"Les 2 rouges debout en colonne 1.","move":"Les 2 rouges rejoignent le premier groupe : 3 rouges collés, il ne manquera plus que le déclencheur.","chain":[]},{"tip":"Couchée en colonnes 4-5 : rouge à gauche, vert à droite.","move":"Le rouge se colle à ses rouges (2 ensemble) : il en manque encore, le groupe se complètera au maillon 5, quand les colonnes seront descendues. Le vert se colle à ses verts (2 ensemble) : il en manque encore, le groupe se complètera au maillon 6, quand les colonnes seront descendues.","chain":[]},{"tip":"Debout en colonne 1 : rouge en bas, bleu dessus.","move":"Le rouge est le déclencheur : il complète le premier groupe et tout démarre. Le bleu est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 3.","chain":["Le premier groupe éclate : le déclencheur a complété les 4.","Maillon 2 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 3 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 4 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 5 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 6 : les Puyos du dessus sont tombés et ont complété le groupe suivant."]}],"end":"6 maillons, c'est déjà une grosse attaque. Le secret : chaque couleur attend une case plus haut que son groupe."},"chaine6z":{"intro":"Une longue construction. À chaque paire, regarde le conseil, puis vérifie que la couleur ne touche pas déjà son groupe.","steps":[{"tip":"Les 2 verts debout en colonne 2.","move":"Les 2 verts se collent à leurs verts (2 ensemble) : il en manque encore, le groupe se complètera au maillon 2, quand les colonnes seront descendues.","chain":[]},{"tip":"Les 2 verts couchés en colonnes 2-3.","move":"Les 2 verts sont seuls pour l'instant, une case trop haut ou trop loin : ils rejoindront leur groupe en tombant, au maillon 2.","chain":[]},{"tip":"Couchée en colonnes 5-6 : rouge à gauche, vert à droite.","move":"Le vert est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 6. Le rouge se colle à ses rouges (2 ensemble) : il en manque encore, le groupe se complètera au maillon 5, quand les colonnes seront descendues.","chain":[]},{"tip":"Les 2 verts couchés en colonnes 5-6.","move":"Les 2 verts se collent à leurs verts (2 ensemble) : il en manque encore, le groupe se complètera au maillon 6, quand les colonnes seront descendues.","chain":[]},{"tip":"Couchée en colonnes 4-5 : rouge à gauche, vert à droite.","move":"Le rouge se colle à ses rouges (2 ensemble) : il en manque encore, le groupe se complètera au maillon 5, quand les colonnes seront descendues. Le vert se colle à ses verts (2 ensemble) : il en manque encore, le groupe se complètera au maillon 6, quand les colonnes seront descendues.","chain":[]},{"tip":"Les 2 bleus debout en colonne 3.","move":"Les 2 bleus se collent à leurs bleus (2 ensemble) : il en manque encore, le groupe se complètera au maillon 3, quand les colonnes seront descendues.","chain":[]},{"tip":"Les 2 rouges debout en colonne 1.","move":"Les 2 rouges rejoignent le premier groupe : 3 rouges collés, il ne manquera plus que le déclencheur.","chain":[]},{"tip":"Couchée en colonnes 2-3 : bleu à gauche, jaune à droite.","move":"Le jaune est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 4. Le bleu est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 3.","chain":[]},{"tip":"Couchée en colonnes 2-3 : bleu à gauche, jaune à droite.","move":"Le bleu se colle à ses bleus (2 ensemble) : il en manque encore, le groupe se complètera au maillon 3, quand les colonnes seront descendues. Le jaune se colle à ses jaunes (2 ensemble) : il en manque encore, le groupe se complètera au maillon 4, quand les colonnes seront descendues.","chain":[]},{"tip":"Debout en colonne 1 : rouge en bas, bleu dessus.","move":"Le rouge est le déclencheur : il complète le premier groupe et tout démarre. Le bleu est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 3.","chain":["Le premier groupe éclate : le déclencheur a complété les 4.","Maillon 2 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 3 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 4 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 5 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 6 : les Puyos du dessus sont tombés et ont complété le groupe suivant."]}],"end":"Tu viens de construire 6 maillons. En vrai match, c'est ça qu'on vise."},"virage":{"intro":"Le bas est un escalier de 6. Au-dessus, des couleurs attendent pour repartir vers la gauche quand tout retombe.","steps":[{"tip":"Les 2 verts debout en colonne 6.","move":"Les 2 verts se collent à leurs verts (2 ensemble) : il en manque encore, le groupe se complètera au maillon 6, quand les colonnes seront descendues.","chain":[]},{"tip":"Debout en colonne 6 : bleu en bas, vert dessus.","move":"Le bleu est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 7. Le vert se colle à ses verts (3 ensemble) : il en manque encore, le groupe se complètera au maillon 8, quand les colonnes seront descendues.","chain":[]},{"tip":"Les 2 rouges debout en colonne 1.","move":"Les 2 rouges rejoignent le premier groupe : 3 rouges collés, il ne manquera plus que le déclencheur.","chain":[]},{"tip":"Debout en colonne 3 : rouge en bas, vert dessus.","move":"Le rouge est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 5. Le vert se colle à ses verts (3 ensemble) : il en manque encore, le groupe se complètera au maillon 8, quand les colonnes seront descendues.","chain":[]},{"tip":"Debout en colonne 1 : rouge en bas, bleu dessus.","move":"Le rouge est le déclencheur : il complète le premier groupe et tout démarre. Le bleu est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 3.","chain":["Le premier groupe éclate : le déclencheur a complété les 4.","Maillon 2 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 3 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 4 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 5 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 6 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 7 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 8 : les Puyos du dessus sont tombés et ont complété le groupe suivant."]}],"end":"Le virage permet de dépasser 6 maillons sur un plateau de 6 colonnes."},"etage":{"intro":"Tout ce qui est au-dessus de l'escalier tombe quand le bas éclate. Bien placé, ça fait des maillons en plus.","steps":[{"tip":"Les 2 jaunes debout en colonne 6.","move":"Les 2 jaunes se collent à leurs jaunes (2 ensemble) : il en manque encore, le groupe se complètera au maillon 7, quand les colonnes seront descendues.","chain":[]},{"tip":"Debout en colonne 6 : rouge en bas, vert dessus.","move":"Le rouge est une cale : il ne fera pas partie de la chaîne, juste remplir la place sans toucher sa couleur. Le vert est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 8.","chain":[]},{"tip":"Les 2 rouges debout en colonne 1.","move":"Les 2 rouges rejoignent le premier groupe : 3 rouges collés, il ne manquera plus que le déclencheur.","chain":[]},{"tip":"Debout en colonne 5 : jaune en bas, vert dessus.","move":"Le jaune se colle à ses jaunes (3 ensemble) : il en manque encore, le groupe se complètera au maillon 7, quand les colonnes seront descendues. Le vert est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 8.","chain":[]},{"tip":"Debout en colonne 1 : rouge en bas, bleu dessus.","move":"Le rouge est le déclencheur : il complète le premier groupe et tout démarre. Le bleu est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 3.","chain":["Le premier groupe éclate : le déclencheur a complété les 4.","Maillon 2 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 3 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 4 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 5 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 6 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 7 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 8 : les Puyos du dessus sont tombés et ont complété le groupe suivant."]}],"end":"Construire un étage au-dessus, c'est la base des chaînes de 10 et plus."},"ojama1":{"intro":"Les gris posés sur ta chaîne ne t'empêchent pas de la finir. Il faut juste garder la case du déclencheur libre.","steps":[{"tip":"Debout en colonne 3 : bleu en bas, jaune dessus.","move":"Le bleu se colle à ses bleus (2 ensemble) : il en manque encore, le groupe se complètera au maillon 3, quand les colonnes seront descendues. Le jaune est une cale : il ne fera pas partie de la chaîne, juste remplir la place sans toucher sa couleur.","chain":[]},{"tip":"Les 2 rouges debout en colonne 1.","move":"Les 2 rouges rejoignent le premier groupe : 3 rouges collés, il ne manquera plus que le déclencheur.","chain":[]},{"tip":"Debout en colonne 1 : rouge en bas, jaune dessus.","move":"Le rouge est le déclencheur : il complète le premier groupe et tout démarre. Le jaune est une cale : il ne fera pas partie de la chaîne, juste remplir la place sans toucher sa couleur.","chain":["Le premier groupe éclate : le déclencheur a complété les 4.","Maillon 2 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 3 : les Puyos du dessus sont tombés et ont complété le groupe suivant."]}],"end":"Ne panique pas quand des Ojama tombent : finis ta chaîne, elle les nettoiera en partie."},"creuser":{"intro":"Un groupe qui éclate emporte les Ojama qui le touchent. On s'en sert pour creuser.","steps":[{"tip":"Les 2 jaunes debout en colonne 1.","move":"Deux jaunes sur l'Ojama, en colonne 1. Seuls, ils ne font rien.","chain":[]},{"tip":"Les 2 jaunes debout en colonne 1.","move":"Deux jaunes de plus : 4 jaunes collés. Ils éclatent et emportent l'Ojama juste en dessous.","chain":["Les 4 jaunes éclatent et l'Ojama collé dessous part avec eux."]},{"tip":"Debout en colonne 1 : rouge en bas, bleu dessus.","move":"La case est libre : le déclencheur rouge peut lancer l'escalier.","chain":["Le premier groupe éclate : le déclencheur a complété les 4.","Maillon 2 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 3 : les Puyos du dessus sont tombés et ont complété le groupe suivant."]}],"end":"Creuser coûte des Puyos, mais ça sauve une chaîne. Garde toujours ton déclencheur accessible."},"nettoyer":{"intro":"Chaque Ojama doit toucher au moins un groupe qui éclate pendant la chaîne.","steps":[{"tip":"Debout en colonne 3 : bleu en bas, jaune dessus.","move":"Le bleu se colle à ses bleus (2 ensemble) : il en manque encore, le groupe se complètera au maillon 3, quand les colonnes seront descendues. Le jaune est une cale : il ne fera pas partie de la chaîne, juste remplir la place sans toucher sa couleur.","chain":[]},{"tip":"Les 2 rouges debout en colonne 1.","move":"Les 2 rouges rejoignent le premier groupe : 3 rouges collés, il ne manquera plus que le déclencheur.","chain":[]},{"tip":"Debout en colonne 1 : rouge en bas, jaune dessus.","move":"Le rouge est le déclencheur : il complète le premier groupe et tout démarre. Le jaune est une cale : il ne fera pas partie de la chaîne, juste remplir la place sans toucher sa couleur.","chain":["Le premier groupe éclate : le déclencheur a complété les 4.","Maillon 2 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 3 : les Puyos du dessus sont tombés et ont complété le groupe suivant."]}],"end":"Une chaîne qui passe à côté des Ojama fait le ménage en même temps qu'elle attaque."}});
+Object.assign(GUIDES, {"escalier4":{"intro":"Un escalier sur 4 colonnes est déjà commencé. Il manque des marches : on les pose de façon à ce qu'aucune couleur ne touche encore son groupe.","steps":[{"tip":"Couchée en colonnes 2-3 : bleu à gauche, vert à droite.","move":"Le vert est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 2. Le bleu se colle à ses bleus (2 ensemble) : il en manque encore, le groupe se complètera au maillon 3, quand les colonnes seront descendues.","chain":[]},{"tip":"Les 2 bleus debout en colonne 3.","move":"Les 2 bleus se collent à leurs bleus (2 ensemble) : il en manque encore, le groupe se complètera au maillon 3, quand les colonnes seront descendues.","chain":[]},{"tip":"Les 2 jaunes debout en colonne 4.","move":"Les 2 jaunes se collent à leurs jaunes (2 ensemble) : il en manque encore, le groupe se complètera au maillon 4, quand les colonnes seront descendues.","chain":[]},{"tip":"Les 2 rouges debout en colonne 1.","move":"Les 2 rouges rejoignent le premier groupe : 3 rouges collés, il ne manquera plus que le déclencheur.","chain":[]},{"tip":"Les 2 jaunes debout en colonne 3.","move":"Les 2 jaunes se collent à leurs jaunes (2 ensemble) : il en manque encore, le groupe se complètera au maillon 4, quand les colonnes seront descendues.","chain":[]},{"tip":"Debout en colonne 1 : rouge en bas, bleu dessus.","move":"Le rouge est le déclencheur : il complète le premier groupe et tout démarre. Le bleu est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 3.","chain":["Le premier groupe éclate : le déclencheur a complété les 4.","Maillon 2 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 3 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 4 : les Puyos du dessus sont tombés et ont complété le groupe suivant."]}],"end":"Plus l'escalier est large, plus la chaîne est longue. Chaque colonne = un maillon de plus."},"sandwich2":{"intro":"Le sandwich se répète : chaque couleur du milieu sépare deux morceaux d'une autre couleur.","steps":[{"tip":"Couchée en colonnes 2-3 : rouge à gauche, bleu à droite.","move":"Le bleu est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 3. Le rouge prépare le premier groupe : pas encore collé aux autres, il en manquera encore.","chain":[]},{"tip":"Debout en colonne 1 : vert en bas, bleu dessus.","move":"Le vert est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 2. Le bleu est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 3.","chain":[]},{"tip":"Couchée en colonnes 2-3 : rouge à gauche, bleu à droite.","move":"Le rouge rejoint le premier groupe : 3 rouges collés, il ne manquera plus que le déclencheur. Le bleu se colle à ses bleus (2 ensemble) : il en manque encore, le groupe se complètera au maillon 3, quand les colonnes seront descendues.","chain":[]},{"tip":"Debout en colonne 2 : rouge en bas, bleu dessus.","move":"Le rouge est le déclencheur : il complète le premier groupe et tout démarre. Le bleu se colle à ses bleus (2 ensemble) : il en manque encore, le groupe se complètera au maillon 3, quand les colonnes seront descendues.","chain":["Le premier groupe éclate : le déclencheur a complété les 4.","Maillon 2 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 3 : les Puyos du dessus sont tombés et ont complété le groupe suivant."]}],"end":"Un sandwich, c'est un étage. Deux sandwichs empilés, deux maillons gratuits."},"rallonger":{"intro":"Rallonger, c'est préparer le maillon suivant AVANT de déclencher : on pose une couleur qui attend, séparée de son groupe par une seule case.","steps":[{"tip":"Les 2 jaunes debout en colonne 3.","move":"Deux jaunes sur la colonne 3 : ils sont au-dessus des bleus. Quand les bleus éclateront, ils descendront.","chain":[]},{"tip":"Les 2 jaunes debout en colonne 4.","move":"Deux jaunes sur la colonne 4, au sol. Ils ne touchent pas les jaunes de la colonne 3, qui sont plus haut : c'est voulu, ils se rejoindront après la chute.","chain":[]},{"tip":"Debout en colonne 1 : rouge en bas, bleu dessus.","move":"Maintenant seulement, le déclencheur rouge en colonne 1.","chain":["Le premier groupe éclate : le déclencheur a complété les 4.","Maillon 2 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 3 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 4 : les Puyos du dessus sont tombés et ont complété le groupe suivant."]}],"end":"Avant de déclencher, demande-toi toujours : est-ce que je peux ajouter une couleur qui attend au bout ?"},"gtr0":{"intro":"Le GTR complet tient en 3 lignes. Chaque paire a une place précise.","steps":[{"tip":"Debout en colonne 3 : bleu en bas, vert dessus.","move":"Le bleu est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 3. Le vert est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 2.","chain":[]},{"tip":"Debout en colonne 2 : rouge en bas, vert dessus.","move":"Le rouge prépare le premier groupe : pas encore collé aux autres, il en manquera encore. Le vert est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 2.","chain":[]},{"tip":"Couchée en colonnes 3-4 : bleu à gauche, jaune à droite.","move":"Le bleu est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 3. Le jaune est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 4.","chain":[]},{"tip":"Couchée en colonnes 4-5 : bleu à gauche, jaune à droite.","move":"Le jaune se colle à ses jaunes (2 ensemble) : il en manque encore, le groupe se complètera au maillon 4, quand les colonnes seront descendues. Le bleu est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 3.","chain":[]},{"tip":"Debout en colonne 6 : jaune en bas, bleu dessus.","move":"Le jaune se colle à ses jaunes (3 ensemble) : il en manque encore, le groupe se complètera au maillon 4, quand les colonnes seront descendues. Le bleu est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 3.","chain":[]},{"tip":"Les 2 rouges debout en colonne 1.","move":"Les 2 rouges rejoignent le premier groupe : 3 rouges collés, il ne manquera plus que le déclencheur.","chain":[]},{"tip":"Couchée en colonnes 4-5 : jaune à gauche, bleu à droite.","move":"Le jaune est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 4. Le bleu se colle à ses bleus (3 ensemble) : il en manque encore, le groupe se complètera au maillon 3, quand les colonnes seront descendues.","chain":[]},{"tip":"Debout en colonne 1 : rouge en bas, jaune dessus.","move":"Le rouge est le déclencheur : il complète le premier groupe et tout démarre. Le jaune est une cale : il ne fera pas partie de la chaîne, juste remplir la place sans toucher sa couleur.","chain":["Le premier groupe éclate : le déclencheur a complété les 4.","Maillon 2 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 3 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 4 : les Puyos du dessus sont tombés et ont complété le groupe suivant."]}],"end":"Refais-le jusqu'à le monter sans regarder les conseils : c'est l'ouverture la plus jouée."},"chaine6":{"intro":"Le rouge revient deux fois (colonne 1 et colonne 4), le vert aussi. Ce n'est pas grave : ils sont loin les uns des autres.","steps":[{"tip":"Debout en colonne 4 : jaune en bas, rouge dessus.","move":"Le jaune se colle à ses jaunes (2 ensemble) : il en manque encore, le groupe se complètera au maillon 4, quand les colonnes seront descendues. Le rouge est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 5.","chain":[]},{"tip":"Debout en colonne 5 : rouge en bas, vert dessus.","move":"Le rouge se colle à ses rouges (2 ensemble) : il en manque encore, le groupe se complètera au maillon 5, quand les colonnes seront descendues. Le vert est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 6.","chain":[]},{"tip":"Les 2 verts debout en colonne 6.","move":"Les 2 verts se collent à leurs verts (2 ensemble) : il en manque encore, le groupe se complètera au maillon 6, quand les colonnes seront descendues.","chain":[]},{"tip":"Les 2 rouges debout en colonne 1.","move":"Les 2 rouges rejoignent le premier groupe : 3 rouges collés, il ne manquera plus que le déclencheur.","chain":[]},{"tip":"Couchée en colonnes 4-5 : rouge à gauche, vert à droite.","move":"Le rouge se colle à ses rouges (2 ensemble) : il en manque encore, le groupe se complètera au maillon 5, quand les colonnes seront descendues. Le vert se colle à ses verts (2 ensemble) : il en manque encore, le groupe se complètera au maillon 6, quand les colonnes seront descendues.","chain":[]},{"tip":"Debout en colonne 1 : rouge en bas, bleu dessus.","move":"Le rouge est le déclencheur : il complète le premier groupe et tout démarre. Le bleu est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 3.","chain":["Le premier groupe éclate : le déclencheur a complété les 4.","Maillon 2 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 3 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 4 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 5 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 6 : les Puyos du dessus sont tombés et ont complété le groupe suivant."]}],"end":"6 maillons, c'est déjà une grosse attaque. Le secret : chaque couleur attend une case plus haut que son groupe."},"chaine6z":{"intro":"Une longue construction. À chaque paire, regarde le conseil, puis vérifie que la couleur ne touche pas déjà son groupe.","steps":[{"tip":"Les 2 verts debout en colonne 2.","move":"Les 2 verts se collent à leurs verts (2 ensemble) : il en manque encore, le groupe se complètera au maillon 2, quand les colonnes seront descendues.","chain":[]},{"tip":"Les 2 verts couchés en colonnes 2-3.","move":"Les 2 verts sont seuls pour l'instant, une case trop haut ou trop loin : ils rejoindront leur groupe en tombant, au maillon 2.","chain":[]},{"tip":"Couchée en colonnes 5-6 : rouge à gauche, vert à droite.","move":"Le vert est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 6. Le rouge se colle à ses rouges (2 ensemble) : il en manque encore, le groupe se complètera au maillon 5, quand les colonnes seront descendues.","chain":[]},{"tip":"Les 2 verts couchés en colonnes 5-6.","move":"Les 2 verts se collent à leurs verts (2 ensemble) : il en manque encore, le groupe se complètera au maillon 6, quand les colonnes seront descendues.","chain":[]},{"tip":"Couchée en colonnes 4-5 : rouge à gauche, vert à droite.","move":"Le rouge se colle à ses rouges (2 ensemble) : il en manque encore, le groupe se complètera au maillon 5, quand les colonnes seront descendues. Le vert se colle à ses verts (2 ensemble) : il en manque encore, le groupe se complètera au maillon 6, quand les colonnes seront descendues.","chain":[]},{"tip":"Les 2 bleus debout en colonne 3.","move":"Les 2 bleus se collent à leurs bleus (2 ensemble) : il en manque encore, le groupe se complètera au maillon 3, quand les colonnes seront descendues.","chain":[]},{"tip":"Les 2 rouges debout en colonne 1.","move":"Les 2 rouges rejoignent le premier groupe : 3 rouges collés, il ne manquera plus que le déclencheur.","chain":[]},{"tip":"Couchée en colonnes 2-3 : bleu à gauche, jaune à droite.","move":"Le jaune est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 4. Le bleu est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 3.","chain":[]},{"tip":"Couchée en colonnes 2-3 : bleu à gauche, jaune à droite.","move":"Le bleu se colle à ses bleus (2 ensemble) : il en manque encore, le groupe se complètera au maillon 3, quand les colonnes seront descendues. Le jaune se colle à ses jaunes (2 ensemble) : il en manque encore, le groupe se complètera au maillon 4, quand les colonnes seront descendues.","chain":[]},{"tip":"Debout en colonne 1 : rouge en bas, bleu dessus.","move":"Le rouge est le déclencheur : il complète le premier groupe et tout démarre. Le bleu est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 3.","chain":["Le premier groupe éclate : le déclencheur a complété les 4.","Maillon 2 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 3 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 4 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 5 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 6 : les Puyos du dessus sont tombés et ont complété le groupe suivant."]}],"end":"Tu viens de construire 6 maillons. En vrai match, c'est ça qu'on vise."},"virage":{"intro":"Le bas est un escalier de 6. Au-dessus, des couleurs attendent pour repartir vers la gauche quand tout retombe.","steps":[{"tip":"Les 2 verts debout en colonne 6.","move":"Les 2 verts se collent à leurs verts (2 ensemble) : il en manque encore, le groupe se complètera au maillon 6, quand les colonnes seront descendues.","chain":[]},{"tip":"Debout en colonne 6 : bleu en bas, vert dessus.","move":"Le bleu est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 7. Le vert se colle à ses verts (3 ensemble) : il en manque encore, le groupe se complètera au maillon 8, quand les colonnes seront descendues.","chain":[]},{"tip":"Les 2 rouges debout en colonne 1.","move":"Les 2 rouges rejoignent le premier groupe : 3 rouges collés, il ne manquera plus que le déclencheur.","chain":[]},{"tip":"Debout en colonne 3 : rouge en bas, vert dessus.","move":"Le rouge est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 5. Le vert se colle à ses verts (3 ensemble) : il en manque encore, le groupe se complètera au maillon 8, quand les colonnes seront descendues.","chain":[]},{"tip":"Debout en colonne 1 : rouge en bas, bleu dessus.","move":"Le rouge est le déclencheur : il complète le premier groupe et tout démarre. Le bleu est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 3.","chain":["Le premier groupe éclate : le déclencheur a complété les 4.","Maillon 2 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 3 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 4 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 5 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 6 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 7 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 8 : les Puyos du dessus sont tombés et ont complété le groupe suivant."]}],"end":"Le virage permet de dépasser 6 maillons sur un plateau de 6 colonnes."},"etage":{"intro":"Tout ce qui est au-dessus de l'escalier tombe quand le bas éclate. Bien placé, ça fait des maillons en plus.","steps":[{"tip":"Les 2 jaunes debout en colonne 6.","move":"Les 2 jaunes se collent à leurs jaunes (2 ensemble) : il en manque encore, le groupe se complètera au maillon 7, quand les colonnes seront descendues.","chain":[]},{"tip":"Debout en colonne 6 : rouge en bas, vert dessus.","move":"Le rouge est une cale : il ne fera pas partie de la chaîne, juste remplir la place sans toucher sa couleur. Le vert est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 8.","chain":[]},{"tip":"Les 2 rouges debout en colonne 1.","move":"Les 2 rouges rejoignent le premier groupe : 3 rouges collés, il ne manquera plus que le déclencheur.","chain":[]},{"tip":"Debout en colonne 5 : jaune en bas, vert dessus.","move":"Le jaune se colle à ses jaunes (3 ensemble) : il en manque encore, le groupe se complètera au maillon 7, quand les colonnes seront descendues. Le vert est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 8.","chain":[]},{"tip":"Debout en colonne 1 : rouge en bas, bleu dessus.","move":"Le rouge est le déclencheur : il complète le premier groupe et tout démarre. Le bleu est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 3.","chain":["Le premier groupe éclate : le déclencheur a complété les 4.","Maillon 2 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 3 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 4 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 5 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 6 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 7 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 8 : les Puyos du dessus sont tombés et ont complété le groupe suivant."]}],"end":"Construire un étage au-dessus, c'est la base des chaînes de 10 et plus."},"chaine10":{"intro":"Plus la chaîne est longue, plus les pièces du haut attendent longtemps : elles ne tombent à leur place qu'après plusieurs éclatements.","steps":[{"tip":"Debout en colonne 6 : rouge en bas, bleu dessus.","move":"Le rouge se colle à ses rouges (2 ensemble) : il en manque encore, le groupe se complètera au maillon 9, quand les colonnes seront descendues. Le bleu est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 8.","chain":[]},{"tip":"Debout en colonne 6 : bleu en bas, rouge dessus.","move":"Le bleu se colle à ses bleus (2 ensemble) : il en manque encore, le groupe se complètera au maillon 8, quand les colonnes seront descendues. Le rouge se colle à ses rouges (2 ensemble) : il en manque encore, le groupe se complètera au maillon 9, quand les colonnes seront descendues.","chain":[]},{"tip":"Debout en colonne 6 : rouge en bas, jaune dessus.","move":"Le rouge se colle à ses rouges (3 ensemble) : il en manque encore, le groupe se complètera au maillon 9, quand les colonnes seront descendues. Le jaune est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 10.","chain":[]},{"tip":"Les 2 rouges debout en colonne 1.","move":"Les 2 rouges rejoignent le premier groupe : 3 rouges collés, il ne manquera plus que le déclencheur.","chain":[]},{"tip":"Debout en colonne 5 : bleu en bas, rouge dessus.","move":"Le bleu est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 8. Le rouge est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 9.","chain":[]},{"tip":"Debout en colonne 1 : rouge en bas, bleu dessus.","move":"Le rouge est le déclencheur : il complète le premier groupe et tout démarre. Le bleu est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 3.","chain":["Le premier groupe éclate : le déclencheur a complété les 4.","Maillon 2 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 3 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 4 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 5 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 6 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 7 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 8 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 9 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 10 : les Puyos du dessus sont tombés et ont complété le groupe suivant."]}],"end":"10 maillons ! En match, ça suffit presque toujours à remplir le terrain adverse."},"chaine10z":{"intro":"Beaucoup de pièces vont « attendre » : elles ne servent pas tout de suite, mais elles sont rangées là où la chaîne viendra les chercher.","steps":[{"tip":"Debout en colonne 5 : bleu en bas, vert dessus.","move":"Le bleu se colle à ses bleus (3 ensemble) : il en manque encore, le groupe se complètera au maillon 7, quand les colonnes seront descendues. Le vert est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 8.","chain":[]},{"tip":"Les 2 jaunes couchés en colonnes 4-5.","move":"Les 2 jaunes sont seuls pour l'instant, une case trop haut ou trop loin : ils rejoindront leur groupe en tombant, au maillon 10.","chain":[]},{"tip":"Les 2 rouges debout en colonne 6.","move":"Les 2 rouges se collent à leurs rouges (2 ensemble) : il en manque encore, le groupe se complètera au maillon 9, quand les colonnes seront descendues.","chain":[]},{"tip":"Couchée en colonnes 3-4 : vert à gauche, jaune à droite.","move":"Le jaune se colle à ses jaunes (2 ensemble) : il en manque encore, le groupe se complètera au maillon 10, quand les colonnes seront descendues. Le vert se colle à ses verts (3 ensemble) : il en manque encore, le groupe se complètera au maillon 8, quand les colonnes seront descendues.","chain":[]},{"tip":"Couchée en colonnes 5-6 : vert à gauche, bleu à droite.","move":"Le bleu est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 8. Le vert est une cale : il ne fera pas partie de la chaîne, juste remplir la place sans toucher sa couleur.","chain":[]},{"tip":"Debout en colonne 6 : bleu en bas, rouge dessus.","move":"Le bleu se colle à ses bleus (2 ensemble) : il en manque encore, le groupe se complètera au maillon 8, quand les colonnes seront descendues. Le rouge est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 9.","chain":[]},{"tip":"Les 2 rouges couchés en colonnes 4-5.","move":"Les 2 rouges se collent à leurs rouges (2 ensemble) : il en manque encore, le groupe se complètera au maillon 9, quand les colonnes seront descendues.","chain":[]},{"tip":"Debout en colonne 6 : rouge en bas, jaune dessus.","move":"Le rouge se colle à ses rouges (3 ensemble) : il en manque encore, le groupe se complètera au maillon 9, quand les colonnes seront descendues. Le jaune est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 10.","chain":[]},{"tip":"Debout en colonne 5 : bleu en bas, rouge dessus.","move":"Le bleu est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 8. Le rouge est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 9.","chain":[]},{"tip":"Couchée en colonnes 3-4 : rouge à gauche, bleu à droite.","move":"Le bleu est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 8. Le rouge est une cale : il ne fera pas partie de la chaîne, juste remplir la place sans toucher sa couleur.","chain":[]},{"tip":"Les 2 rouges debout en colonne 1.","move":"Les 2 rouges rejoignent le premier groupe : 3 rouges collés, il ne manquera plus que le déclencheur.","chain":[]},{"tip":"Debout en colonne 1 : rouge en bas, bleu dessus.","move":"Le rouge est le déclencheur : il complète le premier groupe et tout démarre. Le bleu est seul pour l'instant, une case trop haut ou trop loin : il rejoindra son groupe en tombant, au maillon 3.","chain":["Le premier groupe éclate : le déclencheur a complété les 4.","Maillon 2 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 3 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 4 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 5 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 6 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 7 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 8 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 9 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 10 : les Puyos du dessus sont tombés et ont complété le groupe suivant."]}],"end":"Tu as monté 10 maillons. La prochaine étape : le faire avec des paires au hasard, dans le mode Chantier."},"ojama1":{"intro":"Les gris posés sur ta chaîne ne t'empêchent pas de la finir. Il faut juste garder la case du déclencheur libre.","steps":[{"tip":"Debout en colonne 3 : bleu en bas, jaune dessus.","move":"Le bleu se colle à ses bleus (2 ensemble) : il en manque encore, le groupe se complètera au maillon 3, quand les colonnes seront descendues. Le jaune est une cale : il ne fera pas partie de la chaîne, juste remplir la place sans toucher sa couleur.","chain":[]},{"tip":"Les 2 rouges debout en colonne 1.","move":"Les 2 rouges rejoignent le premier groupe : 3 rouges collés, il ne manquera plus que le déclencheur.","chain":[]},{"tip":"Debout en colonne 1 : rouge en bas, jaune dessus.","move":"Le rouge est le déclencheur : il complète le premier groupe et tout démarre. Le jaune est une cale : il ne fera pas partie de la chaîne, juste remplir la place sans toucher sa couleur.","chain":["Le premier groupe éclate : le déclencheur a complété les 4.","Maillon 2 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 3 : les Puyos du dessus sont tombés et ont complété le groupe suivant."]}],"end":"Ne panique pas quand des Ojama tombent : finis ta chaîne, elle les nettoiera en partie."},"creuser":{"intro":"Un groupe qui éclate emporte les Ojama qui le touchent. On s'en sert pour creuser.","steps":[{"tip":"Les 2 jaunes debout en colonne 1.","move":"Deux jaunes sur l'Ojama, en colonne 1. Seuls, ils ne font rien.","chain":[]},{"tip":"Les 2 jaunes debout en colonne 1.","move":"Deux jaunes de plus : 4 jaunes collés. Ils éclatent et emportent l'Ojama juste en dessous.","chain":["Les 4 jaunes éclatent et l'Ojama collé dessous part avec eux."]},{"tip":"Debout en colonne 1 : rouge en bas, bleu dessus.","move":"La case est libre : le déclencheur rouge peut lancer l'escalier.","chain":["Le premier groupe éclate : le déclencheur a complété les 4.","Maillon 2 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 3 : les Puyos du dessus sont tombés et ont complété le groupe suivant."]}],"end":"Creuser coûte des Puyos, mais ça sauve une chaîne. Garde toujours ton déclencheur accessible."},"nettoyer":{"intro":"Chaque Ojama doit toucher au moins un groupe qui éclate pendant la chaîne.","steps":[{"tip":"Debout en colonne 3 : bleu en bas, jaune dessus.","move":"Le bleu se colle à ses bleus (2 ensemble) : il en manque encore, le groupe se complètera au maillon 3, quand les colonnes seront descendues. Le jaune est une cale : il ne fera pas partie de la chaîne, juste remplir la place sans toucher sa couleur.","chain":[]},{"tip":"Les 2 rouges debout en colonne 1.","move":"Les 2 rouges rejoignent le premier groupe : 3 rouges collés, il ne manquera plus que le déclencheur.","chain":[]},{"tip":"Debout en colonne 1 : rouge en bas, jaune dessus.","move":"Le rouge est le déclencheur : il complète le premier groupe et tout démarre. Le jaune est une cale : il ne fera pas partie de la chaîne, juste remplir la place sans toucher sa couleur.","chain":["Le premier groupe éclate : le déclencheur a complété les 4.","Maillon 2 : les Puyos du dessus sont tombés et ont complété le groupe suivant.","Maillon 3 : les Puyos du dessus sont tombés et ont complété le groupe suivant."]}],"end":"Une chaîne qui passe à côté des Ojama fait le ménage en même temps qu'elle attaque."}});
 LESSONS.sort((a, b) => a.ch - b.ch);
 PATTERNS.push(...[{"id":"escalier4","title":"Escalier long (4 maillons)","rows":[".C....",".CD...",".BD...",".BC...","ABCD..","AABD.."],"trigger":[0,2],"roles":{"A":"1er maillon : le groupe que le déclencheur ★ complète","B":"2e maillon : la colonne 2 descend et ses 3 B rejoignent le B de la colonne 3","C":"3e maillon : les 2 C du haut de la colonne 2 descendent sur les 2 C de la colonne 3","D":"4e maillon : la colonne 3 descend et ses D rejoignent ceux de la colonne 4"},"tip":"Une colonne par couleur, chaque marche une case plus haut que la précédente. Alterne « 3 + 1 » et « 2 + 2 »."},{"id":"escalier6","title":"Escalier jusqu’au mur (6 maillons)","rows":[".C....",".CD...",".BDAB.",".BCAB.","ABCDAB","AABDAB"],"trigger":[0,2],"roles":{"A":"1er maillon (colonne 1) et 5e maillon (colonnes 4-5) : la même couleur revient, loin de son premier groupe","B":"2e maillon (colonnes 2-3) et 6e maillon (colonnes 5-6)","C":"3e maillon : les C du haut de la colonne 2 descendent sur ceux de la colonne 3","D":"4e maillon : les D de la colonne 3 descendent sur ceux de la colonne 4"},"tip":"Construis de gauche à droite. Quand une couleur revient (A, B), vérifie qu’elle ne touche pas son premier groupe."}]);
+
+// Coach du mode Chantier : cherche où poser la paire pour construire une longue chaîne
+// avec les paires qui tombent (paire actuelle + NEXT). Pur, testable sous node.
+const PuyoAI = (() => {
+  const W = 6, H = 13, VIS = 12, GARB = 9;
+  const N = W * H;
+  // ----- simulateur rapide (tableau plat, colonne par colonne) -----
+  function flat(b) { const a = new Int8Array(N); for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) a[x * H + y] = b[x][y]; return a; }
+  function unflat(a) { const b = []; for (let x = 0; x < W; x++) { const c = new Array(H).fill(0); for (let y = 0; y < H; y++) c[y] = a[x * H + y]; b.push(c); } return b; }
+  function heights(a) { const h = new Int8Array(W); for (let x = 0; x < W; x++) { let y = 0; while (y < H && a[x * H + y]) y++; h[x] = y; } return h; }
+  const seen = new Int32Array(N); let stamp = 0; const stack = new Int16Array(N), grp = new Int16Array(N);
+  // fait éclater tout ce qui doit éclater ; renvoie le nombre de maillons (le tableau est modifié)
+  function chainOf(a) {
+    let chain = 0;
+    for (;;) {
+      stamp++; let popped = false; const kill = [];
+      for (let x = 0; x < W; x++) for (let y = 0; y < VIS; y++) {
+        const i = x * H + y, v = a[i]; if (!v || v === GARB || seen[i] === stamp) continue;
+        let sp = 0, n = 0; stack[sp++] = i; seen[i] = stamp;
+        while (sp) { const j = stack[--sp]; grp[n++] = j; const jx = (j / H) | 0, jy = j - jx * H;
+          if (jy + 1 < VIS) { const k = j + 1; if (a[k] === v && seen[k] !== stamp) { seen[k] = stamp; stack[sp++] = k; } }
+          if (jy > 0) { const k = j - 1; if (a[k] === v && seen[k] !== stamp) { seen[k] = stamp; stack[sp++] = k; } }
+          if (jx + 1 < W) { const k = j + H; if (a[k] === v && seen[k] !== stamp) { seen[k] = stamp; stack[sp++] = k; } }
+          if (jx > 0) { const k = j - H; if (a[k] === v && seen[k] !== stamp) { seen[k] = stamp; stack[sp++] = k; } } }
+        if (n >= 4) { popped = true; for (let t = 0; t < n; t++) kill.push(grp[t]); }
+      }
+      if (!popped) return chain;
+      chain++;
+      for (const j of kill) { a[j] = 0; const jx = (j / H) | 0, jy = j - jx * H;
+        for (const k of [jy + 1 < VIS ? j + 1 : -1, jy > 0 ? j - 1 : -1, jx + 1 < W ? j + H : -1, jx > 0 ? j - H : -1]) if (k >= 0 && a[k] === GARB) a[k] = 0; }
+      for (let x = 0; x < W; x++) { let w = x * H; for (let y = 0; y < H; y++) { const v = a[x * H + y]; if (v) a[w++] = v; } while (w < x * H + H) a[w++] = 0; }
+    }
+  }
+  // ----- placements possibles d'une paire -----
+  function reachable(h, x) { const lo = Math.min(2, x), hi = Math.max(2, x); for (let c = lo; c <= hi; c++) if (h[c] >= VIS) return false; return true; }
+  function moves(a, pair) {
+    const h = heights(a), out = [], same = pair.a === pair.b;
+    for (let rot = 0; rot < 4; rot++) { if (same && rot >= 2) break;
+      for (let x = 0; x < W; x++) {
+        const x2 = rot === 1 ? x + 1 : rot === 3 ? x - 1 : x; if (x2 < 0 || x2 >= W) continue;
+        if (!reachable(h, x) || !reachable(h, x2)) continue;
+        if (x === x2 && h[x] >= H - 1) continue;
+        out.push({ x, rot });
+      } }
+    return out;
+  }
+  function drop(a, pair, x, rot) {   // pose (sans résoudre) ; renvoie un nouveau tableau
+    const b = a.slice(); const put = (c, v) => { let y = 0; while (y < H && b[c * H + y]) y++; if (y < H) b[c * H + y] = v; };
+    if (rot === 0) { put(x, pair.a); put(x, pair.b); }
+    else if (rot === 2) { put(x, pair.b); put(x, pair.a); }
+    else { put(x, pair.a); put(rot === 1 ? x + 1 : x - 1, pair.b); }
+    return b;
+  }
+  // ----- potentiel : la plus longue chaîne qu'on déclencherait en ajoutant 1 ou 2 Puyos -----
+  function potential(a) {
+    const h = heights(a); let best = { chain: 0, x: -1, c: 0, k: 0 };
+    for (let x = 0; x < W; x++) {
+      if (!reachable(h, x) || h[x] >= VIS) continue;
+      const y = h[x]; const cols = new Set();
+      if (y > 0) cols.add(a[x * H + y - 1]); if (x > 0 && a[(x - 1) * H + y]) cols.add(a[(x - 1) * H + y]); if (x < W - 1 && a[(x + 1) * H + y]) cols.add(a[(x + 1) * H + y]);
+      for (const c of cols) { if (!c || c === GARB) continue;
+        for (let k = 1; k <= 2; k++) { if (y + k > VIS) break;
+          const b = a.slice(); for (let t = 0; t < k; t++) b[x * H + y + t] = c;
+          const n = chainOf(b);
+          if (n > best.chain || (n === best.chain && n && k < best.k)) best = { chain: n, x, c, k };
+          } }
+    }
+    return best;
+  }
+  // ----- note d'un plateau (sans paire en main) -----
+  function shape(a) {
+    const h = heights(a); let s = 0;
+    // la colonne 3 (x=2) est celle qui fait perdre : on la garde basse
+    if (h[2] >= 10) s -= (h[2] - 9) * 80; for (const x of [1, 3]) if (h[x] >= 11) s -= 40; if (h[4] >= 12 || h[0] >= 12) s -= 20;
+    let cnt = 0; for (let x = 0; x < W; x++) cnt += h[x]; if (cnt > 56) s -= (cnt - 56) * 6;
+    // relief : pas de gros trous entre colonnes voisines (les puits bloquent les paires)
+    for (let x = 0; x < W - 1; x++) { const d = Math.abs(h[x] - h[x + 1]); if (d > 2) s -= (d - 2) * 4; }
+    // groupes en attente (2 ou 3 de même couleur) = futurs maillons
+    stamp++;
+    for (let i = 0; i < N; i++) { const v = a[i]; if (!v || v === GARB || seen[i] === stamp) continue;
+      let sp = 0, n = 0; stack[sp++] = i; seen[i] = stamp;
+      while (sp) { const j = stack[--sp]; n++; const jx = (j / H) | 0, jy = j - jx * H;
+        for (const k of [jy + 1 < H ? j + 1 : -1, jy > 0 ? j - 1 : -1, jx + 1 < W ? j + H : -1, jx > 0 ? j - H : -1]) if (k >= 0 && a[k] === v && seen[k] !== stamp) { seen[k] = stamp; stack[sp++] = k; } }
+      s += n === 2 ? 2 : n === 3 ? 5 : 0; }
+    return s;
+  }
+  function value(a, goal) {
+    const p = potential(a);
+    return { v: p.chain * 100 + Math.min(p.chain, 1) * 0 + shape(a) - (p.k === 2 ? 8 : 0), pot: p };
+  }
+  // ----- après une pose : résolution + note -----
+  function after(a, pair, m, goal) {
+    const b = drop(a, pair, m.x, m.rot); const fired = chainOf(b);
+    if (b[2 * H + VIS - 1]) return { b, fired, dead: true, v: -1e9 };
+    if (fired >= goal) return { b, fired, v: 1e6 + fired * 1000 };
+    const val = value(b, goal);
+    // éclater petit gaspille des Puyos qui auraient servi à la grande chaîne
+    return { b, fired, pot: val.pot, v: val.v - (fired ? 40 + fired * 10 : 0) + (fired >= 3 ? fired * 25 : 0) };
+  }
+  // meilleure pose pour la paire actuelle, en regardant la paire suivante (NEXT)
+  function best(board, cur, next, goal = 99) {
+    const a = flat(board); const res = [];
+    for (const m of moves(a, cur)) {
+      const r1 = after(a, cur, m, goal); let v = r1.v;
+      if (!r1.dead && r1.v < 1e6 && next) {
+        let b2 = -1e9; for (const m2 of moves(r1.b, next)) { const r2 = after(r1.b, next, m2, goal); if (r2.v > b2) b2 = r2.v; }
+        v = r1.fired ? Math.min(r1.v, b2) : Math.max(r1.v, b2 * 0.98);
+      }
+      res.push({ x: m.x, rot: m.rot, v, v1: r1.v, fired: r1.fired, pot: r1.pot || { chain: 0 } });
+    }
+    res.sort((p, q) => q.v - p.v);
+    return res;
+  }
+  function info(board) { const a = flat(board); return { pot: potential(a), h: Array.from(heights(a)) }; }
+  function evalMove(board, pair, x, rot, goal = 99) { const a = flat(board); const r = after(a, pair, { x, rot }, goal); return { fired: r.fired, pot: r.pot || potential(r.b), dead: !!r.dead }; }
+  return { best, info, evalMove, potential: b => potential(flat(b)), flat, unflat, chainOf, moves, drop };
+})();
+if (typeof module !== 'undefined') module.exports = PuyoAI;
 
 {
 const E = PuyoEngine;
@@ -695,21 +897,23 @@ const LS = matchMedia('(max-height:500px) and (orientation:landscape)');
 const cv = $('cv'), cx = cv.getContext('2d'), nx = $('nx'), nc = nx.getContext('2d');
 let done = new Set();
 try { done = new Set(JSON.parse(localStorage.getItem('puyodojo.done') || '[]')); } catch (e) {}
-const S = { squash: {}, danger: false, parts: [], mode:'lecon', li:0, pi:0, speed:1, grav:false, paused:false, board:E.emptyBoard(), queue:[], qi:0, piece:null, phase:'control',
+let CG = 7; try { CG = +localStorage.getItem('puyodojo.cgoal') || 7; } catch (e) {}
+const S = { cgoal: CG, squash: {}, danger: false, parts: [], mode:'lecon', li:0, pi:0, speed:1, grav:false, paused:false, board:E.emptyBoard(), queue:[], qi:0, piece:null, phase:'control',
   frames:[], fi:0, ft:0, hist:[], score:0, sent:0, rest:0, chain:0, best:0, flags:{}, status:'', macro:[], mt:0, hint:null,
   fallT:0, lockT:0, downT:0, rand:E.rng(Date.now() % 100000), map:{}, edit:0, popAnim:0 };
 
 function lesson() { return LESSONS[S.li]; }
 function pattern() { return PATTERNS[S.pi]; }
-function randPair() { const c = 1 + Math.floor(S.rand() * 4), d = 1 + Math.floor(S.rand() * 4); return { a: c, b: d }; }
+// tirage officiel : 128 paires équilibrées (64 Puyos de chaque couleur), puis on recommence
+function randPair() { if (!S.deck || S.di >= S.deck.length) { S.deck = E.makeDeck(S.rand); S.di = 0; } const p = S.deck[S.di++]; return { a: p.a, b: p.b }; }
 function ensureQueue() { if (S.mode !== 'lecon') while (S.queue.length < S.qi + 3) S.queue.push(randPair()); }
 
 function setup() {
   if (S.guide && S.phase === 'guide') { S.guide = null; delete document.body.dataset.guide; $('guide').hidden = true; }
-  S.hist = []; S.score = 0; S.sent = 0; S.rest = 0; S.chain = 0; S.best = 0; S.flags = { placed:0, pop:false, simul:false, ac:false, maxChain:0 };
+  S.hist = []; S.redo = []; S.score = 0; S.sent = 0; S.rest = 0; S.chain = 0; S.best = 0; S.flags = { placed:0, pop:false, simul:false, ac:false, maxChain:0 };
   S.status = ''; S.parts = []; S.macro = []; S.hint = null; S.result = null; S.chain = 0; S.frames = []; S.map = {}; S.phase = 'control'; S.qi = 0;
   if (S.mode === 'lecon') { const L = lesson(); S.board = E.parseBoard(L.board); S.queue = L.queue.map(E.pairOf); }
-  else { S.board = E.emptyBoard(); S.queue = []; }
+  else { S.board = E.emptyBoard(); S.queue = []; S.deck = null; }
   if (S.mode === 'atelier') S.patternChain = chainOf(pattern());
   ensureQueue(); S.piece = S.queue[0] ? E.spawn(S.queue[0]) : null;
   $('log').textContent = "Le détail de chaque maillon s'affiche ici.";
@@ -731,12 +935,18 @@ function renderNav() {
 }
 function renderPanel() {
   document.body.dataset.mode = S.mode; $('coach').hidden = S.mode !== 'atelier'; coachKey = '';
-  ['mLecon', 'mAtelier', 'mLibre'].forEach(id => $(id).setAttribute('aria-pressed', String({ mLecon:'lecon', mAtelier:'atelier', mLibre:'libre' }[id] === S.mode)));
+  ['mLecon', 'mChantier', 'mAtelier', 'mLibre'].forEach(id => $(id).setAttribute('aria-pressed', String({ mLecon:'lecon', mChantier:'chantier', mAtelier:'atelier', mLibre:'libre' }[id] === S.mode)));
   const g = $('goal'); g.className = 'goal' + (S.status === 'ok' ? ' ok' : S.status === 'ko' ? ' ko' : '');
   $('pal').hidden = S.mode !== 'libre';
   $('bSol').hidden = S.mode !== 'lecon'; $('bExplain').hidden = !(S.mode === 'lecon' && GUIDES[lesson().id]); $('bHint').hidden = S.mode === 'libre';
-  $('bNext').hidden = S.mode === 'libre';
-  if (S.mode === 'lecon') {
+  $('bNext').hidden = S.mode === 'libre' || S.mode === 'chantier';
+  $('qExplain').hidden = $('bExplain').hidden; $('qNext').hidden = S.status !== 'ok' || S.mode === 'libre';
+  $('qNext').textContent = S.mode === 'lecon' ? 'Suivant ▶' : 'Encore ▶';
+  $('pTitle').textContent = S.mode === 'lecon' ? `${S.li + 1}. ${lesson().title}` : S.mode === 'chantier' ? `Chantier : ${S.cgoal} maillons` : S.mode === 'atelier' ? `Atelier : ${pattern().title}` : 'Bac à sable';
+  if (S.mode === 'chantier') {
+    $('lesson').innerHTML = `<div class="chap">Chantier · partie normale</div><h2>Monte une longue chaîne</h2><p>Les paires tombent comme dans une vraie partie : <b>tirage officiel</b>, 128 paires avec autant de Puyos de chaque couleur (les 2 premières n'ont que 3 couleurs). Tu vois les 2 paires suivantes.</p><p>Tout l'art est là : <b>ranger</b> ce qui ne sert pas encore, sans boucher ta chaîne, en attendant les couleurs dont tu as besoin.</p><p>Le chiffre <b>« prête »</b> sous Chaîne te dit combien de maillons partiraient si tu déclenchais maintenant. Le <b>Conseil</b> te propose un coup et t'explique pourquoi. Touche Voir pour la silhouette et l'étoile du déclencheur.</p><div class="cgoal" id="cgoal">${[5, 7, 10, 12].map(n => `<button data-cg="${n}" aria-pressed="${S.cgoal === n}">${n} maillons</button>`).join('')}</div>`;
+    $('goalT').textContent = `Déclenche une chaîne de ${S.cgoal} maillons ou plus`;
+  } else if (S.mode === 'lecon') {
     const L = lesson();
     $('lesson').innerHTML = `<div class="chap">${CHAPTERS[L.ch]} · leçon ${S.li + 1} sur ${LESSONS.length}</div><h2>${L.title}</h2>${L.text}`;
     $('goalT').textContent = L.goalText;
@@ -756,14 +966,24 @@ function showBanner(t, p, b) { $('banT').textContent = t; $('banP').textContent 
 function hideBanner() { $('ban').classList.remove('show'); }
 
 /* ---------- actions ---------- */
-function pushHist() { S.hist.push(JSON.stringify({ b: S.board, qi: S.qi, score: S.score, sent: S.sent, rest: S.rest, flags: S.flags, map: S.map, q: S.queue })); if (S.hist.length > 60) S.hist.shift(); }
+function snap() { return JSON.stringify({ b: S.board, qi: S.qi, score: S.score, sent: S.sent, rest: S.rest, flags: S.flags, map: S.map, q: S.queue }); }
+function pushHist() { S.hist.push(snap()); if (S.hist.length > 60) S.hist.shift(); S.redo = []; }
+function restore(h) {
+  Object.assign(S, { board: h.b, qi: h.qi, score: h.score, sent: h.sent, rest: h.rest, flags: h.flags, map: h.map, queue: h.q, phase: 'control', frames: [], status: '', hint: null });
+  S.piece = E.spawn(S.queue[S.qi]); hideBanner(); renderPanel();
+}
+function redo() {
+  if (S.macro.length || !S.redo || !S.redo.length || S.phase === 'anim') { say('Rien à refaire.'); return; }
+  S.hist.push(snap()); restore(JSON.parse(S.redo.pop())); say('Coup refait.');
+}
 function undo() {
   if (S.macro.length || !S.hist.length) return;
-  const h = JSON.parse(S.hist.pop());
-  Object.assign(S, { board: h.b, qi: h.qi, score: h.score, sent: h.sent, rest: h.rest, flags: h.flags, map: h.map, queue: h.q, phase: 'control', frames: [], status: '', hint: null });
-  S.piece = E.spawn(S.queue[S.qi]); hideBanner(); renderPanel(); say('Coup annulé.');
+  if (S.phase === 'anim') return;
+  const cur = snap(); const h = JSON.parse(S.hist.pop());
+  (S.redo = S.redo || []).push(cur); restore(h); say('Coup annulé.');
 }
 function act(k) {
+  if (!$('home').hidden) return;
   if (S.guide) { if (k === 'left') guideStep(-1); else if (['right', 'cw', 'ccw', 'place', 'down'].includes(k)) guideStep(1); return; }
   if (S.paused) { if (k === 'left') stepFrame(-1); if (k === 'right') stepFrame(1); return; }
   if (S.phase !== 'control' || !S.piece) return;
@@ -795,6 +1015,7 @@ function lock() {
   }
   S.frames = fr; S.fi = 0; S.ft = 0; S.phase = 'anim'; S.piece = null; S.hint = null;
   S.result = res; S.placedBoard = placed;
+  S.lastMove = { x: p.x, rot: p.rot, adv: S.adv };
   S.qi++; ensureQueue();
   if (S.mode === 'atelier') checkPattern(res.frames[0].board);
 }
@@ -811,6 +1032,7 @@ function finishMove() {
       `<div style="margin-top:6px">Total <b>${res.total}</b> → <b>${Math.floor(res.total / E.TARGET)}</b> Ojama${res.allClear ? ' + <b>All Clear</b> (30 de plus au prochain coup)' : ''}</div>`;
   }
   const dead = E.isDead(S.board);
+  if (S.mode === 'chantier' && !dead) chantierFeedback(res);
   evaluate(dead);
   if (S.phase === 'control' && S.status !== 'ko') S.piece = S.queue[S.qi] ? E.spawn(S.queue[S.qi]) : null;
 }
@@ -823,6 +1045,7 @@ function evaluate(dead) {
     if (!ok && S.qi >= S.queue.length) fail(g.type === 'chain' && f.maxChain ? `Chaîne de ${f.maxChain} seulement.` : 'Plus de paires.');
   } else {
     if (dead) { fail('Perdu : la croix est occupée.'); return; }
+    if (S.mode === 'chantier' && S.flags.maxChain >= S.cgoal && S.status !== 'ok') { S.status = 'ok'; renderPanel(); showBanner('Bravo !', `${S.flags.maxChain} maillons avec des paires de vraie partie, en ${S.flags.placed} paires.`, 'Nouvelle partie'); return; }
     if (S.mode === 'atelier' && S.flags.maxChain >= S.patternChain && S.status !== 'ok') { S.status = 'ok'; renderPanel(); showBanner('Bravo !', `Schéma construit et lancé : ${S.flags.maxChain} maillons.`, 'Encore'); }
   }
 }
@@ -1033,7 +1256,9 @@ function playSolution() {
   const sol = lesson().sol;
   sol.forEach(([x, rot]) => {
     const seq = rot === 1 ? ['cw'] : rot === 2 ? ['cw', 'cw'] : rot === 3 ? ['ccw'] : [];
-    S.macro.push(...seq.map(k => ({ k })), { move: x }, { k: 'place' }, { wait: 1 });
+    // demi-tour (rot 2) : on se déplace d'abord, sinon le Puyo du dessous accroche les colonnes hautes
+    if (rot === 2) S.macro.push({ move: x }, ...seq.map(k => ({ k })), { move: x }, { k: 'place' }, { wait: 1 });
+    else S.macro.push(...seq.map(k => ({ k })), { move: x }, { k: 'place' }, { wait: 1 });
   });
 }
 function runMacro(dt) {
@@ -1047,6 +1272,7 @@ function runMacro(dt) {
 }
 function hint() {
   if (S.mode === 'libre') return;
+  if (S.mode === 'chantier') { S.ghostOn = !S.ghostOn; S.hint = null; tipKey = ''; say(S.ghostOn ? 'Silhouette du coup conseillé et étoile du déclencheur affichées.' : 'Aide visuelle cachée.'); return; }
   S.ghostOn = !S.ghostOn; S.hint = null; tipKey = '';
   say(S.ghostOn ? 'Silhouette affichée : elle montre où poser chaque paire.' : 'Silhouette cachée : à toi de trouver.');
 }
@@ -1061,6 +1287,13 @@ function getPlan() {
 function updateTip() {
   let key, txt = '', see = false, why = false, und = false, cur = null;
   if (S.guide || S.mode === 'libre') key = 'hide';
+  else if (S.mode === 'chantier') {
+    if (S.phase !== 'control') return;
+    const A = chantierAdvice();
+    if (!A) { key = 'cno'; txt = S.status === 'ok' ? 'Objectif atteint ! Relance une partie ou vise plus haut.' : 'Plus de coup possible.'; }
+    else { key = 'c' + S.qi + A.k; txt = A.tip; see = true; why = true; cur = { text: A.why, rep: A.rep }; und = S.hist.length > 0; }
+    if (S.ghostOn && A && S.piece) S.hint = { x: A.m.x, y: 11, rot: A.m.rot, a: S.piece.a, b: S.piece.b, qt: false };
+  }
   else if (S.mode === 'atelier') { key = 'at'; txt = 'Le coach juge ta case en direct. Touche Voir pour la meilleure place.'; see = true; }
   else {
     const P = getPlan();
@@ -1072,7 +1305,8 @@ function updateTip() {
     else { cur = P[S.qi]; key = 'p' + S.qi; txt = `Coup ${S.qi + 1}/${P.length} : ${cur.tip}`; see = true; why = true; }
   }
   if (S.ghostOn && S.phase === 'control' && S.piece) {
-    if (cur) S.hint = Object.assign({}, cur.ghost, { a: S.piece.a, b: S.piece.b });
+    if (S.mode === 'chantier') {}
+    else if (cur) S.hint = Object.assign({}, cur.ghost, { a: S.piece.a, b: S.piece.b });
     else if (S.mode === 'atelier' && !S.hint) S.hint = patternHint();
     else if (S.mode === 'lecon' && !cur) S.hint = null;
   }
@@ -1084,8 +1318,64 @@ function updateTip() {
 }
 function openWhy() {
   if (!tipCur) return;
-  $('tmT').textContent = `Coup ${S.qi + 1} : pourquoi ?`; $('tmP').textContent = tipCur.text; $('tmR').textContent = tipCur.rep || '';
+  $('tmT').textContent = S.mode === 'chantier' ? `Paire ${S.qi + 1} : pourquoi ce coup ?` : `Coup ${S.qi + 1} : pourquoi ?`; $('tmP').textContent = tipCur.text; $('tmR').textContent = tipCur.rep || '';
   $('tipmodal').hidden = false;
+}
+
+/* ---------- Chantier : partie normale + coach qui explique où ranger ---------- */
+const CN = { 1: 'rouge', 2: 'vert', 3: 'bleu', 4: 'jaune', 5: 'violet' };
+function pairName(p) { return p.a === p.b ? `deux ${CN[p.a]}s` : `${CN[p.a]} + ${CN[p.b]}`; }
+function moveText(p, m) {
+  const c = m.x + 1;
+  if (m.rot === 0 || m.rot === 2) return p.a === p.b ? `debout en colonne ${c}` : `debout en colonne ${c}, ${CN[m.rot === 0 ? p.a : p.b]} en bas`;
+  const l = m.rot === 1 ? m.x : m.x - 1, left = m.rot === 1 ? p.a : p.b, right = m.rot === 1 ? p.b : p.a;
+  return p.a === p.b ? `couchée en colonnes ${l + 1}-${l + 2}` : `couchée : ${CN[left]} en colonne ${l + 1}, ${CN[right]} en colonne ${l + 2}`;
+}
+function chantierAdvice() {
+  if (S.status === 'ok' || !S.piece) return null;
+  const cur = S.queue[S.qi], nxt = S.queue[S.qi + 1]; if (!cur) return null;
+  const key = S.qi + '|' + JSON.stringify(S.board);
+  if (S.advKey === key) return S.adv;
+  const list = PuyoAI.best(S.board, cur, nxt, S.cgoal), top = list[0];
+  S.advKey = key; S.adv = null;
+  if (!top || top.v < -1e8) return null;
+  const before = PuyoAI.info(S.board).pot, mv = moveText(cur, top), pl = n => n > 1 ? 's' : '';
+  const trig = before.chain ? ` En ce moment, ta chaîne prête fait ${before.chain} maillon${pl(before.chain)} (déclencheur : ${CN[before.c]} en colonne ${before.x + 1}).` : '';
+  let tip, why;
+  if (top.fired >= S.cgoal) { tip = `Déclenche ! ${top.fired} maillons : ${mv}.`; why = `Ta chaîne est prête et atteint ton objectif : pose la paire ${mv} et regarde tout partir.`; }
+  else if (top.fired) { tip = `Fais de la place : ${mv}.`; why = `Le haut du plateau est trop chargé. Un petit éclatement (${top.fired} maillon${pl(top.fired)}) vaut mieux que de perdre ou de bloquer le milieu.` + trig; }
+  else if (top.pot.chain > before.chain) { tip = `Rallonge : ${mv}. Ta chaîne passe à ${top.pot.chain}.`; why = `Cette paire ajoute un maillon : ta chaîne prête passe de ${before.chain} à ${top.pot.chain} maillons. Les couleurs sont posées à côté ou au-dessus de leur groupe sans le toucher : elles se rejoindront après une chute.`; }
+  else if (nxt && top.v - top.v1 > 30) { tip = `Prépare la suivante : ${mv}.`; why = `Seule, cette paire ne rallonge pas ta chaîne. Mais regarde la suivante (${pairName(nxt)}) : ce coup lui laisse la place idéale pour rallonger juste après.` + trig; }
+  else { tip = `Range-la : ${mv}.`; why = `Cette paire (${pairName(cur)}) ne sert pas encore ta chaîne. On la range là où elle ne bouche pas le déclencheur et ne touche pas une couleur qu'elle ferait éclater trop tôt. Ses Puyos attendent : plus tard, ils formeront de nouveaux maillons au-dessus.` + trig; }
+  const ac = top.pot.chain || 0;
+  S.adv = { k: top.x + '' + top.rot, m: top, tip, why, rep: `Après ce coup : chaîne prête à ${ac} maillon${pl(ac)}.`, before: before.chain, list };
+  return S.adv;
+}
+function chantierFeedback(res) {
+  const L = S.lastMove, A = L && L.adv; if (!A || res.chain >= S.cgoal) return;
+  const now = PuyoAI.info(S.board).pot.chain, pair = S.queue[S.qi - 1];
+  if (res.chain) { say(res.chain >= 3 ? `${res.chain} maillons partis, mais pas encore ton objectif. Repars de ce qui reste !` : `Petit éclatement (${res.chain}) : il consomme des Puyos de ta chaîne.`); return; }
+  let x = L.x, rot = L.rot; if (pair.a === pair.b && rot >= 2) { if (rot === 3) x--; rot -= 2; }
+  if (x === A.m.x && rot === A.m.rot) { say(`Comme le coach. Chaîne prête : ${now}.`); return; }
+  const mine = A.list.find(o => o.x === x && o.rot === rot);
+  if (now > A.before) say(`Bien : ta chaîne prête passe à ${now}.`);
+  else if (now < A.before) say(`Aïe : ta chaîne prête est passée de ${A.before} à ${now}. Tu peux annuler (↶).`);
+  else if (mine && A.m.v - mine.v < 25) say(`Bon coup aussi. Chaîne prête : ${now}.`);
+  else say(`Possible. Le coach aurait joué ${moveText(pair, A.m)}.`);
+}
+let readyKey = '';
+function updateReady() {
+  if (S.phase !== 'control') return;
+  const k = JSON.stringify(S.board); if (k === readyKey) return; readyKey = k;
+  const p = PuyoAI.info(S.board).pot; S.trig = p.chain ? p : null; $('ready').textContent = p.chain;
+}
+function drawTrig() {
+  const t = S.trig; if (!t || S.mode !== 'chantier' || !S.ghostOn || S.phase !== 'control') return;
+  let y = 0; while (y < 12 && S.board[t.x][y]) y++; if (y >= 12) return;
+  const px = (t.x + 0.5) * C, py = sy(y) + C / 2;
+  cx.save(); cx.globalAlpha = 0.55 + 0.4 * Math.abs(Math.sin(S.popAnim / 300)); cx.strokeStyle = COL[t.c]; cx.lineWidth = 4; cx.setLineDash([5, 4]);
+  cx.beginPath(); cx.arc(px, py, C * 0.44, 0, 7); cx.stroke(); cx.setLineDash([]);
+  cx.fillStyle = '#fff'; cx.font = `900 ${Math.round(C * 0.5)}px Nunito`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('★', px, py); cx.restore();
 }
 
 /* ---------- pause et pas à pas ---------- */
@@ -1147,7 +1437,7 @@ function loop(now) {
     S.popAnim += dt; stepParts(dt);
   }
   das(rdt);
-  S.danger = !!S.board && [1, 2, 3].some(x => S.board[x][9]); draw(); drawNext(); updateCoach(); updateTip();
+  S.danger = !!S.board && [1, 2, 3].some(x => S.board[x][9]); draw(); drawNext(); updateCoach(); updateReady(); updateTip();
   $('chain').textContent = S.phase === 'anim' ? S.chain : (S.result && S.result.chain) || 0;
   $('best').textContent = S.best; { const pf = S.phase === 'anim' && S.frames[S.fi] && S.frames[S.fi].kind === 'pop' ? S.frames[S.fi].link : null; $('score').textContent = pf ? `${pf.pc} × ${pf.bonus}` : S.score; } $('sent').textContent = S.sent;
   requestAnimationFrame(loop);
@@ -1354,6 +1644,7 @@ function drawMain() {
     if (S.piece) {
       const g = E.landing(S.board, S.piece);
       g.forEach(c => { cx.save(); cx.globalAlpha = 0.35; cx.strokeStyle = COL[c.v]; cx.lineWidth = 3; cx.setLineDash([5, 4]); cx.beginPath(); cx.arc((c.x + 0.5) * C, sy(c.y) + C / 2, C * 0.36, 0, 7); cx.stroke(); cx.restore(); });
+      drawTrig();
       if (S.hint) E.landing(S.board, S.hint).forEach(c => { cx.save(); cx.globalAlpha = 0.5 + 0.3 * Math.sin(S.popAnim / 150); cx.strokeStyle = '#fff'; cx.lineWidth = 3; cx.beginPath(); cx.arc((c.x + 0.5) * C, sy(c.y) + C / 2, C * 0.46, 0, 7); cx.stroke(); cx.restore(); });
       { const rt = (S.popAnim - (S.rotT || -1e9)) / 220, k = Math.sin(S.popAnim / 260) * 0.035 + (rt < 1 ? 0.12 * Math.exp(-4 * rt) * Math.cos(rt * 12) : 0); E.pieceCells(S.piece).forEach(([x, y], i) => blob(cx, (x + 0.5) * C, sy(y) + C / 2, C, i ? S.piece.b : S.piece.a, 1, null, { sx: 1 + k, sy: 1 - k, ly: 1, mood: ((S.popAnim / 1000) % 4.1) < 0.12 ? 'blink' : '' })); }
       const [ax, ay] = E.pieceCells(S.piece)[0];
@@ -1453,10 +1744,14 @@ function press(k, on) {
     return;
   }
   if (!on) return;
+  if (!$('tipmodal').hidden && (k === 'cw' || k === 'ccw' || k === 'place')) { $('tipmodal').hidden = true; return; }
   if (k === 'pause') setPause(!S.paused);
   else if (k === 'undo') undo();
   else if (k === 'hint') hint();
   else if (k === 'reset') { if (S.guide) quitGuide(); else setup(); }
+  else if (k === 'redo') redo();
+  else if (k === 'why') { if (!$('tipmodal').hidden) $('tipmodal').hidden = true; else if (!$('tipWhy').hidden && !$('tipbox').hidden) openWhy(); else if (S.mode === 'lecon' && !$('bExplain').hidden) $('bExplain').click(); }
+  else if (k === 'home') { if ($('home').hidden) openHome(); else closeHome(); }
   else if (k === 'prev') goLesson(-1);
   else if (k === 'next') goLesson(1);
   else if (k === 'slower') setSpeed(S.speed - 0.1);
@@ -1464,7 +1759,7 @@ function press(k, on) {
   else if (k === 'banner') $('banB').click();
   else act(k);
 }
-const KEYS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowDown: 'down', ArrowUp: 'place', KeyX: 'ccw', KeyZ: 'ccw', KeyC: 'cw', Space: 'pause', KeyP: 'pause', KeyU: 'undo', Backspace: 'undo', KeyH: 'hint', KeyR: 'reset', Minus: 'slower', NumpadSubtract: 'slower', Equal: 'faster', NumpadAdd: 'faster', Enter: 'banner', PageUp: 'prev', PageDown: 'next' };
+const KEYS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowDown: 'down', ArrowUp: 'place', KeyX: 'ccw', KeyZ: 'ccw', KeyC: 'cw', Space: 'pause', KeyP: 'pause', KeyU: 'undo', Backspace: 'undo', KeyY: 'redo', KeyW: 'why', Escape: 'home', KeyH: 'hint', KeyR: 'reset', Minus: 'slower', NumpadSubtract: 'slower', Equal: 'faster', NumpadAdd: 'faster', Enter: 'banner', PageUp: 'prev', PageDown: 'next' };
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' && e.target.type === 'range' && e.code.startsWith('Arrow')) return;
   const k = KEYS[e.code]; if (!k) return; e.preventDefault(); if (e.repeat) return;
@@ -1483,11 +1778,18 @@ document.querySelectorAll('#tpad button').forEach(b => {
 /* ---------- entrées : manette (disposition standard : DualSense, 8BitDo, Switch Pro, Xbox) ----------
    Les boutons sont lus par POSITION : 0 = bas, 1 = droite, 2 = gauche, 3 = haut.
    Sur une 8BitDo (disposition Nintendo) : B tourne à gauche, A à droite, comme dans le jeu sur Switch. */
-const PADMAP = { 14: 'left', 15: 'right', 13: 'down', 12: 'place', 0: 'ccw', 1: 'cw', 2: 'hint', 3: 'undo', 4: 'prev', 5: 'next', 6: 'slower', 7: 'faster', 8: 'reset', 9: 'pause' };
+const PAD_DPAD = { 14: 'left', 15: 'right', 13: 'down', 12: 'place' };
+const PAD_DEF = { 0: 'ccw', 1: 'cw', 2: 'hint', 3: 'why', 4: 'slower', 5: 'faster', 6: 'undo', 7: 'redo', 8: 'reset', 9: 'pause', 16: 'home' };
+const ACTIONS = [['ccw', 'Tourner anti-horaire'], ['cw', 'Tourner horaire'], ['place', 'Poser d’un coup'], ['down', 'Descendre'], ['hint', 'Aide visuelle (Voir)'], ['why', 'Pourquoi ? / Explique-moi'],
+  ['undo', 'Annuler le coup'], ['redo', 'Refaire le coup'], ['reset', 'Recommencer'], ['pause', 'Pause'], ['slower', 'Ralentir'], ['faster', 'Accélérer'], ['prev', 'Exercice précédent'], ['next', 'Exercice suivant'], ['home', 'Accueil']];
+let PADUSER = {}; try { PADUSER = JSON.parse(localStorage.getItem('puyodojo.padmap') || 'null') || { ...PAD_DEF }; } catch (e) { PADUSER = { ...PAD_DEF }; }
+let PADMAP = {};
+function buildPadMap() { PADMAP = { ...PAD_DPAD }; for (const [i, k] of Object.entries(PADUSER)) if (k && !PAD_DPAD[i]) PADMAP[i] = k; }
+buildPadMap();
 const BTNLAB = {
-  ps:  ['✕', '○', '□', '△', 'L1', 'R1', 'L2', 'R2', 'Create', 'Options'],
-  nin: ['B', 'A', 'Y', 'X', 'L', 'R', 'ZL', 'ZR', '−', '+'],
-  xb:  ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu']
+  ps:  ['✕', '○', '□', '△', 'L1', 'R1', 'L2', 'R2', 'Create', 'Options', 'L3', 'R3', '↑', '↓', '←', '→', 'PS'],
+  nin: ['B', 'A', 'Y', 'X', 'L', 'R', 'ZL', 'ZR', '−', '+', 'L3', 'R3', '↑', '↓', '←', '→', 'Home'],
+  xb:  ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu', 'LS', 'RS', '↑', '↓', '←', '→', 'Xbox']
 };
 let btnPref = 'auto', btnStyle = 'ps';
 try { btnPref = localStorage.getItem('puyodojo.btn') || 'auto'; } catch (e) {}
@@ -1497,9 +1799,12 @@ function padKind(id) {
   if (/dualsense|dualshock|054c|playstation|sony/i.test(id)) return { s: 'ps', n: /dualshock/i.test(id) ? 'DualShock' : 'DualSense' };
   return { s: null, n: 'connectée' };
 }
-function lab(i) { return BTNLAB[btnStyle][i]; }
+function lab(i) { return BTNLAB[btnStyle][i] || ('bouton ' + i); }
+function btnsFor(k) { return Object.entries(PADMAP).filter(([i, a]) => a === k).map(([i]) => lab(+i)); }
 function applyBtnLabels() {
   document.querySelectorAll('.gb').forEach(el => { el.textContent = lab(+el.dataset.b); });
+  document.querySelectorAll('.gk').forEach(el => { el.textContent = btnsFor(el.dataset.k).join(' ') || '—'; });
+  if (!$('padmap').hidden) renderPadMap();
   $('btnStyle').value = btnPref;
 }
 let padPrev = {}, padName = '', padAuto = null;
@@ -1517,6 +1822,13 @@ function pollPad() {
     const ns = btnPref === 'auto' ? (padAuto || 'ps') : btnPref; if (ns !== btnStyle) { btnStyle = ns; applyBtnLabels(); }
   }
   if (!gp) return;
+  if (S.listen) { // attente d'un bouton pour l'assigner
+    const i = gp.buttons.findIndex((b, j) => b && b.pressed && !PAD_DPAD[j]);
+    if (i >= 0 && !padPrev['raw' + i]) { assignBtn(i, S.listen); }
+    gp.buttons.forEach((b, j) => { padPrev['raw' + j] = !!(b && b.pressed); });
+    return;
+  }
+  gp.buttons.forEach((b, j) => { padPrev['raw' + j] = !!(b && b.pressed); });
   const ax = gp.axes[0] || 0, ay = gp.axes[1] || 0;
   const hat = gp.mapping === 'standard' ? {} : hatDir(gp.axes[9]);
   for (const [i, k] of Object.entries(PADMAP)) {
@@ -1534,7 +1846,7 @@ function pollPad() {
 }
 addEventListener('gamepadconnected', e => {
   const k = padKind(e.gamepad.id); if (btnPref === 'auto') { btnStyle = k.s || 'ps'; applyBtnLabels(); }
-  say(`Manette ${k.n === 'connectée' ? '' : k.n + ' '}détectée. ${lab(0)} et ${lab(1)} pour tourner, ${lab(9)} pour la pause.`);
+  say(`Manette ${k.n === 'connectée' ? '' : k.n + ' '}détectée. ${btnsFor('ccw')[0] || lab(0)} et ${btnsFor('cw')[0] || lab(1)} pour tourner, ${btnsFor('undo')[0] || '?'} pour annuler, ${btnsFor('pause')[0] || '?'} pour la pause.`);
 });
 $('btnStyle').addEventListener('change', e => {
   btnPref = e.target.value; try { localStorage.setItem('puyodojo.btn', btnPref); } catch (er) {}
@@ -1568,6 +1880,19 @@ function padTestTick() {
 $('tipSee').onclick = hint; $('tipWhy').onclick = openWhy; $('tipUndo').onclick = undo; $('tmClose').onclick = () => { $('tipmodal').hidden = true; };
 $('bPadTest').onclick = () => { if (typeof closeSheets === 'function') closeSheets(); $('padtest').hidden = false; requestAnimationFrame(padTestTick); };
 $('ptClose').onclick = () => { $('padtest').hidden = true; };
+function renderPadMap() {
+  $('pmList').innerHTML = ACTIONS.map(([k, t]) => `<div class="pmrow"><span>${t}</span><b>${S.listen === k ? 'Appuie…' : (btnsFor(k).join(' ') || '—')}</b><button class="btn" data-pm="${k}">${S.listen === k ? 'Annuler' : 'Changer'}</button>${btnsFor(k).length ? `<button class="btn" data-pmx="${k}" aria-label="Retirer">✕</button>` : ''}</div>`).join('');
+}
+function savePad() { try { localStorage.setItem('puyodojo.padmap', JSON.stringify(PADUSER)); } catch (e) {} buildPadMap(); applyBtnLabels(); }
+function assignBtn(i, k) { S.listen = null; PADUSER[i] = k; savePad(); renderPadMap(); say(`${lab(i)} : ${ACTIONS.find(a => a[0] === k)[1]}.`); }
+$('bPadMap').onclick = () => { closeSheets(); S.listen = null; $('padmap').hidden = false; renderPadMap(); };
+$('pmClose').onclick = () => { S.listen = null; $('padmap').hidden = true; };
+$('pmDef').onclick = () => { PADUSER = { ...PAD_DEF }; S.listen = null; savePad(); renderPadMap(); };
+$('pmList').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.pmx) { for (const i of Object.keys(PADUSER)) if (PADUSER[i] === b.dataset.pmx) delete PADUSER[i]; savePad(); renderPadMap(); return; }
+  S.listen = S.listen === b.dataset.pm ? null : b.dataset.pm; renderPadMap();
+});
 
 /* ---------- boutons ---------- */
 function setSpeed(v) { S.speed = Math.max(0.1, Math.min(1, Math.round(v * 20) / 20)); $('speed').value = Math.round(S.speed * 100); $('spdv').textContent = Math.round(S.speed * 100) + ' %'; }
@@ -1585,16 +1910,17 @@ function goLesson(d) {
   setup(); say(''); introSheet(); save();
 }
 function setMode(m) {
-  S.mode = m; S.grav = m === 'libre'; $('grav').checked = S.grav;
+  S.mode = m; S.grav = m === 'libre'; $('grav').checked = S.grav; S.adv = null; S.advKey = '';
   setup(); say(''); introSheet();
 }
 function chainOf(P) { return { escalier: 3, sandwich: 2, gtr: 4 }[P.id] || 2; }
-$('mLecon').onclick = () => setMode('lecon'); $('mAtelier').onclick = () => setMode('atelier'); $('mLibre').onclick = () => setMode('libre');
+$('mChantier').onclick = () => setMode('chantier'); $('mLecon').onclick = () => setMode('lecon'); $('mAtelier').onclick = () => setMode('atelier'); $('mLibre').onclick = () => setMode('libre');
 function navClick(e) {
   const b = e.target.closest('button'); if (!b) return;
   touched = true;
   if (b.dataset.i !== undefined) { S.li = +b.dataset.i; setMode('lecon'); save(); }
   if (b.dataset.p !== undefined) { S.pi = +b.dataset.p; setMode('atelier'); }
+  closeHome();
 }
 $('nav').addEventListener('click', navClick); $('chips').addEventListener('click', navClick);
 // palette de l'éditeur (mode libre)
@@ -1619,7 +1945,7 @@ const pbtnsEl = document.querySelector('.pbtns'), asideEl = document.querySelect
 function layout() {
   [navEl, toolsEl, segEl, asideEl, $('goal'), $('coach'), $('guide'), pbtnsEl].forEach(unpark);
   if (PH.matches) {
-    park(segEl, $('shMenuBody')); park(toolsEl, $('shMenuBody')); park(navEl, $('shMenuBody'));
+    park(segEl, $('parkHide')); park(toolsEl, $('shMenuBody')); park(navEl, $('parkHide'));
     if (LS.matches) { park(asideEl, $('lt')); const sd = document.querySelector('.side'); if (!pbtnsEl._ph) { pbtnsEl._ph = document.createComment('place'); pbtnsEl.parentNode.insertBefore(pbtnsEl._ph, pbtnsEl); } sd.insertBefore(pbtnsEl, sd.firstChild); if (!$('shLesson').hidden) closeSheets(); }
     else { park($('goal'), $('goalbar')); park($('coach'), $('goalbar')); park($('guide'), $('goalbar')); park(asideEl, $('shLessonBody')); }
   } else closeSheets();
@@ -1641,6 +1967,46 @@ const roF = new ResizeObserver(sizeField); roF.observe($('fcell'));
 PH.addEventListener('change', layout); LS.addEventListener('change', layout);
 function introSheet() { closeSheets(); } // la leçon ne s'ouvre plus toute seule : bouton « Leçon » en haut
 
+/* ---------- accueil ---------- */
+const LEVEL = ['Débutant', 'Débutant', 'Intermédiaire', 'Avancé', 'Avancé'];
+function renderHome() {
+  const n = LESSONS.length, d = LESSONS.filter(L => done.has(L.id)).length;
+  let nextI = S.li; if (done.has(LESSONS[nextI].id)) { const k = LESSONS.findIndex((L, i) => i > S.li && !done.has(L.id)); if (k >= 0) nextI = k; }
+  const pl = document.querySelector('.tools a.btn');
+  let h = `<div class="hin"><div class="hbrand"><div><h1>Puyo <span>Dojo</span></h1><p>Les chaînes, de la base au niveau pro</p></div>${S.started ? '<button class="btn" id="hBack">Retour au jeu</button>' : ''}</div>`;
+  h += `<button class="hcard go" data-i="${nextI}"><div class="lbl">${d ? 'Continuer le parcours' : 'Commencer le parcours'}</div><h2>${nextI + 1}. ${LESSONS[nextI].title}</h2><p>${CHAPTERS[LESSONS[nextI].ch]} · ${d} leçon${d > 1 ? 's' : ''} réussie${d > 1 ? 's' : ''} sur ${n}</p><div class="hbar"><i style="width:${Math.round(d / n * 100)}%"></i></div></button>`;
+  h += `<div class="hsec">S'entraîner</div><div class="hgrid">` +
+    `<button class="hcard" data-m="chantier"><h2>Chantier <span class="tag">Nouveau</span></h2><p>Une vraie partie, tirage officiel. Monte 5, 7, 10 ou 12 maillons avec ce qui tombe. Le coach te dit où ranger chaque paire, et pourquoi.</p></button>` +
+    `<div class="hcard" data-m="atelier"><h2>Atelier de schémas</h2><p>Une forme dessinée en pointillés, des paires au hasard. Choisis :</p><div class="hpat">${PATTERNS.map((P, i) => `<button data-p="${i}">${P.title}</button>`).join('')}</div></div>` +
+    `<button class="hcard" data-m="libre"><h2>Bac à sable</h2><p>Joue librement, ou pose des Puyos à la main pour tester une idée.</p></button></div>`;
+  h += `<div class="hsec">Parcours, de la base au niveau pro</div>`;
+  CHAPTERS.forEach((c, ci) => {
+    const ls = LESSONS.map((L, i) => ({ L, i })).filter(o => o.L.ch === ci), dc = ls.filter(o => done.has(o.L.id)).length;
+    h += `<details class="hchap"${ls.some(o => o.i === nextI) ? ' open' : ''}><summary>${c}<span class="lv">${LEVEL[ci] || 'Avancé'}</span><span class="ct">${dc}/${ls.length} ✓</span></summary><div class="hl">${ls.map(o => `<button data-i="${o.i}" class="${done.has(o.L.id) ? 'done' : ''}${o.i === nextI ? ' cur' : ''}"><span class="dot">${done.has(o.L.id) ? '✓' : ''}</span>${o.i + 1}. ${o.L.title}</button>`).join('')}</div></details>`;
+  });
+  h += `<div class="hfoot"><button class="btn" id="hSet">⚙ Réglages et manette</button>${pl ? `<a class="btn" href="${pl.getAttribute('href')}" target="${pl.target || '_self'}" rel="noopener">Planche des formes</a>` : ''}</div></div>`;
+  $('home').innerHTML = h;
+}
+function openHome() { closeSheets(); renderHome(); $('home').hidden = false; $('home').scrollTop = 0; }
+function closeHome() { $('home').hidden = true; S.started = true; }
+$('home').addEventListener('click', e => {
+  const b = e.target.closest('button,a,[data-m]'); if (!b) return;
+  if (b.id === 'hBack') return closeHome();
+  if (b.id === 'hSet') { closeHome(); openSheet('shMenu'); return; }
+  if (b.tagName === 'A') return;
+  touched = true;
+  if (b.dataset.i !== undefined) { S.li = +b.dataset.i; setMode('lecon'); save(); }
+  else if (b.dataset.p !== undefined) { S.pi = +b.dataset.p; setMode('atelier'); }
+  else if (b.dataset.m === 'atelier') { S.pi = 0; setMode('atelier'); }
+  else if (b.dataset.m) setMode(b.dataset.m);
+  else return;
+  closeHome();
+});
+$('bHome').onclick = openHome; $('pHome').onclick = openHome;
+$('qUndo').onclick = undo; $('qReset').onclick = setup; $('qExplain').onclick = () => $('bExplain').click();
+$('qNext').onclick = () => { hideBanner(); if (S.mode === 'lecon') goLesson(1); else setup(); };
+document.addEventListener('click', e => { const b = e.target.closest('[data-cg]'); if (!b) return; S.cgoal = +b.dataset.cg; try { localStorage.setItem('puyodojo.cgoal', String(S.cgoal)); } catch (e2) {} setup(); });
+
 /* ---------- démarrage ---------- */
 function start(data) {
   if (data && data.mode) { S.li = data.li || 0; S.pi = data.pi || 0; setSpeed(data.speed || 1); setMode(data.mode); }
@@ -1648,7 +2014,9 @@ function start(data) {
   initCloud();
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.claude && document.querySelector('link[rel=manifest]')) navigator.serviceWorker.register('sw.js').catch(() => {});
   layout(); introSheet(); fit(); requestAnimationFrame(loop);
+  if (!(data && data.mode)) openHome();
 }
+window.__puyo = { S, act, setup };
 window.claude?.hot?.snapshot?.(() => ({ mode: S.mode, li: S.li, pi: S.pi, speed: S.speed }));
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }
