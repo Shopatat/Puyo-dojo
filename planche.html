@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planche des formes Puyo</title>
+<meta name="claude:search" content="Planche visuelle en français des formes de chaîne et techniques de Puyo Puyo : escalier, sandwich, GTR, éclatement simultané, Ojama, All Clear, Puyo fantôme et demi-tour rapide. Chaque exemple est une petite grille de 6 colonnes où chaque Puyo porte le numéro du maillon où il éclate, avec un pas à pas pour voir la chaîne se dérouler. Ressemble à une fiche d'exercices ou un manuel de stratégie illustré.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Puyo Dojo">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<style>
+/* VOICE everyday learning, a patient coach's reference sheet
+   IDEA a printed strategy chart pinned in the dojo: small dark boards in rows, numbers on each blob telling the order
+   PICTURE the boards themselves, many of them, each showing one form with its chain order
+   COLOUR white wall, deep ink-teal board #13232b, tomato accent #ff5a36, puyo red green blue yellow
+   TYPE Baloo 2 display + Nunito text
+   LAYOUT title and legend across the top, then one band per form: text left, its boards right; phone: text then boards stacked 2 wide */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1417);--ink:light-dark(#14202a,#e8eef1);--soft:light-dark(#5b6b75,#9fb0b9);--line:light-dark(#e3e8eb,#22323a);--card:light-dark(#f4f7f8,#141f24);--acc:#ff5a36}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
+.band{padding:clamp(22px,3.5vw,48px) max(4vw,16px)}
+.head{border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:end}
+.head h1{font-size:clamp(34px,5vw,52px)}
+.head h1 span{color:var(--acc)}
+.head p{margin:10px 0 0;max-width:60ch}
+.legend{display:flex;flex-wrap:wrap;gap:10px 18px;font-size:15px}
+.legend div{display:flex;align-items:center;gap:8px}
+.legend svg{flex:none}
+.toc{display:flex;gap:8px;overflow-x:auto;padding:12px max(4vw,16px);border-bottom:1px solid var(--line)}
+.toc a{flex:none;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:6px 14px;font-weight:700;min-height:40px;display:flex;align-items:center}
+.toc a:hover{border-color:var(--ink)}
+section{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px;border-bottom:1px solid var(--line)}
+.kind{font-size:14px;color:var(--soft);font-weight:800}
+section h2{font-size:34px;margin:4px 0 10px}
+section p{margin:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.card{background:var(--card);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.card h3{font-size:22px}
+.badge{align-self:flex-start;font-size:14px;font-weight:800;color:#fff;background:var(--acc);border-radius:8px;padding:1px 9px;white-space:nowrap}
+.board{background:#13232b;border-radius:12px;padding:8px}
+.board svg{display:block;width:100%;height:auto}
+.card p{font-size:15px;color:var(--soft)}
+.step{display:flex;align-items:center;gap:8px}
+.step button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;min-width:44px;min-height:44px;font-weight:800;cursor:pointer}
+.step button:hover{border-color:var(--ink)}
+.step button:focus-visible,.toc a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.step span{font-weight:800;font-size:15px}
+.foot{color:var(--soft);font-size:15px}
+.foot a{color:var(--ink)}
+@media(max-width:820px){.head{grid-template-columns:minmax(0,1fr)}section{grid-template-columns:minmax(0,1fr);gap:16px}}
+@media(max-width:520px){.cards{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="band head" style="padding-top:max(22px,env(safe-area-inset-top))"><a href="index.html" style="grid-column:1/-1;color:inherit;font-weight:800">← Retour à Puyo Dojo</a>
+  <div>
+    <h1>Planche des <span>formes</span></h1>
+    <p>Chaque grille montre une seule forme ou technique, sur le plateau de 6 colonnes. Le chiffre sur un Puyo dit à quel maillon il éclate. Les boutons ◀ ▶ déroulent la chaîne étape par étape.</p>
+  </div>
+  <div class="legend" id="legend"></div>
+</header>
+<nav class="toc" id="toc"></nav>
+<main id="main"></main>
+<footer class="band foot">Toutes les grilles sont vérifiées par le moteur de Puyo Dojo, avec les règles du Versus de Puyo Puyo Tetris. Les couleurs sont interchangeables : seule la disposition compte.</footer>
+<script>
+// Suivi Puyo par Puyo : à quel maillon chaque Puyo éclate (pour la planche)
+const TC = { '.': 0, A: 1, B: 2, C: 3, D: 4, R: 1, G: 2, U: 3, Y: 4, O: 9 };
+function traceForm(rows, adds) {
+  const W = 6, H = 13, VIS = 12, n = rows.length;
+  const b = Array.from({ length: W }, () => new Array(H).fill(null));
+  let id = 0;
+  rows.forEach((r, i) => { const y = n - 1 - i; for (let x = 0; x < W; x++) { const c = TC[r[x] || '.']; if (c) b[x][y] = { c, id: id++, x, y, add: false }; } });
+  (adds || []).forEach(([x, y, l]) => { b[x][y] = { c: TC[l], id: id++, x, y, add: true }; });
+  const cells = []; b.forEach(col => col.forEach(p => p && cells.push(p)));
+  const grav = () => { for (let x = 0; x < W; x++) { const col = b[x].filter(Boolean); for (let y = 0; y < H; y++) b[x][y] = col[y] || null; } };
+  const step = {};
+  const groups = () => {
+    const seen = new Set(), out = [];
+    for (let x = 0; x < W; x++) for (let y = 0; y < VIS; y++) {
+      const p = b[x][y]; if (!p || p.c === 9 || seen.has(p.id)) continue;
+      const g = [], st = [[x, y]]; seen.add(p.id);
+      while (st.length) { const [cx, cy] = st.pop(); g.push([cx, cy]);
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = cx + dx, ny = cy + dy;
+          if (nx >= 0 && nx < W && ny >= 0 && ny < VIS && b[nx][ny] && !seen.has(b[nx][ny].id) && b[nx][ny].c === p.c) { seen.add(b[nx][ny].id); st.push([nx, ny]); } } }
+      if (g.length >= 4) out.push(g);
+    }
+    return out;
+  };
+  // sans les ajouts : rien ne doit éclater
+  const pre = (() => { const save = b.map(c => c.slice()); for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) if (b[x][y] && b[x][y].add) b[x][y] = null; grav(); const g = groups().length; for (let x = 0; x < W; x++) b[x] = save[x]; return g; })();
+  const snap = () => { const o = []; for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) if (b[x][y]) o.push({ ...b[x][y], x, y }); return o; };
+  const frames = [{ cells: snap(), pop: [], label: 'Avant : le déclencheur à poser' }];
+  grav();
+  let chain = 0;
+  for (;;) {
+    const gs = groups(); if (!gs.length) break; chain++;
+    const kill = [];
+    gs.forEach(g => g.forEach(([x, y]) => { kill.push([x, y]); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx >= 0 && nx < W && ny >= 0 && ny < VIS && b[nx][ny] && b[nx][ny].c === 9) kill.push([nx, ny]); } }));
+    frames.push({ cells: snap(), pop: kill.map(([x, y]) => b[x][y] && b[x][y].id), label: 'Maillon ' + chain });
+    kill.forEach(([x, y]) => { if (b[x][y]) { step[b[x][y].id] = chain; b[x][y] = null; } });
+    grav();
+  }
+  frames.push({ cells: snap(), pop: [], label: 'Après la chaîne' });
+  return { cells, step, chain, pre, frames };
+}
+if (typeof module !== 'undefined') module.exports = { traceForm };
+
+// Planche : formes et techniques. Lettres A-D = 4 couleurs, O = Ojama. adds = Puyos à poser (déclencheur).
+const FORMS = [
+  { id: 'escalier', kind: 'Forme', title: 'L\'escalier',
+    intro: 'Chaque couleur s\'empile dans une colonne, la suivante commence une marche plus haut sur la colonne d\'à côté. Quand une marche éclate, la colonne descend et complète la marche suivante.',
+    ex: [
+      { name: 'Escalier court', rows: ['.C....', '.C....', '.BD...', '.BC...', 'ABC...', 'AAB...'], adds: [[0, 2, 'A']], expect: 3, note: 'Le rouge du haut de la colonne 1 lance tout : vert, puis bleu.' },
+      { name: 'Escalier sur 4 colonnes', rows: ['.C....', '.CD...', '.BD...', '.BC...', 'ABCD..', 'AABD..'], adds: [[0, 2, 'A']], expect: 4, note: 'Même idée sur 4 colonnes : chaque colonne a une marche d\'avance sur la suivante.' }
+    ] },
+  { id: 'sandwich', kind: 'Forme', title: 'Le sandwich',
+    intro: 'Une couleur est coincée entre deux morceaux d\'une autre. Quand le milieu éclate, le morceau du haut tombe sur celui du bas et les deux se rejoignent.',
+    ex: [
+      { name: 'Sandwich simple', rows: ['B.....', 'AA....', 'BA....', 'BB....'], adds: [[1, 3, 'A']], expect: 2, note: 'Le vert du haut est séparé des verts du bas par un seul rouge.' },
+      { name: 'Escalier court', rows: ['C.....', 'B.....', 'AA....', 'BAC...', 'BBC...'], adds: [[1, 3, 'A'], [1, 4, 'C']], expect: 3, note: 'Deux sandwichs empilés : le bleu du haut retombe après les verts.' }
+    ] },
+  { id: 'gtr', kind: 'Forme', title: 'Le GTR',
+    intro: 'La forme d\'ouverture la plus jouée. Un coin rouge en haut à gauche, un « crochet » vert posé dessus : quand les rouges éclatent, le crochet tombe et relie les verts du bas à celui de la 3e colonne. La chaîne repart ensuite vers la droite, sur un dessus bien plat.',
+    ex: [
+      { name: 'Le cœur', rows: ['AB....', 'AAB...', 'BB....'], adds: [[0, 3, 'A']], expect: 2, note: 'Le minimum à connaître par cœur : 3 rouges en coin, le crochet vert au-dessus.' },
+      { name: 'La base complète', rows: ['ABCD..', 'AABCCC', 'BBCDDD'], adds: [[0, 3, 'A']], expect: 4, note: 'Après le crochet, bleu puis jaune enchaînent sur toute la largeur.' }
+    ] },
+  { id: 'simul', kind: 'Technique', title: 'Éclatement simultané',
+    intro: 'Deux groupes qui éclatent en même temps rapportent un bonus de couleurs (+3 pour 2 couleurs). Ça compte comme un seul maillon.',
+    ex: [{ name: '2 couleurs d\'un coup', rows: ['AAABBB'], adds: [[2, 1, 'A'], [3, 1, 'B']], expect: 1, note: 'Une paire rouge-vert couchée complète les deux groupes.' }] },
+  { id: 'nuisances', kind: 'Technique', title: 'Détruire les Ojama',
+    intro: 'Les Puyos gris disparaissent quand un groupe collé à eux éclate. On vise les groupes qui touchent le plus de gris.',
+    ex: [{ name: '4 gris détruits', rows: ['O..O.O', 'OBBOCC'], adds: [[1, 1, 'B'], [2, 1, 'B']], expect: 1, note: 'Les gris collés aux verts partent avec eux. Celui de droite attend le bleu.' }] },
+  { id: 'allclear', kind: 'Technique', title: 'All Clear',
+    intro: 'Vider tout le plateau donne 30 Ojama de plus à ta prochaine attaque.',
+    ex: [{ name: 'Plateau vidé', rows: ['A.B...', 'AABB..'], adds: [[1, 1, 'A'], [2, 2, 'B']], expect: 1, note: 'Les deux groupes partent ensemble : il ne reste plus rien.' }] },
+  { id: 'fantome', kind: 'Technique', title: 'Le Puyo fantôme (13e ligne)',
+    intro: 'Un Puyo dans la 13e ligne, cachée en haut, ne compte pas pour éclater. Il ne participe qu\'une fois redescendu dans le plateau visible.',
+    ex: [{ name: 'Le fantôme redescend', rows: ['B.....', 'B.....', 'B.....', 'B.....', 'C.....', 'D.....', 'C.....', 'D.....', 'C.....', 'D.....', 'C.....', 'D.....', 'AAA...'], adds: [[3, 0, 'A']], expect: 2, note: 'Tout en haut, 4 verts mais un seul fantôme : rien ne se passe. Après les rouges, la colonne descend et les 4 verts éclatent.' }] },
+  { id: 'demitour', kind: 'Technique', title: 'Le demi-tour rapide',
+    intro: 'Coincée entre deux colonnes hautes, la paire ne peut pas tourner d\'un quart. Deux appuis rapides sur un bouton de rotation l\'inversent d\'un coup.',
+    ex: [{ name: 'Retourner dans un puits', rows: ['.O.O..', '.O.O..', '.O.O..', '.O.O..', '.O.O..', '.O.O..', '.O.O..', '.O.O..', '.O.O..', '.OBO..', '.OBO..', '.OBO..'], adds: [[2, 3, 'B'], [2, 4, 'A']], expect: 1, note: 'La paire arrive rouge en bas : après le demi-tour, le vert touche les 3 verts du puits.' }] }
+];
+if (typeof module !== 'undefined') module.exports = { FORMS };
+
+{
+const COL = { 1: '#ef3b3b', 2: '#2fb84f', 3: '#2f7bef', 4: '#f5c518', 9: '#aab4bf' };
+const CN = { 1: 'rouge', 2: 'vert', 3: 'bleu', 4: 'jaune', 9: 'Ojama' };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let gid = 0;
+function defs() { return `<defs>${[1, 2, 3, 4, 9].map(c => `<radialGradient id="g${c}" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".28" stop-color="${COL[c]}"/><stop offset="1" stop-color="${shade(COL[c])}"/></radialGradient>`).join('')}</defs>`; }
+function shade(h) { const n = parseInt(h.slice(1), 16); const f = v => Math.floor(v * 0.6); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; }
+// dessine une grille : cells [{x,y,c,id,add}], step {id: maillon}, pop [ids] à mettre en avant, rows = lignes visibles
+function grid(cells, step, rows, pop, numbers) {
+  const S = 40, W = 6 * S, top = rows > 12 ? S * 0.6 : 0, vis = Math.min(rows, 12), H = top + vis * S;
+  const sy = y => top + (vis - 1 - y) * S;
+  const popset = new Set(pop || []);
+  let o = `<svg viewBox="0 0 ${W} ${H}" role="img">`;
+  if (top) o += `<rect width="${W}" height="${top}" fill="#0f2027"/><text x="${W - 6}" y="${top - 6}" text-anchor="end" font-size="12" fill="#6d8792" font-family="Nunito">13e ligne</text>`;
+  for (let x = 1; x < 6; x++) o += `<line x1="${x * S}" y1="${top}" x2="${x * S}" y2="${H}" stroke="#1f3843"/>`;
+  for (let y = 1; y < vis; y++) o += `<line x1="0" y1="${top + y * S}" x2="${W}" y2="${top + y * S}" stroke="#1f3843"/>`;
+  if (vis === 12) { const kx = 2.5 * S, ky = sy(11) + S / 2; o += `<path d="M${kx - 8} ${ky - 8}L${kx + 8} ${ky + 8}M${kx + 8} ${ky - 8}L${kx - 8} ${ky + 8}" stroke="#ff5a36aa" stroke-width="3"/>`; }
+  const at = {}; cells.forEach(p => at[p.x + ',' + p.y] = p);
+  // liaisons entre Puyos voisins de même couleur
+  cells.forEach(p => {
+    if (p.add || p.c === 9 || p.y > 11) return;
+    const r = at[(p.x + 1) + ',' + p.y], u = at[p.x + ',' + (p.y + 1)];
+    const lo = id2 => popset.size && !(popset.has(p.id) && popset.has(id2)) ? ' opacity=".35"' : '';
+    if (r && r.c === p.c && !r.add) o += `<rect${lo(r.id)} x="${(p.x + 0.5) * S}" y="${sy(p.y) + S / 2 - 11}" width="${S}" height="22" fill="${COL[p.c]}"/>`;
+    if (u && u.c === p.c && !u.add && u.y <= 11) o += `<rect${lo(u.id)} x="${(p.x + 0.5) * S - 11}" y="${sy(u.y) + S / 2}" width="22" height="${S}" fill="${COL[p.c]}"/>`;
+  });
+  cells.forEach(p => {
+    if (p.y >= rows) return;
+    const cx = (p.x + 0.5) * S, cy = p.y > 11 ? top / 2 + 4 : sy(p.y) + S / 2, r = S * 0.43;
+    const dim = popset.size && !popset.has(p.id);
+    if (p.add) {
+      o += `<circle cx="${cx}" cy="${cy}" r="${r - 2}" fill="${COL[p.c]}" fill-opacity=".6" stroke="#fff" stroke-width="2.5" stroke-dasharray="5 4"/>`;
+      o += `<text x="${cx}" y="${cy + 6}" text-anchor="middle" font-size="18" fill="#fff">★</text>`;
+    } else {
+      o += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#g${p.c})" opacity="${dim ? 0.35 : p.y > 11 ? 0.55 : 1}"/>`;
+      if (popset.has(p.id)) o += `<circle cx="${cx}" cy="${cy}" r="${r + 1}" fill="none" stroke="#fff" stroke-width="3"/>`;
+    }
+    const n = step[p.id];
+    if (numbers && n && !p.add) o += `<text x="${cx}" y="${cy + 6}" text-anchor="middle" font-size="17" font-weight="800" font-family="Nunito" fill="${p.c === 4 || p.c === 9 ? '#14202a' : '#fff'}">${n}</text>`;
+  });
+  return o + '</svg>';
+}
+function rowsNeeded(e) { const r = e.rows.length; const a = Math.max(0, ...e.adds.map(([, y]) => y + 1)); return Math.max(r, a) + 1; }
+function card(f, e, k, title, text) {
+  const t = traceForm(e.rows, e.adds);
+  const rows = e.rows.length >= 12 ? 13 : Math.max(4, rowsNeeded(e));
+  const id = `c${f.id}${k}`;
+  const ok = t.chain === e.expect && !t.pre;
+  STORE[id] = { t, rows, i: 0 };
+  return `<article class="card" id="${id}">
+    <h3>${esc(title || e.name)}</h3><span class="badge">${t.chain} maillon${t.chain > 1 ? 's' : ''}</span>
+    <div class="board">${grid(t.frames[0].cells, t.step, rows, [], true)}</div>
+    <div class="step"><button data-d="-1" aria-label="Étape précédente">◀</button><button data-d="1" aria-label="Étape suivante">▶</button><span>Vue d'ensemble</span></div>
+    <p>${esc(text || e.note)}${ok ? '' : ' (à revoir)'}</p>
+  </article>`;
+}
+const STORE = {};
+function render() {
+  $('legend').innerHTML = [
+    [`<circle cx="15" cy="15" r="12" fill="url(#g1)"/><text x="15" y="20" text-anchor="middle" font-size="14" font-weight="800" fill="#fff" font-family="Nunito">2</text>`, 'Éclate au maillon 2'],
+    [`<circle cx="15" cy="15" r="11" fill="#2fb84f" fill-opacity=".35" stroke="#888" stroke-width="2" stroke-dasharray="4 3"/><text x="15" y="20" text-anchor="middle" font-size="13" fill="#888">★</text>`, 'Déclencheur à poser'],
+    [`<circle cx="15" cy="15" r="12" fill="url(#g9)"/>`, 'Ojama (gris)'],
+    [`<circle cx="15" cy="15" r="12" fill="url(#g3)"/>`, 'Sans chiffre : reste en place']
+  ].map(([g, t]) => `<div><svg width="30" height="30" viewBox="0 0 30 30">${defs()}${g}</svg>${t}</div>`).join('');
+  const forms = FORMS.filter(f => f.kind === 'Forme'), techs = FORMS.filter(f => f.kind !== 'Forme');
+  $('toc').innerHTML = forms.map(f => `<a href="#${f.id}">${esc(f.title)}</a>`).join('') + '<a href="#techniques">Les techniques</a>';
+  $('main').innerHTML = `<svg width="0" height="0" style="position:absolute">${defs()}</svg>` + forms.map(f => `<section class="band" id="${f.id}">
+    <div><div class="kind">Forme de chaîne</div><h2>${esc(f.title)}</h2><p>${esc(f.intro)}</p></div>
+    <div class="cards">${f.ex.map((e, k) => card(f, e, k)).join('')}</div></section>`).join('') +
+    `<section class="band" id="techniques"><div><div class="kind">À connaître</div><h2>Les techniques</h2><p>Les gestes et règles qui reviennent dans toutes les parties. Une grille par technique.</p></div>
+    <div class="cards">${techs.map(f => card(f, f.ex[0], 0, f.title, f.intro + ' ' + f.ex[0].note)).join('')}</div></section>`;
+}
+function $(id) { return document.getElementById(id); }
+render();
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('.step button'); if (!b) return;
+  const c = b.closest('.card'), st = STORE[c.id], n = st.t.frames.length;
+  st.i = (st.i + Number(b.dataset.d) + n + 1) % (n + 1);    // 0 = vue d'ensemble, puis chaque étape
+  const fr = st.i === 0 ? null : st.t.frames[st.i - 1];
+  c.querySelector('.board').innerHTML = fr ? grid(fr.cells, st.t.step, st.rows, fr.pop, false) : grid(st.t.frames[0].cells, st.t.step, st.rows, [], true);
+  c.querySelector('.step span').textContent = fr ? `${st.i}/${n} · ${fr.label}` : 'Vue d\'ensemble';
+});
+}
+</script>
+</body>
+</html>

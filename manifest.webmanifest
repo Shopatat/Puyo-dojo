@@ -1,0 +1,17 @@
+{
+  "name": "Puyo Dojo",
+  "short_name": "Puyo Dojo",
+  "description": "Leçons interactives pour apprendre Puyo Puyo (règles du Versus de Puyo Puyo Tetris).",
+  "lang": "fr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#13232b",
+  "theme_color": "#13232b",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

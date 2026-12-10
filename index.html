@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#13232b">
+<title>Puyo Dojo</title>
+<meta name="claude:search" content="Appli d'entraînement en français pour apprendre Puyo Puyo, avec les règles du Versus de Puyo Puyo Tetris. On suit des leçons interactives sur un plateau de 6 colonnes, on construit des chaînes (escalier, sandwich, GTR) avec ralenti et pause, au clavier, au tactile ou à la manette. Ressemble à un jeu de puzzle à blocs colorés qui tombent, avec un panneau de leçon à côté.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Puyo Dojo">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap">
+<style>
+/* VOICE everyday learning, a patient coach: calm page, lively board
+   IDEA a practice dojo: the board sits in a dark lacquered cabinet, lessons are cards on a white wall
+   PICTURE the live 6x12 board, large, with glossy colour blobs, ghost landing and chain counter
+   COLOUR white wall / deep ink-teal cabinet #13232b, tomato accent #ff5a36, puyo red green blue yellow
+   TYPE Baloo 2 rounded display + Nunito text
+   LAYOUT laptop: lessons list | cabinet with board | lesson card; 720px: board + card, list as chips; phone: title, board, pad, card */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1417);--ink:light-dark(#14202a,#e8eef1);--soft:light-dark(#5b6b75,#9fb0b9);--line:light-dark(#e3e8eb,#22323a);--card:light-dark(#f4f7f8,#141f24);--cab:#13232b;--cab2:#1b313b;--acc:#ff5a36;--ok:#1f9d55;--bad:#d63a3a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
+button,select,input{font:inherit;color:inherit}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:12px max(2vw,16px);border-bottom:1px solid var(--line)}
+.top h1{font-size:30px;font-weight:800}
+.top h1 span{color:var(--acc)}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-left:auto}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;background:none;padding:8px 14px;min-height:40px;cursor:pointer;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.spd{display:flex;align-items:center;gap:8px;font-weight:700;white-space:nowrap}
+.spd input{accent-color:var(--acc)}
+.spd input[type=range]{width:130px}
+[hidden]{display:none!important}
+.pill{font-size:13px;color:var(--soft);white-space:nowrap}
+.pill b{color:var(--ink)}
+.wrap{display:grid;grid-template-columns:230px minmax(0,1fr) 360px;gap:0;min-height:calc(100% - 66px)}
+nav{border-right:1px solid var(--line);padding:16px;overflow:auto}
+nav h3{font-size:15px;color:var(--soft);margin:14px 0 6px}
+nav h3:first-child{margin-top:0}
+nav button{display:flex;gap:8px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:10px;cursor:pointer;min-height:40px}
+nav button:hover{background:var(--card)}
+nav button[aria-current=true]{background:var(--ink);color:var(--bg)}
+nav .dot{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:11px}
+nav .done .dot{background:var(--ok);border-color:var(--ok);color:#fff}
+.stage{background:var(--cab);color:#e8eef1;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:20px;padding:24px 16px}
+.field{position:relative;width:min(100%,400px,calc((100svh - 140px) * .476))}
+#cv{display:block;width:100%;aspect-ratio:6/12.6;border-radius:14px;background:#0b171c;box-shadow:inset 0 0 0 2px #2a4652;touch-action:none}
+.banner{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);background:#fff;color:#14202a;border-radius:16px;padding:16px 20px;text-align:center;box-shadow:0 10px 30px #0007;width:min(86%,280px);display:none}
+.banner h2{font-size:30px}
+.banner p{margin:4px 0 12px;font-size:15px}
+.banner.show{display:block}
+.pausetag{position:absolute;top:10px;left:10px;background:var(--acc);color:#fff;font-weight:800;border-radius:8px;padding:2px 10px;font-size:14px;display:none}
+.pausetag.show{display:block}
+.side{display:flex;flex-direction:column;gap:14px;width:170px}
+.box{background:var(--cab2);border-radius:14px;padding:12px}
+.box h3{font-size:15px;color:#9fb6c0;margin-bottom:6px;font-family:Nunito,sans-serif;font-weight:800}
+#nx{display:block;width:100%;aspect-ratio:2/2.4}
+.big{font:800 34px/1 "Baloo 2",sans-serif}
+.log{font-size:13px;line-height:1.45;color:#cfdde3;max-height:180px;overflow:auto}
+.log div{overflow-wrap:anywhere}
+.steps{display:none;gap:8px}
+.steps.show{display:flex}
+.btn{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:9px 14px;min-height:44px;cursor:pointer;font-weight:800}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,nav button:focus-visible,.seg button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:disabled{opacity:.4;cursor:default}
+.stage .btn{background:var(--cab2);border-color:#2a4652;color:#e8eef1}
+.pad{display:none;width:100%;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.pad .btn{font-size:20px;padding:6px 0}
+aside{border-left:1px solid var(--line);padding:22px 20px;overflow:auto}
+.chap{font-size:14px;color:var(--soft);font-weight:800}
+aside h2{font-size:34px;margin:4px 0 12px}
+.lesson p{margin:0 0 10px}
+.goal{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:14px;padding:12px 14px;margin:14px 0;font-weight:800}
+.goal i{flex:none;width:26px;height:26px;border-radius:50%;border:3px solid var(--soft)}
+.goal.ok i{background:var(--ok);border-color:var(--ok)}
+.goal.ko i{background:var(--bad);border-color:var(--bad)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.coach{border-radius:14px;padding:12px 14px;margin:-4px 0 14px;border:2px solid var(--line);font-size:15px;line-height:1.4}
+.coach b{display:block;font-size:16px;margin-bottom:2px}
+.coach.good{border-color:var(--ok)}.coach.good b{color:var(--ok)}
+.coach.bad{border-color:var(--bad)}.coach.bad b{color:var(--bad)}
+.coach.neutral b{color:var(--soft)}
+.guide{border:2px solid var(--acc);border-radius:14px;padding:12px 14px;margin:-4px 0 14px}
+.gtop{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.gtop b{color:var(--acc)}
+.gtop span{color:var(--soft);font-weight:800;white-space:nowrap}
+.guide p{margin:6px 0 0;font-size:15px;line-height:1.45}
+.guide .grep{font-weight:700}
+.guide .grep:empty{display:none}
+.gacts{display:flex;gap:8px;margin-top:10px}
+body[data-guide] .acts,body[data-guide] .coach{display:none}
+.msg{min-height:26px;margin:12px 0 0;font-weight:700;color:var(--soft)}
+.pal{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.pal button{width:40px;height:40px;border-radius:50%;border:3px solid transparent;cursor:pointer}
+.pal button[aria-pressed=true]{border-color:var(--ink)}
+.keys{margin-top:18px;font-size:14px;color:var(--soft)}
+.keys table{border-collapse:collapse;width:100%}
+.keys td{padding:4px 0;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+.keys td:first-child{white-space:nowrap;padding-right:10px;color:var(--ink);font-weight:700}
+.chips{display:none;overflow-x:auto;gap:6px;padding:10px 16px;border-bottom:1px solid var(--line)}
+.chips button{flex:none;border:1px solid var(--line);background:none;border-radius:20px;padding:6px 12px;min-height:40px;cursor:pointer;font-weight:700}
+.chips button[aria-current=true]{background:var(--ink);color:var(--bg)}
+.chips button.done{border-color:var(--ok)}
+@media(max-width:1100px){.wrap{grid-template-columns:minmax(0,1fr) 340px}nav{display:none}.chips{display:flex}}
+@media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr)}aside{border-left:0;border-top:1px solid var(--line)}.stage{padding:12px;gap:12px}.field{width:min(100%,calc((100svh - 330px) * .476))}.pad{display:grid;order:2}.side{order:3;width:100%;flex-direction:row;flex-wrap:wrap;gap:8px}.side .box{flex:1 1 100px;padding:8px 10px}.side .box:nth-child(4){flex-basis:100%}#nx{max-width:80px}.big{font-size:26px}.top{gap:8px 12px;padding:10px 16px}.top h1{font-size:24px}#pad{display:none}.tools{margin-left:0}}
+.pbtns,#goalbar,.sheet{display:none}
+@media(max-width:600px),(max-height:500px) and (orientation:landscape){
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{display:flex;flex-direction:column;height:100dvh;-webkit-tap-highlight-color:transparent}
+button{touch-action:manipulation}
+.top{flex:none;flex-wrap:nowrap;padding:calc(env(safe-area-inset-top,0px) + 6px) max(12px,env(safe-area-inset-right,0px)) 6px max(12px,env(safe-area-inset-left,0px))}
+.top h1{font-size:22px}
+.pbtns{display:flex;gap:6px;margin-left:auto}
+.pbtns .btn{min-height:40px;padding:6px 12px}
+.chips{display:none!important}
+.wrap{display:block;flex:1;min-height:0}
+.stage{height:100%;display:grid;align-items:stretch;grid-template-columns:minmax(0,1fr) 64px;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;padding:8px max(10px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 8px) max(10px,env(safe-area-inset-left,0px));-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#goalbar{display:flex;grid-column:1/-1;align-items:center;gap:8px;min-height:34px;color:#e8eef1;font-size:14px;font-weight:800}
+#goalbar .goal{margin:0;padding:6px 10px;background:#1b313b;border-radius:10px;flex:1;font-size:14px}
+#goalbar .goal i{width:18px;height:18px;border-width:2px}
+#toast{display:none}
+body[data-mode=atelier] #goalbar .goal,body[data-guide] #goalbar .goal{display:none}
+#goalbar .guide{flex:1;margin:0;padding:6px 10px;background:#1b313b;color:#e8eef1;height:128px;overflow:auto;border-width:2px}
+#goalbar .guide p{font-size:13px;margin-top:3px;line-height:1.35}
+#goalbar .gtop{font-size:13px}
+#goalbar .gacts{display:none}
+#goalbar .coach{flex:1;margin:0;padding:6px 10px;background:#1b313b;color:#e8eef1;font-size:13px;font-weight:600;border-width:2px;height:92px;overflow:auto;line-height:1.35}
+#goalbar .coach b{font-size:14px}
+#toast.show{display:block;position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 58px);z-index:5;background:#fff;color:#14202a;border-radius:12px;padding:8px 12px;font-size:14px;box-shadow:0 6px 20px #0006}
+.fcell{grid-column:1;grid-row:2;min-height:0;display:flex;justify-content:center;align-items:center}
+.field{width:auto;flex:none}
+#cv{width:100%;height:100%;aspect-ratio:auto}
+.side{grid-column:2;grid-row:2;width:auto;flex-direction:column;gap:6px;order:0}
+.side .box{padding:6px 8px;border-radius:10px;flex:none}
+.side .box h3{font-size:12px;margin-bottom:2px}
+.side .box:nth-child(4),.steps{display:none!important}
+.side .pill{font-size:11px;white-space:normal;line-height:1.2}
+.side .box:nth-child(3) .pill{display:none}
+#nx{max-width:none;aspect-ratio:2/2.4}
+.big{font-size:24px}
+.pad{display:grid;grid-column:1/-1;grid-row:3;order:0;gap:6px;grid-template-columns:repeat(6,minmax(0,1fr))}
+.pad .pl,.pad .pr{display:contents}
+.pad .btn{min-height:64px;font-size:22px;border-radius:14px}
+.sheet:not([hidden]){display:flex;position:fixed;inset:0;z-index:20;background:#0009;align-items:flex-end}
+.shin{background:var(--bg);color:var(--ink);width:100%;max-height:88dvh;overflow:auto;border-radius:20px 20px 0 0;padding:14px max(16px,env(safe-area-inset-left,0px)) calc(env(safe-area-inset-bottom,0px) + 18px)}
+.shhead{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:-14px;background:var(--bg);padding:4px 0 10px;z-index:1}
+.shhead h2{font-size:24px}
+#shMenuBody{display:flex;flex-direction:column;gap:14px}
+#shMenuBody .tools{margin:0;flex-direction:column;align-items:flex-start}
+#shMenuBody .spd input[type=range]{width:180px}
+#shMenuBody nav{display:block;border:0;padding:0}
+#shLessonBody aside{border:0;padding:0}
+#shLessonBody aside h2{font-size:28px}
+#shLessonBody .keys{display:none}
+.banner{top:42%}
+}
+#lt{display:none}
+@media(max-height:500px) and (orientation:landscape){
+.top{display:none}
+.stage{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:8px 14px;padding:calc(env(safe-area-inset-top,0px) + 8px) max(12px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 8px) max(12px,env(safe-area-inset-left,0px))}
+#goalbar{display:none}
+#lt{display:block;grid-column:1;grid-row:1;min-height:0;overflow:auto;background:var(--bg);color:var(--ink);border-radius:14px;padding:12px 14px}
+#lt aside{border:0;padding:0;overflow:visible}
+#lt aside h2{font-size:24px;margin:2px 0 8px}
+#lt .lesson p{font-size:14px;margin-bottom:8px}
+#lt .goal{margin:10px 0;padding:8px 10px;font-size:14px}
+#lt .acts .btn{min-height:40px;padding:6px 10px;font-size:14px}
+#lt .keys,#lt .msg{display:none}
+.fcell{grid-column:2;grid-row:1/3;align-items:center}
+.side{grid-column:3;grid-row:1;overflow:auto;min-height:0;flex-direction:row;flex-wrap:wrap;align-content:flex-start}
+.side .box{flex:1 1 90px}
+.side .box:nth-child(4){display:block!important;flex-basis:100%}
+.side .pbtns{display:flex;flex-basis:100%;margin:0}
+.side .pbtns #pLesson{display:none}
+.side .pbtns .btn{flex:1;background:#1b313b;border-color:#2a4652;color:#e8eef1}
+#nx{max-width:70px}
+.pad{display:contents}
+.pad .pl,.pad .pr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;grid-row:2}
+.pad .pl{grid-column:1}
+.pad .pr{grid-column:3}
+.pad .btn{min-height:52px}
+#toast.show{top:calc(env(safe-area-inset-top,0px) + 10px);bottom:auto;left:30%;right:30%}
+.side .box:nth-child(3) .pill{display:block}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Puyo <span>Dojo</span></h1>
+  <div class="pbtns"><button class="btn" id="pLesson">Leçon</button><button class="btn" id="pPause" aria-label="Pause">❚❚</button><button class="btn" id="pMenu" aria-label="Menu">☰</button></div>
+  <div class="seg" role="group" aria-label="Mode">
+    <button id="mLecon" aria-pressed="true">Leçons</button>
+    <button id="mAtelier" aria-pressed="false">Atelier</button>
+    <button id="mLibre" aria-pressed="false">Libre</button>
+  </div>
+  <div class="tools">
+    <label class="spd" for="speed">Vitesse <input id="speed" type="range" min="10" max="100" step="5" value="100"> <span id="spdv">100 %</span></label>
+    <label class="spd" for="grav"><input id="grav" type="checkbox"> Chute auto</label>
+    <button class="btn" id="bPause">Pause</button>
+    <a class="btn" href="planche.html" style="text-decoration:none;display:inline-flex;align-items:center">Planche des formes</a>
+    <span class="pill" id="pad">Manette : <b>aucune</b></span>
+  </div>
+</header>
+<div class="chips" id="chips"></div>
+<div class="wrap">
+  <nav id="nav"></nav>
+  <main class="stage" id="stage">
+    <div id="goalbar"><span id="toast"></span></div>
+    <div id="lt"></div>
+    <div class="fcell" id="fcell"><div class="field" id="field">
+      <canvas id="cv" aria-label="Plateau de jeu"></canvas>
+      <div class="pausetag" id="ptag">Pause</div>
+      <div class="banner" id="ban"><h2 id="banT">Réussi !</h2><p id="banP"></p><button class="btn pri" id="banB">Suivant</button></div>
+    </div></div>
+    <div class="side">
+      <div class="box"><h3>Suivantes</h3><canvas id="nx"></canvas></div>
+      <div class="box"><h3>Chaîne</h3><div class="big" id="chain">0</div><div class="pill" style="color:#9fb6c0">meilleure : <b id="best" style="color:#fff">0</b></div></div>
+      <div class="box"><h3>Score</h3><div class="big" id="score">0</div><div class="pill" style="color:#9fb6c0"><b id="sent" style="color:#fff">0</b> Ojama envoyés</div></div>
+      <div class="box"><h3>Détail</h3><div class="log" id="log">Le détail de chaque maillon s'affiche ici.</div></div>
+      <div class="steps" id="steps"><button class="btn" id="stPrev" aria-label="Étape précédente">◀</button><button class="btn" id="stNext" aria-label="Étape suivante">▶</button></div>
+    </div>
+    <div class="pad" id="tpad">
+      <div class="pl"><button class="btn" data-k="left" aria-label="Gauche">◀</button><button class="btn" data-k="right" aria-label="Droite">▶</button><button class="btn" data-k="down" aria-label="Descendre">▼</button></div>
+      <div class="pr"><button class="btn" data-k="ccw" aria-label="Tourner anti-horaire">↺</button><button class="btn" data-k="cw" aria-label="Tourner horaire">↻</button><button class="btn" data-k="place" aria-label="Poser">⤓</button></div>
+    </div>
+  </main>
+  <aside>
+    <div class="lesson" id="lesson"></div>
+    <div class="goal" id="goal"><i></i><span id="goalT"></span></div>
+    <div class="coach" id="coach" hidden><b id="coachT"></b><span id="coachP"></span></div>
+    <div class="guide" id="guide" hidden><div class="gtop"><b id="guideL"></b><span id="guideN"></span></div><p id="guideT"></p><p class="grep" id="guideR"></p><div class="gacts"><button class="btn" id="gPrev" aria-label="Étape précédente">◀</button><button class="btn pri" id="gNext">Suivant ▶</button><button class="btn" id="gQuit">Quitter</button></div></div>
+    <div class="acts">
+      <button class="btn pri" id="bExplain">Explique-moi pas à pas</button>
+      <button class="btn" id="bHint">Indice</button>
+      <button class="btn" id="bSol">Solution</button>
+      <button class="btn" id="bUndo">Annuler</button>
+      <button class="btn" id="bReset">Recommencer</button>
+      <button class="btn pri" id="bNext">Suivant</button>
+    </div>
+    <div class="pal" id="pal" hidden></div>
+    <p class="msg" id="msg"></p>
+    <div class="keys">
+      <table>
+        <tr><td>◀ ▶</td><td>Déplacer (croix directionnelle)</td></tr>
+        <tr><td>X / ✕</td><td>Tourner anti-horaire (B sur Switch)</td></tr>
+        <tr><td>C / ○</td><td>Tourner horaire (A sur Switch)</td></tr>
+        <tr><td>▼</td><td>Descendre plus vite</td></tr>
+        <tr><td>▲</td><td>Poser d'un coup (entraînement)</td></tr>
+        <tr><td>Espace / Options</td><td>Pause, plateau visible</td></tr>
+        <tr><td>− + / L2 R2</td><td>Ralentir, accélérer</td></tr>
+        <tr><td>U / △</td><td>Annuler le coup</td></tr>
+        <tr><td>H / □</td><td>Indice</td></tr>
+        <tr><td>R / Create</td><td>Recommencer</td></tr>
+        <tr><td>L1 R1</td><td>Leçon précédente, suivante</td></tr>
+      </table>
+    </div>
+  </aside>
+</div>
+<div class="sheet" id="shMenu" hidden><div class="shin"><div class="shhead"><h2>Menu</h2><button class="btn" data-close>Fermer</button></div><div id="shMenuBody"></div></div></div>
+<div class="sheet" id="shLesson" hidden><div class="shin"><div class="shhead"><h2>Leçon</h2><button class="btn pri" data-close>Jouer</button></div><div id="shLessonBody"></div></div></div>
+<script>
+// Moteur Puyo : règle Tsu (Versus de Puyo Puyo Tetris)
+const W = 6, H = 13, VIS = 12;           // 6 colonnes, 12 lignes visibles + 13e cachée (y=12)
+const EMPTY = 0, GARB = 9;
+const CP = [0, 8, 16, 32, 64, 96, 128, 160, 192, 224, 256, 288, 320, 352, 384, 416, 448, 480, 512];
+const CB = [0, 0, 3, 6, 12, 24];
+const GB = n => n <= 4 ? 0 : n >= 11 ? 10 : n - 3;
+const OFF = [[0, 1], [1, 0], [0, -1], [-1, 0]];   // position du Puyo satellite selon la rotation
+const CH = { '.': 0, R: 1, G: 2, B: 3, Y: 4, P: 5, O: 9 };
+const TARGET = 70;
+
+function emptyBoard() { return Array.from({ length: W }, () => new Array(H).fill(0)); }
+function cloneBoard(b) { return b.map(c => c.slice()); }
+// rows : chaînes de haut en bas (la dernière = ligne 1)
+function parseBoard(rows) {
+  const b = emptyBoard();
+  const n = rows.length;
+  rows.forEach((r, i) => { const y = n - 1 - i; for (let x = 0; x < W; x++) b[x][y] = CH[r[x] || '.'] || 0; });
+  return b;
+}
+function pairOf(s) { return { a: CH[s[0]], b: CH[s[1]] }; }
+
+function cellFree(b, x, y) { return x >= 0 && x < W && y >= 0 && y < H && b[x][y] === 0; }
+function pieceCells(p) { const o = OFF[p.rot]; return [[p.x, p.y], [p.x + o[0], p.y + o[1]]]; }
+function fits(b, p) { return pieceCells(p).every(([x, y]) => cellFree(b, x, y)); }
+
+function spawn(pair) { return { x: 2, y: 11, rot: 0, a: pair.a, b: pair.b, qt: false }; }
+
+function tryMove(b, p, dx) { const q = { ...p, x: p.x + dx }; if (fits(b, q)) { q.qt = false; return q; } return null; }
+function tryDown(b, p) { const q = { ...p, y: p.y - 1 }; return fits(b, q) ? q : null; }
+
+// dir = +1 horaire, -1 anti-horaire. Gère recul mur, remontée sol et demi-tour rapide.
+function tryRotate(b, p, dir) {
+  const nr = (p.rot + dir + 4) % 4;
+  let q = { ...p, rot: nr, qt: false };
+  if (fits(b, q)) return q;
+  const o = OFF[nr];
+  if (o[0] !== 0) {                         // vers un côté : recul de l'autre côté
+    const k = { ...q, x: p.x - o[0] };
+    if (fits(b, k)) return k;
+    // coincé des deux côtés : demi-tour rapide au 2e appui
+    if (p.qt) {
+      const f = { ...p, rot: (p.rot + 2) % 4, qt: false };
+      if (fits(b, f)) return f;
+      const fu = { ...f, y: f.y + (OFF[f.rot][1] < 0 ? 1 : -1) };
+      if (fits(b, fu)) return fu;
+      return null;
+    }
+    return { ...p, qt: true };
+  }
+  if (o[1] < 0) {                           // vers le bas : remontée
+    const k = { ...q, y: p.y + 1 };
+    if (fits(b, k)) return k;
+  }
+  return null;
+}
+
+// Pose : chaque Puyo tombe au plus bas de sa colonne
+function hardPlace(b, p) {
+  const nb = cloneBoard(b);
+  const cells = pieceCells(p).map((c, i) => ({ x: c[0], y: c[1], v: i ? p.b : p.a }));
+  cells.sort((u, v) => u.y - v.y);
+  for (const c of cells) {
+    let yy = 0; while (yy < H && nb[c.x][yy] !== 0) yy++;
+    if (yy < H) nb[c.x][yy] = c.v;      // au-delà de la 13e ligne : disparaît
+  }
+  return nb;
+}
+function landing(b, p) {                   // où atterrit chaque Puyo (pour l'ombre)
+  const h = []; for (let x = 0; x < W; x++) { let y = 0; while (y < H && b[x][y]) y++; h[x] = y; }
+  const cells = pieceCells(p).map((c, i) => ({ x: c[0], y: c[1], v: i ? p.b : p.a }));
+  cells.sort((u, v) => u.y - v.y);
+  return cells.map(c => { const y = h[c.x]++; return { x: c.x, y, v: c.v }; }).filter(c => c.y < H);
+}
+
+function gravity(b) {
+  let moved = false;
+  for (let x = 0; x < W; x++) {
+    const col = b[x].filter(v => v !== 0);
+    for (let y = 0; y < H; y++) { const v = col[y] || 0; if (b[x][y] !== v) moved = true; b[x][y] = v; }
+  }
+  return moved;
+}
+
+function findGroups(b) {
+  const seen = emptyBoard().map(c => c.map(() => false));
+  const groups = [];
+  for (let x = 0; x < W; x++) for (let y = 0; y < VIS; y++) {
+    const v = b[x][y]; if (!v || v === GARB || seen[x][y]) continue;
+    const g = [], st = [[x, y]]; seen[x][y] = true;
+    while (st.length) {
+      const [cx, cy] = st.pop(); g.push([cx, cy]);
+      for (const [dx, dy] of OFF) {
+        const nx = cx + dx, ny = cy + dy;
+        if (nx >= 0 && nx < W && ny >= 0 && ny < VIS && !seen[nx][ny] && b[nx][ny] === v) { seen[nx][ny] = true; st.push([nx, ny]); }
+      }
+    }
+    if (g.length >= 4) groups.push({ color: v, cells: g });
+  }
+  return groups;
+}
+
+// Résout toute la réaction. Renvoie les étapes pour l'animation et le bilan.
+function resolve(b0) {
+  const b = cloneBoard(b0);
+  const frames = [];
+  gravity(b);
+  frames.push({ kind: 'fall', board: cloneBoard(b) });
+  let chain = 0, total = 0;
+  const links = [];
+  for (;;) {
+    const groups = findGroups(b);
+    if (!groups.length) break;
+    chain++;
+    const pop = new Set();
+    let pc = 0, gb = 0; const colors = new Set();
+    for (const g of groups) { pc += g.cells.length; gb += GB(g.cells.length); colors.add(g.color); g.cells.forEach(([x, y]) => pop.add(x + ',' + y)); }
+    const garb = new Set();
+    for (const k of pop) {
+      const [x, y] = k.split(',').map(Number);
+      for (const [dx, dy] of OFF) { const nx = x + dx, ny = y + dy; if (nx >= 0 && nx < W && ny >= 0 && ny < VIS && b[nx][ny] === GARB) garb.add(nx + ',' + ny); }
+    }
+    const cp = CP[Math.min(chain, CP.length) - 1], cb = CB[colors.size];
+    const bonus = Math.min(999, Math.max(1, cp + cb + gb));
+    const score = 10 * pc * bonus;
+    total += score;
+    const link = { chain, pc, cp, cb, gb, bonus, score, colors: colors.size, groups: groups.length, garbCleared: garb.size };
+    links.push(link);
+    frames.push({ kind: 'pop', board: cloneBoard(b), pop: [...pop, ...garb], link });
+    for (const k of [...pop, ...garb]) { const [x, y] = k.split(',').map(Number); b[x][y] = 0; }
+    gravity(b);
+    frames.push({ kind: 'fall', board: cloneBoard(b) });
+  }
+  const allClear = chain > 0 && b.every(c => c.every(v => v === 0));
+  return { board: b, frames, chain, total, links, allClear };
+}
+
+function isDead(b) { return b[2][VIS - 1] !== 0; }
+function countGarbage(b) { let n = 0; b.forEach(c => c.forEach(v => { if (v === GARB) n++; })); return n; }
+function isEmpty(b) { return b.every(c => c.every(v => v === 0)); }
+
+// Joue une suite de coups [x, rot] (pour vérifier les solutions)
+function placeAt(b, pair, x, rot) { return hardPlace(b, { x, y: 11, rot, a: pair.a, b: pair.b }); }
+
+// Générateur de paires (4 couleurs), graine fixe possible
+function rng(seed) { let s = (seed >>> 0) || 1; return () => (s = s * 16807 % 2147483647) / 2147483647; }
+
+const PuyoEngine = { W, H, VIS, GARB, CH, OFF, TARGET, emptyBoard, cloneBoard, parseBoard, pairOf, spawn, fits, pieceCells,
+  tryMove, tryDown, tryRotate, hardPlace, landing, gravity, findGroups, resolve, isDead, countGarbage, isEmpty, placeAt, rng };
+if (typeof module !== 'undefined') module.exports = PuyoEngine;
+
+// Leçons. Plateaux écrits de haut en bas (dernière chaîne = ligne 1). Paires : "AB" = pivot A (en bas), satellite B (en haut).
+// sol : [colonne du pivot (0-5), rotation] — rotation 0 = satellite en haut, 1 = à droite, 2 = en bas, 3 = à gauche.
+const CHAPTERS = ['Les bases', 'Les chaînes', 'Les formes'];
+const LESSONS = [
+  {
+    id: 'bouger', ch: 0, title: 'Bouger et tourner',
+    text: `<p>La paire apparaît en haut de la 3<sup>e</sup> colonne. Le Puyo du bas est le <b>pivot</b> : l'autre tourne autour de lui.</p>
+<p>Ici la paire ne tombe pas toute seule : prends ton temps. <b>Bas</b> la fait descendre, <b>Haut</b> la pose d'un coup (raccourci d'entraînement, le jeu n'en a pas).</p>
+<p>Essaie les deux sens de rotation, colle la paire contre un mur et tourne : elle recule d'une case pour pouvoir tourner.</p>`,
+    goal: { type: 'place', n: 4 }, goalText: 'Pose 4 paires où tu veux',
+    board: [], queue: ['RG', 'BY', 'GG', 'RB'], sol: [[0, 0], [5, 0], [1, 1], [3, 3]]
+  },
+  {
+    id: 'quatre', ch: 0, title: 'Quatre pour éclater',
+    text: `<p>4 Puyos de même couleur qui se touchent <b>par les côtés</b> éclatent. Les diagonales ne comptent pas.</p>
+<p>Un groupe de 5 ou plus éclate aussi et rapporte un petit bonus de taille.</p>`,
+    goal: { type: 'pop' }, goalText: 'Fais éclater un groupe',
+    board: ['RR.GG.'], queue: ['RR', 'GG'], sol: [[0, 1]]
+  },
+  {
+    id: 'simul', ch: 0, title: 'Éclatement simultané',
+    text: `<p>Si deux groupes éclatent au même moment, tu gagnes le <b>bonus de couleurs</b> : +3 pour 2 couleurs, +6 pour 3, +12 pour 4.</p>
+<p>Regarde le détail du score à droite après ton coup : 8 Puyos × (0 + 3 + 0) × 10 = 240 points.</p>`,
+    goal: { type: 'simul' }, goalText: 'Fais éclater 2 couleurs d\'un coup',
+    board: ['RRRGGG'], queue: ['RG'], sol: [[2, 1]]
+  },
+  {
+    id: 'nuisances', ch: 0, title: 'Les Ojama',
+    text: `<p>Les Puyos gris sont des <b>Ojama</b> envoyés par l'adversaire. Ils ne forment jamais de groupe.</p>
+<p>Ils disparaissent quand un Puyo de couleur <b>collé à eux</b> éclate. Vise les groupes qui touchent le plus de gris.</p>`,
+    goal: { type: 'garbage' }, goalText: 'Détruis tous les Ojama',
+    board: ['O..O.O', 'OBBOYY'], queue: ['BB', 'YY', 'RG'], sol: [[1, 1], [3, 1]]
+  },
+  {
+    id: 'demitour', ch: 0, title: 'Le demi-tour rapide',
+    text: `<p>Coincée entre deux colonnes hautes, la paire ne peut pas tourner d'un quart. <b>Appuie deux fois</b> sur un bouton de rotation : elle s'inverse d'un coup.</p>
+<p>Ici, le vert doit arriver en bas pour toucher les 3 verts du puits.</p>`,
+    goal: { type: 'pop' }, goalText: 'Retourne la paire pour faire éclater les verts',
+    board: Array(9).fill('.O.O..').concat(['.OGO..', '.OGO..', '.OGO..']),
+    queue: ['RG'], sol: [[2, 2]]
+  },
+  {
+    id: 'croix', ch: 0, title: 'La croix et la 13e ligne',
+    text: `<p>La partie est perdue quand la case marquée d'une <b>croix</b> (3<sup>e</sup> colonne, 12<sup>e</sup> ligne) est occupée à l'arrivée d'une paire.</p>
+<p>Au-dessus, la 13<sup>e</sup> ligne est cachée dans le jeu. Un Puyo posé là (un <b>fantôme</b>) n'éclate pas tant qu'il n'est pas redescendu.</p>
+<p>La 3<sup>e</sup> colonne est presque pleine : pose tes paires ailleurs et fais de la place.</p>`,
+    goal: { type: 'pop' }, goalText: 'Fais éclater les rouges sans toucher la croix',
+    board: ['..Y...', '..B...', '..Y...', '..B...', '..G...', '..Y...', '..B...', '..G...', '..Y...', '..B...', 'RRG...'],
+    queue: ['RR', 'YB', 'GY', 'BG'], sol: [[0, 0]]
+  },
+  {
+    id: 'chaine1', ch: 1, title: 'Ta première chaîne',
+    text: `<p>Quand un groupe éclate, ce qui était au-dessus tombe. Si ça forme un nouveau groupe, il éclate à son tour : c'est une <b>chaîne</b>, et chaque étape est un <b>maillon</b>.</p>
+<p>Chaque maillon vaut plus que le précédent : 8, puis 16, 32, 64… C'est pour ça qu'une grosse chaîne écrase dix petits éclatements.</p>
+<p>Astuce : regarde ce qui est <b>posé sur</b> les rouges.</p>`,
+    goal: { type: 'chain', n: 2 }, goalText: 'Déclenche une chaîne de 2',
+    board: ['R.....', 'GR....', 'GRG...'], queue: ['RG'], sol: [[1, 0]]
+  },
+  {
+    id: 'declencheur', ch: 1, title: 'Trouver le déclencheur',
+    text: `<p>Une chaîne préparée attend son <b>déclencheur</b> : le Puyo qui complète le premier groupe. Le reste suit tout seul.</p>
+<p>Pour le trouver, cherche le groupe de 3 qui, en éclatant, fait tomber une couleur sur ses semblables. Pause et ralenti sont tes amis : regarde chaque maillon.</p>`,
+    goal: { type: 'chain', n: 3 }, goalText: 'Trouve le coup qui lance 3 maillons',
+    board: ['.B....', '.B....', '.GY...', '.GB...', 'RGB...', 'RRG...'], queue: ['RY'], sol: [[0, 0]]
+  },
+  {
+    id: 'escalier', ch: 2, title: 'L\'escalier',
+    text: `<p>L'<b>escalier</b> est la forme la plus simple : chaque couleur s'empile dans une colonne, et la couleur suivante commence <b>une marche plus haut</b>, juste au-dessus, pour déborder sur la colonne d'à côté.</p>
+<p>Quand une marche éclate, toute la colonne descend d'une case et vient compléter le groupe suivant. Ici : rouge, puis vert, puis bleu.</p>
+<p>Construis les marches avec les paires proposées, puis lance la chaîne.</p>`,
+    goal: { type: 'chain', n: 3 }, goalText: 'Construis l\'escalier et fais 3 maillons',
+    board: ['R.....', 'RRG...'], queue: ['GG', 'GB', 'BB', 'YB', 'RY'], sol: [[1, 0], [1, 0], [2, 0], [2, 3], [0, 0]]
+  },
+  {
+    id: 'sandwich', ch: 2, title: 'Le sandwich',
+    text: `<p>Dans le <b>sandwich</b>, une couleur est prise <b>entre</b> deux morceaux d'une autre couleur.</p>
+<p>Quand le Puyo du milieu éclate, le morceau du haut tombe sur celui du bas et ils se rejoignent.</p>
+<p>Pose d'abord le vert au-dessus du rouge, puis déclenche.</p>`,
+    goal: { type: 'chain', n: 2 }, goalText: 'Fais le sandwich et lance 2 maillons',
+    board: ['RR....', 'GR....', 'GG....'], queue: ['GY', 'RB'], sol: [[0, 0], [1, 0]]
+  },
+  {
+    id: 'allclear', ch: 2, title: 'All Clear',
+    text: `<p>Vider complètement ton plateau, c'est un <b>All Clear</b> : ta prochaine attaque envoie 30 Ojama de plus (5 lignes entières).</p>
+<p>Ça arrive surtout en tout début de partie, quand le plateau est presque vide.</p>`,
+    goal: { type: 'allclear' }, goalText: 'Vide tout le plateau',
+    board: ['R.B...', 'RRBB..'], queue: ['RB'], sol: [[1, 1]]
+  },
+  {
+    id: 'gtr1', ch: 2, title: 'Le GTR : comprendre',
+    text: `<p>Le <b>GTR</b> est la forme d'ouverture la plus jouée. Tout part d'un coin à gauche : les rouges attendent leur déclencheur en haut de la 1<sup>re</sup> colonne.</p>
+<p>Quand les rouges éclatent, le bleu du haut (le <b>crochet</b>) tombe et relie les bleus du bas à celui de la 3<sup>e</sup> colonne. La chaîne repart ensuite vers la droite.</p>
+<p>Mets la pause pendant la chaîne et avance maillon par maillon.</p>`,
+    goal: { type: 'chain', n: 4 }, goalText: 'Déclenche le GTR : 4 maillons',
+    board: ['RBGY..', 'RRBGGG', 'BBGYYY'], queue: ['RY'], sol: [[0, 0]]
+  },
+  {
+    id: 'gtr2', ch: 2, title: 'Le GTR : construire',
+    text: `<p>À toi de monter le GTR. La base est posée : il manque le coin rouge, le crochet bleu et le haut de la 3<sup>e</sup> colonne.</p>
+<p>Repère d'abord où chaque couleur doit aller (regarde la leçon précédente), puis place les paires dans l'ordre.</p>`,
+    goal: { type: 'chain', n: 4 }, goalText: 'Construis le GTR et fais 4 maillons',
+    board: ['...GGG', 'BBGYYY'], queue: ['RR', 'BG', 'RB', 'YY', 'RY'], sol: [[0, 1], [2, 0], [0, 1], [3, 1], [0, 0]]
+  }
+];
+
+// Atelier : schémas à construire avec des paires au hasard. Lettres = couleurs abstraites, * = déclencheur
+const PATTERNS = [
+  { id: 'escalier', title: 'Escalier (3 maillons)', rows: ['.C....', '.C....', '.BD...', '.BC...', 'ABC...', 'AAB...'], trigger: [0, 2],
+    roles: { A: '1er maillon : le groupe que le déclencheur ★ complète', B: '2e maillon : quand A éclate, la colonne 2 descend d’une case et ses B rejoignent le B de la colonne 3', C: '3e maillon : quand B éclate, les deux C du haut descendent et rejoignent les C de la colonne 3', D: 'pas un maillon : c’est une cale qui empêche les C de se toucher trop tôt' },
+    tip: 'Monte une colonne à la fois, de gauche à droite. Chaque couleur se pose en colonne, la suivante démarre une marche plus haut sur la colonne d’à côté.' },
+  { id: 'sandwich', title: 'Sandwich (2 maillons)', rows: ['B.....', 'AA....', 'BA....', 'BB....'], trigger: [1, 3],
+    roles: { A: '1er maillon : le milieu du sandwich, complété par le déclencheur ★', B: '2e maillon : le B du haut tombe sur les B du bas quand A éclate' },
+    tip: 'Le B du haut doit rester séparé des B du bas par le A du milieu.' },
+  { id: 'gtr', title: 'GTR (4 maillons)', rows: ['ABCD..', 'AABCCC', 'BBCDDD'], trigger: [0, 3],
+    roles: { A: '1er maillon : le coin, complété par le déclencheur ★', B: '2e maillon : le crochet (B du haut) tombe et relie les B du bas au B de la colonne 3', C: '3e maillon : après la chute, la colonne 3 rejoint les C de droite', D: '4e maillon : la dernière couleur, en bas à droite' },
+    tip: 'Commence par les deux B du bas et le coin A. Le crochet (B en 2e colonne, 3e ligne) se pose en dernier.' }
+];
+if (typeof module !== 'undefined') module.exports = { LESSONS, PATTERNS, CHAPTERS };
+
+// Explications pas à pas : une entrée par pose (move) et un texte par maillon (chain)
+const GUIDES = {
+  quatre: { intro: 'Deux rouges et deux verts attendent en bas. Il faut 4 Puyos de même couleur qui se touchent par les côtés.',
+    steps: [{ move: 'La paire rouge se couche à gauche, posée sur les 2 rouges du bas : ça forme un carré de 4.', chain: ['4 rouges se touchent par les côtés : ils éclatent.'] }],
+    end: 'Retiens : 4 qui se touchent par les côtés, jamais en diagonale.' },
+  simul: { intro: '3 rouges à gauche, 3 verts à droite. Une seule paire peut compléter les deux groupes.',
+    steps: [{ move: 'La paire se couche au milieu : le rouge tombe sur les rouges, le vert sur les verts.', chain: ['Les deux groupes éclatent au même moment : ça compte pour 1 maillon, avec un bonus de couleurs.'] }],
+    end: 'Un éclatement simultané rapporte plus, mais une chaîne rapporte encore bien plus.' },
+  nuisances: { intro: 'Les gris ne forment jamais de groupe. Ils partent seulement quand un groupe collé à eux éclate.',
+    steps: [{ move: 'Les 2 bleus se couchent sur les 2 bleus du bas : 4 bleus, entourés de gris.', chain: ['Les bleus éclatent et emportent les 4 gris qui les touchent.'] },
+      { move: 'Les jaunes se couchent à droite : ils complètent les 2 jaunes du bas.', chain: ['Les jaunes éclatent et emportent le dernier gris, posé sur eux.'] }],
+    end: 'Pour nettoyer des gris, vise les groupes qui en touchent le plus.' },
+  demitour: { intro: 'La paire est coincée dans un puits d\'une case de large. Elle arrive rouge en bas, vert en haut.',
+    steps: [{ move: 'Deux appuis sur un bouton de rotation : la paire s\'inverse. Le vert passe en bas et tombera sur les 3 verts.', chain: ['4 verts éclatent, et les gris collés à eux disparaissent aussi.'] }],
+    end: 'Le demi-tour sert dès que la paire est coincée entre deux colonnes hautes.' },
+  croix: { intro: 'La colonne 3 est presque pleine : si la case de la croix se remplit, c\'est perdu.',
+    steps: [{ move: 'La paire rouge part en colonne 1, loin de la croix, et complète les 2 rouges du bas.', chain: ['4 rouges éclatent. La colonne 3 n\'a pas bougé : la croix reste libre.'] }],
+    end: 'Quand le milieu monte, joue sur les côtés et garde la colonne 3 basse.' },
+  chaine1: { intro: 'Les rouges sont en coin : 2 en colonne 2, 1 en haut de la colonne 1. Ils ne se touchent pas encore tous. Les verts sont dessous et à côté.',
+    steps: [{ move: 'Le rouge se pose en haut de la colonne 2 : il touche les 2 rouges du dessous et celui de la colonne 1. Le vert de la paire reste au-dessus.',
+      chain: ['Maillon 1 : 4 rouges éclatent. Sous le vert, la colonne 2 est vide : il tombe tout en bas (flèche).', 'Maillon 2 : le vert atterrit entre les 2 verts de la colonne 1 et celui de la colonne 3. 4 verts : nouvel éclatement !'] }],
+    end: 'Une chaîne, c\'est préparer un groupe qui sera complété par ce qui tombe.' },
+  declencheur: { intro: 'Le plateau est déjà monté. Cherche le groupe de 3 tout en bas de la chaîne : les rouges (2 en colonne 1, 1 en colonne 2).',
+    steps: [{ move: 'Le déclencheur : un rouge en haut de la colonne 1. C\'est la seule case qui touche les 3 rouges sans rien abîmer.',
+      chain: ['Maillon 1 : les 4 rouges éclatent. En colonne 2, le rouge du bas disparaît : toute la colonne descend d\'une case.', 'Maillon 2 : les 3 verts de la colonne 2 arrivent au niveau du vert de la colonne 3. 4 verts : ils éclatent.', 'Maillon 3 : les bleus du haut de la colonne 2 descendent à côté des bleus de la colonne 3 : 4 bleus.'] }],
+    end: 'Pour trouver le déclencheur, cherche le groupe de 3 dont l\'éclatement fait tomber tout le reste.' },
+  escalier: { intro: 'Objectif : 3 maillons. Rouge, vert et bleu vont chacun former une marche, et chaque marche est décalée d\'une case vers le haut par rapport à la précédente. On pose les paires une à une, puis on regarde la chaîne.',
+    steps: [
+      { move: 'Deux verts debout en colonne 2, sur le rouge. Ils ne touchent pas le vert de la colonne 3, qui est plus bas, collé au rouge. C\'est voulu : ils ne doivent se rejoindre qu\'après l\'éclatement des rouges.' },
+      { move: 'Un 3e vert en haut de la colonne 2 : la marche verte fait 3 de haut. Le bleu se pose dessus : c\'est le début de la marche suivante, une case plus haut.' },
+      { move: 'Deux bleus en colonne 3, sur le vert. Ils touchent les verts de la colonne 2, pas un bleu : rien n\'éclate. Ce sont les bleus qui attendront en bas.' },
+      { move: 'On tourne la paire : le 2e bleu va tout en haut de la colonne 2, le jaune en colonne 3. Le jaune ne fait pas partie de la chaîne, il remplit juste la place.' },
+      { move: 'Le déclencheur : ce rouge complète les 3 rouges (2 en colonne 1 et 1 en bas de la colonne 2). Tout est prêt.',
+        chain: ['Maillon 1 : les 4 rouges éclatent. En colonne 2, le rouge du bas disparaît : toute la colonne descend d\'une case (flèches).', 'Maillon 2 : après la chute, les 3 verts de la colonne 2 touchent le vert de la colonne 3. 4 verts : ils éclatent. Les bleus de la colonne 2 vont descendre.', 'Maillon 3 : les 2 bleus de la colonne 2 tombent en bas et les bleus de la colonne 3 descendent aussi. Ils forment un carré de 4 : dernier maillon.'] }],
+    end: 'Le principe de l\'escalier : chaque éclatement fait descendre une colonne d\'une case, juste assez pour compléter le groupe d\'à côté. Le secret : préparer chaque groupe à 3, décalé d\'une case.' },
+  sandwich: { intro: 'Objectif : 2 maillons. Le rouge va servir de tranche entre deux morceaux de vert.',
+    steps: [
+      { move: 'Le vert se pose au-dessus du rouge, en colonne 1. Le rouge le sépare des verts du bas : il ne les touche pas, donc rien n\'éclate. Le jaune au-dessus ne gêne pas.' },
+      { move: 'Le rouge complète le groupe : 1 rouge en colonne 1 + 2 en colonne 2 + celui-ci = 4. Le bleu se pose dessus.',
+        chain: ['Maillon 1 : les 4 rouges éclatent, dont la tranche de la colonne 1. Le vert du haut n\'a plus rien dessous : il tombe (flèche).', 'Maillon 2 : le vert atterrit sur les 2 verts du bas, à côté du vert de la colonne 2. 4 verts : ils éclatent.'] }],
+    end: 'Le sandwich : on intercale une autre couleur entre deux morceaux d\'un groupe. Quand l\'intercalaire éclate, les morceaux se rejoignent.' },
+  allclear: { intro: '3 rouges et 3 bleus, et rien d\'autre sur le plateau.',
+    steps: [{ move: 'La paire se couche : le rouge à côté des rouges, le bleu sur les bleus.', chain: ['Les deux groupes éclatent ensemble : plus rien sur le plateau. All Clear : 30 Ojama de bonus à ta prochaine attaque.'] }],
+    end: 'L\'All Clear se joue surtout en tout début de partie.' },
+  gtr1: { intro: 'Le GTR monté. Les rouges font un coin en haut à gauche. Le bleu posé sur eux en colonne 2 s\'appelle le crochet.',
+    steps: [{ move: 'Le rouge en haut de la colonne 1 complète le coin : 4 rouges.',
+      chain: ['Maillon 1 : les rouges éclatent. Le crochet bleu n\'a plus de rouge dessous : il tombe d\'une case.', 'Maillon 2 : le crochet relie les 2 bleus du bas au bleu de la colonne 3. 4 bleus éclatent, la colonne 3 descend.', 'Maillon 3 : le vert du haut de la colonne 3 tombe à côté des 3 verts de droite : 5 verts éclatent.', 'Maillon 4 : le jaune de la colonne 4 descend sur les 3 jaunes du bas : dernier maillon.'] }],
+    end: 'Le GTR plaît parce que son dessus reste plat : on peut empiler d\'autres maillons par-dessus.' },
+  gtr2: { intro: 'La base du bas est posée. Il reste à construire le coin rouge, le crochet bleu et le haut des colonnes 3 et 4.',
+    steps: [
+      { move: 'Deux rouges couchés sur les bleus des colonnes 1 et 2 : le bas du coin.' },
+      { move: 'En colonne 3 : un bleu sur le vert, puis un vert par-dessus. Le bleu rejoindra les bleus du bas au maillon 2, le vert ira avec les verts de droite au maillon 3.' },
+      { move: 'Couchée : un rouge en colonne 1 (3e rouge du coin) et le crochet bleu en colonne 2, posé sur les rouges.' },
+      { move: 'Deux jaunes au-dessus des verts de droite : ils retomberont sur les jaunes du bas à la fin.' },
+      { move: 'Le déclencheur rouge en haut de la colonne 1.',
+        chain: ['Maillon 1 : les rouges éclatent, le crochet bleu tombe d\'une case.', 'Maillon 2 : le crochet relie les bleus du bas au bleu de la colonne 3 : 4 bleus.', 'Maillon 3 : le vert de la colonne 3 descend à côté des verts de droite : 5 verts.', 'Maillon 4 : les jaunes du haut descendent sur les jaunes du bas : dernier maillon.'] }],
+    end: 'Tu viens de monter un GTR complet. Dans l\'atelier, essaie avec des paires au hasard : le coach te dira où va chaque couleur.' }
+};
+if (typeof module !== 'undefined') module.exports = { GUIDES };
+
+{
+const E = PuyoEngine;
+const COL = {1:'#ef3b3b',2:'#2fb84f',3:'#2f7bef',4:'#f5c518',5:'#a05cf0',9:'#aab4bf'};
+const $ = id => document.getElementById(id);
+const PH = matchMedia('(max-width:600px),(max-height:500px) and (orientation:landscape)');
+const LS = matchMedia('(max-height:500px) and (orientation:landscape)');
+const cv = $('cv'), cx = cv.getContext('2d'), nx = $('nx'), nc = nx.getContext('2d');
+let done = new Set();
+try { done = new Set(JSON.parse(localStorage.getItem('puyodojo.done') || '[]')); } catch (e) {}
+const S = { mode:'lecon', li:0, pi:0, speed:1, grav:false, paused:false, board:E.emptyBoard(), queue:[], qi:0, piece:null, phase:'control',
+  frames:[], fi:0, ft:0, hist:[], score:0, sent:0, rest:0, chain:0, best:0, flags:{}, status:'', macro:[], mt:0, hint:null,
+  fallT:0, lockT:0, downT:0, rand:E.rng(Date.now() % 100000), map:{}, edit:0, popAnim:0 };
+
+function lesson() { return LESSONS[S.li]; }
+function pattern() { return PATTERNS[S.pi]; }
+function randPair() { const c = 1 + Math.floor(S.rand() * 4), d = 1 + Math.floor(S.rand() * 4); return { a: c, b: d }; }
+function ensureQueue() { if (S.mode !== 'lecon') while (S.queue.length < S.qi + 3) S.queue.push(randPair()); }
+
+function setup() {
+  if (S.guide && S.phase === 'guide') { S.guide = null; delete document.body.dataset.guide; $('guide').hidden = true; }
+  S.hist = []; S.score = 0; S.sent = 0; S.rest = 0; S.chain = 0; S.best = 0; S.flags = { placed:0, pop:false, simul:false, ac:false, maxChain:0 };
+  S.status = ''; S.macro = []; S.hint = null; S.result = null; S.chain = 0; S.frames = []; S.map = {}; S.phase = 'control'; S.qi = 0;
+  if (S.mode === 'lecon') { const L = lesson(); S.board = E.parseBoard(L.board); S.queue = L.queue.map(E.pairOf); }
+  else { S.board = E.emptyBoard(); S.queue = []; }
+  if (S.mode === 'atelier') S.patternChain = chainOf(pattern());
+  ensureQueue(); S.piece = S.queue[0] ? E.spawn(S.queue[0]) : null;
+  $('log').textContent = "Le détail de chaque maillon s'affiche ici.";
+  hideBanner(); renderPanel(); renderNav();
+}
+
+/* ---------- panneau ---------- */
+function renderNav() {
+  const items = LESSONS.map((L, i) => ({ L, i }));
+  let h = '';
+  CHAPTERS.forEach((c, ci) => {
+    h += `<h3>${c}</h3>` + items.filter(o => o.L.ch === ci).map(o => `<button data-i="${o.i}" class="${done.has(o.L.id) ? 'done' : ''}" aria-current="${S.mode === 'lecon' && S.li === o.i}"><span class="dot">${done.has(o.L.id) ? '✓' : ''}</span>${o.L.title}</button>`).join('');
+  });
+  h += `<h3>Atelier de schémas</h3>` + PATTERNS.map((P, i) => `<button data-p="${i}" aria-current="${S.mode === 'atelier' && S.pi === i}"><span class="dot"></span>${P.title}</button>`).join('');
+  $('nav').innerHTML = h;
+  $('chips').innerHTML = LESSONS.map((L, i) => `<button data-i="${i}" class="${done.has(L.id) ? 'done' : ''}" aria-current="${S.mode === 'lecon' && S.li === i}">${i + 1}. ${L.title}</button>`).join('') +
+    PATTERNS.map((P, i) => `<button data-p="${i}" aria-current="${S.mode === 'atelier' && S.pi === i}">Atelier : ${P.title}</button>`).join('');
+  const cur = $('chips').querySelector('[aria-current=true]'); if (cur) $('chips').scrollLeft = cur.offsetLeft - 16;
+}
+function renderPanel() {
+  document.body.dataset.mode = S.mode; $('coach').hidden = S.mode !== 'atelier'; coachKey = '';
+  ['mLecon', 'mAtelier', 'mLibre'].forEach(id => $(id).setAttribute('aria-pressed', String({ mLecon:'lecon', mAtelier:'atelier', mLibre:'libre' }[id] === S.mode)));
+  const g = $('goal'); g.className = 'goal' + (S.status === 'ok' ? ' ok' : S.status === 'ko' ? ' ko' : '');
+  $('pal').hidden = S.mode !== 'libre';
+  $('bSol').hidden = S.mode !== 'lecon'; $('bExplain').hidden = !(S.mode === 'lecon' && GUIDES[lesson().id]); $('bHint').hidden = S.mode === 'libre';
+  $('bNext').hidden = S.mode === 'libre';
+  if (S.mode === 'lecon') {
+    const L = lesson();
+    $('lesson').innerHTML = `<div class="chap">${CHAPTERS[L.ch]} · leçon ${S.li + 1} sur ${LESSONS.length}</div><h2>${L.title}</h2>${L.text}`;
+    $('goalT').textContent = L.goalText;
+  } else if (S.mode === 'atelier') {
+    const P = pattern();
+    $('lesson').innerHTML = `<div class="chap">Atelier de schémas</div><h2>${P.title}</h2><p>Le schéma est dessiné en pointillés. Les lettres sont des couleurs libres : la première couleur posée sur un A devient « A », et ainsi de suite. Deux lettres différentes ne peuvent pas avoir la même couleur.</p><p>Les paires arrivent au hasard. Une couleur qui ne rentre pas ? Range-la à droite, hors du schéma.</p><p>${P.tip}</p><p>Le <b>coach</b> juge la case pendant que tu déplaces la paire : vert si c'est la bonne, rouge s'il y a un problème, avec la raison.</p>`;
+    $('goalT').textContent = 'Remplis le schéma puis pose le déclencheur (case qui clignote)';
+  } else {
+    $('lesson').innerHTML = `<div class="chap">Entraînement libre</div><h2>Bac à sable</h2><p>Paires au hasard, chute automatique activée. Ralentis, mets en pause, rejoue chaque maillon avec ◀ ▶ pendant la pause.</p><p>Pour tester une idée, choisis une couleur ci-dessous et clique sur le plateau pour poser des Puyos où tu veux. Clique à nouveau sur la couleur pour arrêter.</p>`;
+    $('goalT').textContent = 'Pas d\'objectif : expérimente';
+  }
+  $('bNext').disabled = S.status !== 'ok';
+}
+let toastT = 0;
+function say(t) { $('msg').textContent = t; if (PH.matches && t && $('shLesson').hidden && !LS.matches) { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2600); } }
+function showBanner(t, p, b) { $('banT').textContent = t; $('banP').textContent = p; $('banB').textContent = b; $('ban').classList.add('show'); }
+function hideBanner() { $('ban').classList.remove('show'); }
+
+/* ---------- actions ---------- */
+function pushHist() { S.hist.push(JSON.stringify({ b: S.board, qi: S.qi, score: S.score, sent: S.sent, rest: S.rest, flags: S.flags, map: S.map, q: S.queue })); if (S.hist.length > 60) S.hist.shift(); }
+function undo() {
+  if (S.macro.length || !S.hist.length) return;
+  const h = JSON.parse(S.hist.pop());
+  Object.assign(S, { board: h.b, qi: h.qi, score: h.score, sent: h.sent, rest: h.rest, flags: h.flags, map: h.map, queue: h.q, phase: 'control', frames: [], status: '', hint: null });
+  S.piece = E.spawn(S.queue[S.qi]); hideBanner(); renderPanel(); say('Coup annulé.');
+}
+function act(k) {
+  if (S.guide) { if (k === 'left') guideStep(-1); else if (['right', 'cw', 'ccw', 'place', 'down'].includes(k)) guideStep(1); return; }
+  if (S.paused) { if (k === 'left') stepFrame(-1); if (k === 'right') stepFrame(1); return; }
+  if (S.phase !== 'control' || !S.piece) return;
+  const p = S.piece, b = S.board; let q = null;
+  if (k === 'left') q = E.tryMove(b, p, -1);
+  else if (k === 'right') q = E.tryMove(b, p, 1);
+  else if (k === 'cw') q = E.tryRotate(b, p, 1);
+  else if (k === 'ccw') q = E.tryRotate(b, p, -1);
+  else if (k === 'down') { q = E.tryDown(b, p); if (!q) { lock(); return; } S.score += 1; }
+  else if (k === 'place') { lock(); return; }
+  if (q) { if (q.qt && !p.qt) say('Bloquée des deux côtés : appuie encore pour le demi-tour rapide.'); S.piece = q; S.lockT = 0; }
+}
+function lock() {
+  const p = S.piece; if (!p) return;
+  held.down = false;
+  pushHist();
+  const raw = E.cloneBoard(S.board);
+  E.pieceCells(p).forEach(([x, y], i) => { if (y < E.H) raw[x][y] = i ? p.b : p.a; });
+  const placed = E.hardPlace(S.board, p);
+  const res = E.resolve(raw);
+  // images d'animation : chute, puis (éclatement, chute) par maillon
+  const fr = [{ kind: 'fall', from: raw, to: res.frames[0].board }];
+  for (let i = 1; i < res.frames.length; i += 2) {
+    const pf = res.frames[i], after = res.frames[i + 1].board;
+    const cut = E.cloneBoard(pf.board); pf.pop.forEach(k => { const [x, y] = k.split(',').map(Number); cut[x][y] = 0; });
+    fr.push({ kind: 'pop', board: pf.board, pop: pf.pop, link: pf.link });
+    fr.push({ kind: 'fall', from: cut, to: after });
+  }
+  S.frames = fr; S.fi = 0; S.ft = 0; S.phase = 'anim'; S.piece = null; S.hint = null;
+  S.result = res; S.placedBoard = placed;
+  S.qi++; ensureQueue();
+  if (S.mode === 'atelier') checkPattern(res.frames[0].board);
+}
+function finishMove() {
+  const res = S.result;
+  S.board = res.board; S.phase = 'control';
+  S.flags.placed++;
+  if (res.chain) {
+    S.flags.pop = true; if (res.links.some(l => l.colors >= 2 || l.groups >= 2)) S.flags.simul = true;
+    if (res.allClear) S.flags.ac = true; S.flags.maxChain = Math.max(S.flags.maxChain, res.chain);
+    S.score += res.total; S.rest += res.total; const n = Math.floor(S.rest / E.TARGET); S.rest -= n * E.TARGET; S.sent += n;
+    S.best = Math.max(S.best, res.chain);
+    $('log').innerHTML = res.links.map(l => `<div>Maillon ${l.chain} : ${l.pc} × ${l.bonus} × 10 = <b>${l.score}</b></div><div style="color:#9fb6c0">&nbsp; puissance ${l.cp} · couleurs ${l.cb} · groupe ${l.gb}${l.garbCleared ? ' · ' + l.garbCleared + ' gris détruits' : ''}</div>`).join('') +
+      `<div style="margin-top:6px">Total <b>${res.total}</b> → <b>${Math.floor(res.total / E.TARGET)}</b> Ojama${res.allClear ? ' + <b>All Clear</b> (30 de plus au prochain coup)' : ''}</div>`;
+  }
+  const dead = E.isDead(S.board);
+  evaluate(dead);
+  if (S.phase === 'control' && S.status !== 'ko') S.piece = S.queue[S.qi] ? E.spawn(S.queue[S.qi]) : null;
+}
+function evaluate(dead) {
+  if (S.mode === 'lecon') {
+    const g = lesson().goal, f = S.flags;
+    const ok = g.type === 'place' ? f.placed >= g.n : g.type === 'pop' ? f.pop : g.type === 'simul' ? f.simul : g.type === 'chain' ? f.maxChain >= g.n : g.type === 'garbage' ? E.countGarbage(S.board) === 0 : g.type === 'allclear' ? f.ac : false;
+    if (dead) { fail('Perdu : la croix est occupée.'); return; }
+    if (ok && S.status !== 'ok') { S.status = 'ok'; done.add(lesson().id); save(); renderNav(); renderPanel(); showBanner('Réussi !', S.flags.maxChain > 1 ? `${S.flags.maxChain} maillons.` : 'Objectif atteint.', S.li < LESSONS.length - 1 ? 'Leçon suivante' : 'Vers l\'atelier'); return; }
+    if (!ok && S.qi >= S.queue.length) fail(g.type === 'chain' && f.maxChain ? `Chaîne de ${f.maxChain} seulement.` : 'Plus de paires.');
+  } else {
+    if (dead) { fail('Perdu : la croix est occupée.'); return; }
+    if (S.mode === 'atelier' && S.flags.maxChain >= S.patternChain && S.status !== 'ok') { S.status = 'ok'; renderPanel(); showBanner('Bravo !', `Schéma construit et lancé : ${S.flags.maxChain} maillons.`, 'Encore'); }
+  }
+}
+function fail(t) { S.status = 'ko'; S.piece = null; S.phase = 'over'; renderPanel(); showBanner('Raté', t + (S.mode === 'lecon' && GUIDES[lesson().id] ? ' Essaie « Explique-moi pas à pas » pour comprendre chaque coup.' : ' Tu peux annuler ou recommencer.'), 'Recommencer'); }
+function save() { try { localStorage.setItem('puyodojo.done', JSON.stringify([...done])); localStorage.setItem('puyodojo.li', String(S.li)); } catch (e) {} saveCloud(); }
+/* progression sur le compte (page Claude) ou dans l'appareil (appli installée) */
+let cloud = null, cloudT = 0, touched = false;
+function saveCloud() { if (!cloud) return; clearTimeout(cloudT); cloudT = setTimeout(() => { try { cloud.set({ done: [...done], li: S.li, at: Date.now() }).catch(() => {}); } catch (e) {} }, 800); }
+async function initCloud() {
+  try {
+    if (!window.claude || !window.claude.use) return;
+    const db = await window.claude.use('db'), user = await window.claude.use('user'); if (!db || !user) return;
+    const id = await user.id(); const ref = db.collection('data/users/' + id).doc('progress');
+    const snap = await ref.get();
+    if (snap.exists) { const d = snap.data() || {}; (d.done || []).forEach(x => done.add(x)); if (!touched && typeof d.li === 'number' && S.mode === 'lecon' && d.li !== S.li && d.li < LESSONS.length) { S.li = d.li; setup(); } }
+    cloud = ref; try { localStorage.setItem('puyodojo.done', JSON.stringify([...done])); } catch (e) {}
+    renderNav(); renderPanel(); saveCloud();
+  } catch (e) {}
+}
+
+/* ---------- atelier ---------- */
+function patCells() {
+  const P = pattern(), out = []; const n = P.rows.length;
+  P.rows.forEach((r, i) => { for (let x = 0; x < 6; x++) if (r[x] !== '.') out.push({ x, y: n - 1 - i, l: r[x] }); });
+  return out;
+}
+function checkPattern(b) {
+  const cells = patCells(); const [tx, ty] = pattern().trigger;
+  let bad = 0, filled = 0;
+  const m = {}; const used = {};
+  for (const c of cells) {
+    const v = b[c.x][c.y]; if (!v) continue;
+    if (v === E.GARB) { bad++; continue; }
+    if (m[c.l] === undefined && used[v] === undefined) { m[c.l] = v; used[v] = c.l; }
+    if (m[c.l] === v) filled++; else bad++;
+  }
+  S.map = m; S.patBad = bad;
+  const total = cells.length;
+  if (bad) say('Attention : un Puyo ne correspond pas au schéma (marqué d\'une croix rouge). Annule si tu veux corriger.');
+  else if (filled >= total) say('Schéma rempli ! Pose le déclencheur sur la case qui clignote.');
+  else say(`${filled} cases sur ${total}. Continue.`);
+  S.patChecks = { tx, ty };
+}
+function patternHint() {
+  // meilleur placement : remplit le schéma sans erreur
+  const pair = S.queue[S.qi]; if (!pair) return null;
+  let best = null, bs = -1e9;
+  const cells = patCells(); const key = {}; cells.forEach(c => key[c.x + ',' + c.y] = c.l);
+  for (let rot = 0; rot < 4; rot++) for (let x = 0; x < 6; x++) {
+    const p = { x, y: 11, rot, a: pair.a, b: pair.b, qt: false }; if (!E.fits(S.board, p)) continue;
+    const land = E.landing(S.board, p); let s = 0; const m = { ...S.map }; const used = {}; Object.entries(m).forEach(([l, v]) => used[v] = l);
+    for (const c of land) {
+      const l = key[c.x + ',' + c.y];
+      if (!l) { s -= c.x >= 3 ? 1 : 4; continue; }
+      if (m[l] === undefined && used[c.v] === undefined) { m[l] = c.v; used[c.v] = l; s += 3; }
+      else if (m[l] === c.v) s += 5; else s -= 20;
+    }
+    if (s > bs) { bs = s; best = p; }
+  }
+  return best;
+}
+
+/* ---------- coach : pourquoi ici et pas là ---------- */
+const CNAME = { 1: 'rouge', 2: 'vert', 3: 'bleu', 4: 'jaune' };
+let coachKey = '';
+function judge(board, p) {
+  const P = pattern(), cells = patCells(), key = {}; cells.forEach(c => key[c.x + ',' + c.y] = c.l);
+  const [tx, ty] = P.trigger;
+  const m = { ...S.map }, used = {}; Object.entries(m).forEach(([l, v]) => used[v] = l);
+  const filledBefore = cells.filter(c => board[c.x][c.y]).length;
+  const land = E.landing(board, p);
+  const lines = [], roles = []; let worst = 2;   // 2 bon, 1 neutre, 0 mauvais
+  const add = t => { if (!lines.includes(t)) lines.push(t); };
+  const complete = filledBefore + land.filter(c => key[c.x + ',' + c.y]).length >= cells.length;
+  for (const c of land) {
+    const l = key[c.x + ',' + c.y], col = CNAME[c.v];
+    if (c.x === tx && c.y === ty) {
+      if (filledBefore < cells.length) { add(`Le ${col} boucherait la case du déclencheur ★ : garde-la libre jusqu'à la fin, sinon la chaîne ne pourra plus partir.`); worst = 0; }
+      else if (m.A === c.v) add(`Déclencheur ! Le ${col} complète le groupe A et tout s'enchaîne.`);
+      else { add(`Le déclencheur doit être ${CNAME[m.A] || 'de la couleur A'}, pas ${col}.`); worst = 0; }
+      continue;
+    }
+    if (l) {
+      if (m[l] === undefined && used[c.v] === undefined) { m[l] = c.v; used[c.v] = l; add(`Le ${col} devient ${l}.`); if (!roles.includes(l)) roles.push(l); }
+      else if (m[l] === c.v) { add(`${col[0].toUpperCase() + col.slice(1)} en ${l} : c'est sa place.`); if (!roles.includes(l)) roles.push(l); }
+      else if (m[l] !== undefined) { add(`Cette case est un ${l}, et ${l} est ${CNAME[m[l]]} : un ${col} ici casserait le groupe ${l}, qui n'aurait plus ses 4 Puyos.`); worst = 0; }
+      else { add(`Le ${col} est déjà ${used[c.v]} : posé sur un ${l}, il collerait deux groupes qui doivent rester séparés, et ils éclateraient trop tôt.`); worst = 0; }
+    } else if (cells.some(q => q.x === c.x)) { add(`Au-dessus du schéma : ce Puyo tomberait pendant la chaîne et pourrait la couper.`); worst = Math.min(worst, 1); }
+    else { add(`Rangé à côté du schéma : bien pour une couleur qui ne rentre pas.`); worst = Math.min(worst, 1); }
+  }
+  if (worst === 2) roles.forEach(l => lines.push(`Pourquoi ${l} ? ${P.roles[l]}.`));
+  // éclatement trop tôt ?
+  const raw = E.cloneBoard(board); E.pieceCells(p).forEach(([x, y], i) => { if (y < E.H) raw[x][y] = i ? p.b : p.a; });
+  const res = E.resolve(raw);
+  if (res.chain && !(complete && land.some(c => c.x === tx && c.y === ty))) { lines.unshift(`Attention, ça éclate tout de suite (${res.chain} maillon${res.chain > 1 ? 's' : ''}) : tu perdrais des morceaux du schéma.`); worst = 0; }
+  return { worst, lines };
+}
+function updateCoach() {
+  if (S.mode !== 'atelier') return;
+  const p = S.piece, k = p ? [p.x, p.y, p.rot, S.qi, S.phase].join() : 'none' + S.phase;
+  if (k === coachKey) return; coachKey = k;
+  const el = $('coach');
+  if (!p || S.phase !== 'control') { el.className = 'coach neutral'; $('coachT').textContent = 'Coach'; $('coachP').textContent = 'Déplace la paire : je te dis si la case est bonne, et pourquoi.'; return; }
+  const j = judge(S.board, p);
+  el.className = 'coach ' + ['bad', 'neutral', 'good'][j.worst];
+  $('coachT').textContent = ['Pas là', 'Possible', 'Bonne case'][j.worst];
+  $('coachP').textContent = j.lines.join(' ');
+}
+
+/* ---------- explication pas à pas ---------- */
+// simule la suite (poses restantes) en suivant chaque Puyo : à quel maillon il éclatera
+function simFuture(board, moves) {
+  const W = 6, H = E.H; const v = E.cloneBoard(board); const id = E.emptyBoard(); let nid = 1;
+  const pos = {};
+  for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) if (v[x][y]) { id[x][y] = nid; pos[nid++] = [x, y]; }
+  const grav = () => { for (let x = 0; x < W; x++) { const c = [], d = []; for (let y = 0; y < H; y++) if (v[x][y]) { c.push(v[x][y]); d.push(id[x][y]); } for (let y = 0; y < H; y++) { v[x][y] = c[y] || 0; id[x][y] = d[y] || 0; } } };
+  const step = {}; let first = true;
+  for (const m of moves) {
+    const p = { x: m.x, y: 11, rot: m.rot, a: m.pair.a, b: m.pair.b };
+    E.landing(v, p).forEach(c => { v[c.x][c.y] = c.v; id[c.x][c.y] = nid; if (first) pos[nid] = [c.x, c.y]; nid++; });
+    first = false;
+    let chain = 0;
+    for (;;) {
+      grav(); const gs = E.findGroups(v); if (!gs.length) break; chain++;
+      const kill = [];
+      gs.forEach(g => g.cells.forEach(([x, y]) => { kill.push([x, y]); E.OFF.forEach(([dx, dy]) => { const nx = x + dx, ny = y + dy; if (nx >= 0 && nx < W && ny >= 0 && ny < 12 && v[nx][ny] === E.GARB) kill.push([nx, ny]); }); }));
+      kill.forEach(([x, y]) => { if (id[x][y]) { step[id[x][y]] = chain; v[x][y] = 0; id[x][y] = 0; } });
+    }
+  }
+  const out = {}; Object.entries(pos).forEach(([i, [x, y]]) => { if (step[i]) out[x + ',' + y] = step[i]; });
+  return out;
+}
+function buildGuide() {
+  const L = lesson(), G = GUIDES[L.id]; if (!G) return null;
+  const moves = L.sol.map(([x, rot], i) => ({ x, rot, pair: E.pairOf(L.queue[i]) }));
+  const steps = []; let b = E.parseBoard(L.board);
+  steps.push({ board: b, label: 'Le plateau', text: G.intro, future: simFuture(b, moves) });
+  moves.forEach((m, k) => {
+    const p = { x: m.x, y: 11, rot: m.rot, a: m.pair.a, b: m.pair.b, qt: false };
+    const fut = simFuture(b, moves.slice(k));
+    const land = E.landing(b, p);
+    const grp = {}; land.forEach(c => { const n = fut[c.x + ',' + c.y] || 0, k = c.v + ':' + n; grp[k] = (grp[k] || 0) + 1; });
+    const rep = Object.entries(grp).map(([k, cnt]) => { const [v, n] = k.split(':').map(Number), c = CNAME[v];
+      const who = cnt > 1 ? `les ${cnt} ${c}s` : `ce ${c}`;
+      return +n ? `${who} éclater${cnt > 1 ? 'ont' : 'a'} au maillon ${n}` : `${who} ne fer${cnt > 1 ? 'ont' : 'a'} pas partie de la chaîne`; });
+    const last = k === moves.length - 1;
+    steps.push({ board: b, ghost: p, label: `Pose ${k + 1} sur ${moves.length}`, text: G.steps[k].move, future: fut,
+      rep: (k === moves.length - 1 && fut[land[0].x + ',' + land[0].y] === 1 ? 'Répercussion : ce coup lance la chaîne ; ' : 'Répercussion : ') + rep.join(', ') + '.' });
+    const placed = E.placeAt(b, m.pair, m.x, m.rot);
+    const res = E.resolve(placed);
+    const notes = G.steps[k].chain || [];
+    for (let i = 1; i < res.frames.length; i += 2) {
+      const pf = res.frames[i], after = res.frames[i + 1].board, n = (i + 1) / 2;
+      const cut = E.cloneBoard(pf.board); pf.pop.forEach(q => { const [x, y] = q.split(',').map(Number); cut[x][y] = 0; });
+      const falls = colPairs({ from: cut, to: after }).filter(q => q.from !== q.to);
+      steps.push({ board: pf.board, pop: new Set(pf.pop), falls, label: `Maillon ${n}`, text: notes[n - 1] || `Maillon ${n} : ces Puyos éclatent.`,
+        rep: falls.length ? `Répercussion : ${falls.length > 1 ? falls.length + ' Puyos vont' : '1 Puyo va'} tomber (flèches) et former la suite.` : 'Plus rien ne tombe : la chaîne s\'arrête ici.' });
+    }
+    b = res.board;
+  });
+  steps.push({ board: b, label: 'À retenir', text: G.end });
+  return { i: 0, steps };
+}
+function startGuide() {
+  if (S.mode !== 'lecon') return;
+  setup(); S.guide = buildGuide(); if (!S.guide) return;
+  S.macro = []; S.piece = null; S.phase = 'guide'; closeSheets(); document.body.dataset.guide = '1'; $('guide').hidden = false; showGuide();
+}
+function showGuide() {
+  const g = S.guide, st = g.steps[g.i];
+  $('guideL').textContent = st.label; $('guideN').textContent = `${g.i + 1}/${g.steps.length}`;
+  $('guideT').textContent = st.text; $('guideR').textContent = st.rep || '';
+  $('gNext').textContent = g.i === g.steps.length - 1 ? 'À toi de jouer' : 'Suivant ▶'; $('gPrev').disabled = g.i === 0;
+  if (PH.matches && !LS.matches) say('');
+}
+function guideStep(d) {
+  const g = S.guide; if (!g) return;
+  if (d > 0 && g.i === g.steps.length - 1) { quitGuide(); return; }
+  g.i = Math.max(0, Math.min(g.steps.length - 1, g.i + d)); showGuide();
+}
+function quitGuide() { S.guide = null; delete document.body.dataset.guide; $('guide').hidden = true; setup(); say('À toi : refais-le en suivant la même logique.'); }
+$('bExplain').onclick = startGuide; $('gPrev').onclick = () => guideStep(-1); $('gNext').onclick = () => guideStep(1); $('gQuit').onclick = quitGuide;
+function drawGuide() {
+  const st = S.guide.steps[S.guide.i], t = S.popAnim;
+  drawBoard(st.board, st.pop, st.pop ? 0.55 + 0.45 * Math.abs(Math.sin(t / 260)) : 1);
+  if (st.pop) st.pop.forEach(k => { const [x, y] = k.split(',').map(Number); ring(x, y, '#ffffff', 3); });
+  if (st.ghost) {
+    E.landing(st.board, st.ghost).forEach(c => { blob(cx, (c.x + 0.5) * C, sy(c.y) + C / 2, C, c.v, 0.6 + 0.3 * Math.sin(t / 200)); ring(c.x, c.y, '#ffffff', 3, true); });
+  }
+  if (st.future) Object.entries(st.future).forEach(([k, n]) => { const [x, y] = k.split(',').map(Number); num(x, y, n); });
+  if (st.falls) { const col = {}; st.falls.forEach(f => { const c = col[f.x]; if (!c || f.from > c.from) col[f.x] = f; }); Object.values(col).forEach(f => arrow(f.x, f.from, f.to)); }
+}
+function ring(x, y, col, w, dash) { cx.save(); cx.strokeStyle = col; cx.lineWidth = w; if (dash) cx.setLineDash([5, 4]); cx.beginPath(); cx.arc((x + 0.5) * C, sy(y) + C / 2, C * 0.47, 0, 7); cx.stroke(); cx.restore(); }
+function num(x, y, n) { cx.save(); cx.font = `800 ${Math.round(C * 0.42)}px Nunito, sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.lineWidth = 4; cx.strokeStyle = '#13232b'; cx.fillStyle = '#fff'; const px = (x + 0.5) * C, py = sy(y) + C / 2 + 1; cx.strokeText(n, px, py); cx.fillText(n, px, py); cx.restore(); }
+function arrow(x, from, to) {
+  const px = (x + 0.5) * C + C * 0.3, y1 = sy(from) + C / 2, y2 = sy(to) + C / 2;
+  cx.save(); cx.strokeStyle = '#ffffff'; cx.fillStyle = '#ffffff'; cx.lineWidth = 3; cx.globalAlpha = 0.9;
+  cx.beginPath(); cx.moveTo(px, y1); cx.lineTo(px, y2 - 8); cx.stroke();
+  cx.beginPath(); cx.moveTo(px - 7, y2 - 10); cx.lineTo(px + 7, y2 - 10); cx.lineTo(px, y2); cx.closePath(); cx.fill();
+  cx.font = `800 ${Math.round(C * 0.32)}px Nunito, sans-serif`; cx.textAlign = 'center'; cx.lineWidth = 4; cx.strokeStyle = '#13232b'; const lt = `−${from - to}`;
+  cx.strokeText(lt, px, y1 - 8); cx.fillText(lt, px, y1 - 8); cx.restore();
+}
+
+/* ---------- solution animée ---------- */
+function playSolution() {
+  if (S.mode !== 'lecon') return;
+  S.mode = 'lecon'; setup(); say('Solution : regarde bien chaque coup.');
+  const sol = lesson().sol;
+  sol.forEach(([x, rot]) => {
+    const seq = rot === 1 ? ['cw'] : rot === 2 ? ['cw', 'cw'] : rot === 3 ? ['ccw'] : [];
+    S.macro.push(...seq.map(k => ({ k })), { move: x }, { k: 'place' }, { wait: 1 });
+  });
+}
+function runMacro(dt) {
+  if (!S.macro.length) return;
+  S.mt += dt; if (S.mt < 260) return; S.mt = 0;
+  const m = S.macro[0];
+  if (m.wait) { if (S.phase === 'control') S.macro.shift(); return; }
+  if (S.phase !== 'control' || !S.piece) return;
+  if (m.move !== undefined) { if (S.piece.x === m.move) { S.macro.shift(); return; } act(S.piece.x < m.move ? 'right' : 'left'); return; }
+  S.macro.shift(); act(m.k);
+}
+function hint() {
+  if (S.phase !== 'control' || !S.piece) return;
+  if (S.mode === 'lecon') {
+    const s = lesson().sol[S.qi];
+    if (!s || S.hist.length !== S.qi) { say('Pas d\'indice ici : annule ou recommence pour revenir sur la solution.'); return; }
+    S.hint = { x: s[0], y: 11, rot: s[1], a: S.piece.a, b: S.piece.b }; say('Indice : la silhouette montre où poser cette paire.');
+  } else if (S.mode === 'atelier') { S.hint = patternHint(); say('Indice : placement qui remplit le mieux le schéma.'); }
+}
+
+/* ---------- pause et pas à pas ---------- */
+function setPause(v) {
+  S.paused = v; $('ptag').classList.toggle('show', v); $('steps').classList.toggle('show', v && S.frames.length > 0);
+  $('bPause').textContent = v ? 'Reprendre' : 'Pause'; $('pPause').textContent = v ? '▶' : '❚❚';
+}
+function stepFrame(d) {
+  if (!S.frames.length) return;
+  S.fi = Math.max(0, Math.min(S.frames.length - 1, S.fi + d));
+  if (S.phase !== 'anim') { S.phase = 'anim'; S.replay = true; }
+  const f = S.frames[S.fi]; S.ft = f.kind === 'pop' ? frameDur(f) * 0.3 : frameDur(f);   // image lisible
+}
+
+/* ---------- boucle ---------- */
+function frameDur(f) {
+  if (f.kind === 'pop') return 520;
+  let d = 0; colPairs(f).forEach(p => d = Math.max(d, p.from - p.to));
+  return d ? 90 + d * 45 : 60;
+}
+function colPairs(f) {
+  if (f._pairs) return f._pairs;
+  const out = [];
+  for (let x = 0; x < 6; x++) {
+    const a = [], b = [];
+    for (let y = 0; y < E.H; y++) { if (f.from[x][y]) a.push(y); if (f.to[x][y]) b.push(y); }
+    a.forEach((y, i) => out.push({ x, from: y, to: b[i] === undefined ? y : b[i], v: f.from[x][y] }));
+  }
+  return (f._pairs = out);
+}
+let last = performance.now();
+function loop(now) {
+  const rdt = Math.min(100, now - last); last = now;
+  pollPad(rdt);
+  if (!S.paused) {
+    const dt = rdt * S.speed;
+    runMacro(rdt);
+    if (S.phase === 'anim') {
+      S.ft += dt;
+      const f = S.frames[S.fi];
+      if (S.ft >= frameDur(f)) {
+        S.fi++; S.ft = 0;
+        if (S.fi >= S.frames.length) {
+          S.fi = S.frames.length - 1;
+          if (S.replay) { S.replay = false; S.phase = 'control'; S.piece = S.queue[S.qi] && S.status !== 'ko' ? E.spawn(S.queue[S.qi]) : null; }
+          else finishMove();
+        } else if (S.frames[S.fi].kind === 'pop') { S.chain = S.frames[S.fi].link.chain; }
+      }
+    } else if (S.phase === 'control' && S.piece) {
+      if (held.down) { S.downT += dt; while (S.downT > 45) { S.downT -= 45; act('down'); if (S.phase !== 'control') break; } }
+      else if (S.grav) { S.fallT += dt; if (S.fallT > 700) { S.fallT = 0; const q = E.tryDown(S.board, S.piece); if (q) S.piece = q; } }
+      if (S.piece && S.grav && !E.tryDown(S.board, S.piece)) { S.lockT += dt; if (S.lockT > 500) { S.lockT = 0; lock(); } } else S.lockT = 0;
+    }
+    S.popAnim += dt;
+  }
+  das(rdt);
+  draw(); drawNext(); updateCoach();
+  $('chain').textContent = S.phase === 'anim' ? S.chain : (S.result && S.result.chain) || 0;
+  $('best').textContent = S.best; $('score').textContent = S.score; $('sent').textContent = S.sent;
+  requestAnimationFrame(loop);
+}
+
+/* ---------- dessin ---------- */
+let C = 30, OX = 0, OY = 0;
+function fit() {
+  const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1;
+  cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
+  cx.setTransform(d, 0, 0, d, 0, 0); C = r.width / 6; OY = C * 0.6;
+  const n = nx.getBoundingClientRect(); nx.width = Math.round(n.width * d); nx.height = Math.round(n.height * d); nc.setTransform(d, 0, 0, d, 0, 0);
+}
+const ro = new ResizeObserver(fit); ro.observe(cv); ro.observe(nx);
+function sy(y) { return OY + (11 - y) * C; }   // haut de la case
+function blob(g, px, py, c, v, alpha, links) {
+  const r = c * 0.44, col = COL[v];
+  g.save(); g.globalAlpha = alpha;
+  if (links && v !== E.GARB) {
+    g.fillStyle = col;
+    if (links.r) g.fillRect(px, py - r * 0.62, c, r * 1.24);
+    if (links.u) g.fillRect(px - r * 0.62, py - c, r * 1.24, c);
+  }
+  const gr = g.createRadialGradient(px - r * 0.35, py - r * 0.4, r * 0.1, px, py, r);
+  if (v === E.GARB) { gr.addColorStop(0, '#e8edf2'); gr.addColorStop(1, '#8a95a1'); }
+  else { gr.addColorStop(0, '#ffffffcc'); gr.addColorStop(0.25, col); gr.addColorStop(1, shade(col)); }
+  g.fillStyle = gr; g.beginPath(); g.arc(px, py, r, 0, 7); g.fill();
+  if (v === E.GARB) { g.strokeStyle = '#ffffff99'; g.lineWidth = 2; g.beginPath(); g.arc(px, py, r * 0.5, 0, 7); g.stroke(); }
+  g.restore();
+}
+function shade(h) { const n = parseInt(h.slice(1), 16); const f = v => Math.max(0, Math.floor(v * 0.6)); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; }
+function drawBoard(b, popSet, flash) {
+  for (let x = 0; x < 6; x++) for (let y = 0; y < E.H; y++) {
+    const v = b[x][y]; if (!v) continue;
+    const px = (x + 0.5) * C, py = sy(y) + C / 2;
+    const popping = popSet && popSet.has(x + ',' + y);
+    const links = { r: x < 5 && b[x + 1][y] === v && y < 12, u: y < 11 && b[x][y + 1] === v };
+    let a = y >= 12 ? 0.45 : 1;
+    if (popping) a = flash;
+    blob(cx, px, py, C, v, a, popping ? null : links);
+  }
+}
+function draw() {
+  const w = C * 6, h = OY + C * 12;
+  cx.clearRect(0, 0, w, h + 2);
+  // 13e ligne
+  cx.fillStyle = '#0f2027'; cx.fillRect(0, 0, w, OY);
+  cx.strokeStyle = '#1c323b'; cx.lineWidth = 1;
+  for (let x = 1; x < 6; x++) { cx.beginPath(); cx.moveTo(x * C, OY); cx.lineTo(x * C, h); cx.stroke(); }
+  for (let y = 1; y < 12; y++) { cx.beginPath(); cx.moveTo(0, OY + y * C); cx.lineTo(w, OY + y * C); cx.stroke(); }
+  cx.strokeStyle = '#2a4652'; cx.beginPath(); cx.moveTo(0, OY); cx.lineTo(w, OY); cx.stroke();
+  // croix
+  const kx = 2.5 * C, ky = sy(11) + C / 2, k = C * 0.22;
+  cx.strokeStyle = '#ff5a36aa'; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(kx - k, ky - k); cx.lineTo(kx + k, ky + k); cx.moveTo(kx + k, ky - k); cx.lineTo(kx - k, ky + k); cx.stroke();
+  // schéma de l'atelier
+  if (S.mode === 'atelier') drawPattern();
+  // plateau ou animation
+  if (S.guide) { drawGuide(); return; }
+  if (S.phase === 'anim' && S.frames.length) {
+    const f = S.frames[S.fi];
+    if (f.kind === 'pop') {
+      const t = Math.min(1, S.ft / frameDur(f));
+      const flash = t < 0.6 ? (Math.floor(t * 12) % 2 ? 0.35 : 1) : Math.max(0, 1 - (t - 0.6) / 0.4);
+      drawBoard(f.board, new Set(f.pop), flash);
+      label(`${f.link.chain} maillon${f.link.chain > 1 ? 's' : ''}`);
+    } else {
+      const t = Math.min(1, S.ft / frameDur(f)), e = t * t;
+      const settled = E.emptyBoard();
+      colPairs(f).forEach(p => { if (p.from === p.to) settled[p.x][p.to] = p.v; });
+      drawBoard(settled);
+      colPairs(f).forEach(p => { if (p.from !== p.to) { const y = p.from + (p.to - p.from) * e; blob(cx, (p.x + 0.5) * C, sy(y) + C / 2, C, p.v, 1); } });
+    }
+  } else {
+    drawBoard(S.board);
+    if (S.piece) {
+      const g = E.landing(S.board, S.piece);
+      g.forEach(c => { cx.save(); cx.globalAlpha = 0.35; cx.strokeStyle = COL[c.v]; cx.lineWidth = 3; cx.setLineDash([5, 4]); cx.beginPath(); cx.arc((c.x + 0.5) * C, sy(c.y) + C / 2, C * 0.36, 0, 7); cx.stroke(); cx.restore(); });
+      if (S.hint) E.landing(S.board, S.hint).forEach(c => { cx.save(); cx.globalAlpha = 0.5 + 0.3 * Math.sin(S.popAnim / 150); cx.strokeStyle = '#fff'; cx.lineWidth = 3; cx.beginPath(); cx.arc((c.x + 0.5) * C, sy(c.y) + C / 2, C * 0.46, 0, 7); cx.stroke(); cx.restore(); });
+      E.pieceCells(S.piece).forEach(([x, y], i) => blob(cx, (x + 0.5) * C, sy(y) + C / 2, C, i ? S.piece.b : S.piece.a, 1));
+      const [ax, ay] = E.pieceCells(S.piece)[0];
+      cx.fillStyle = '#ffffffdd'; cx.beginPath(); cx.arc((ax + 0.5) * C, sy(ay) + C / 2, C * 0.07, 0, 7); cx.fill();
+    }
+  }
+}
+function label(t) {
+  cx.save(); cx.font = `800 ${Math.round(C * 0.8)}px "Baloo 2", sans-serif`; cx.textAlign = 'center';
+  cx.lineWidth = 6; cx.strokeStyle = '#13232b'; cx.fillStyle = '#fff'; const y = OY + C * 3;
+  cx.strokeText(t, C * 3, y); cx.fillText(t, C * 3, y); cx.restore();
+}
+function drawPattern() {
+  const cells = patCells(); const [tx, ty] = pattern().trigger; const b = S.phase === 'anim' ? null : S.board;
+  cx.save(); cx.font = `800 ${Math.round(C * 0.4)}px Nunito, sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  for (const c of cells) {
+    const px = (c.x + 0.5) * C, py = sy(c.y) + C / 2, v = S.map[c.l];
+    cx.strokeStyle = v ? COL[v] : '#6d8792'; cx.lineWidth = 2; cx.setLineDash([4, 4]);
+    cx.beginPath(); cx.arc(px, py, C * 0.4, 0, 7); cx.stroke();
+    cx.fillStyle = v ? COL[v] : '#8aa3ad'; cx.fillText(c.l, px, py);
+    if (b && b[c.x][c.y] && b[c.x][c.y] !== v) { cx.setLineDash([]); cx.strokeStyle = '#ff3b3b'; cx.lineWidth = 4; const k = C * 0.25; cx.beginPath(); cx.moveTo(px - k, py - k); cx.lineTo(px + k, py + k); cx.moveTo(px + k, py - k); cx.lineTo(px - k, py + k); cx.stroke(); }
+  }
+  const px = (tx + 0.5) * C, py = sy(ty) + C / 2; cx.setLineDash([]); cx.strokeStyle = '#ffffff'; cx.globalAlpha = 0.4 + 0.4 * Math.abs(Math.sin(S.popAnim / 300));
+  cx.lineWidth = 3; cx.beginPath(); cx.arc(px, py, C * 0.44, 0, 7); cx.stroke(); cx.globalAlpha = 1;
+  cx.fillStyle = '#fff'; cx.fillText('★', px, py);
+  cx.restore();
+}
+function drawNext() {
+  const r = nx.getBoundingClientRect(), c = Math.min(r.width / 2.6, r.height / 4.4);
+  nc.clearRect(0, 0, r.width, r.height);
+  [1, 2].forEach((k, i) => {
+    const p = S.queue[S.qi + (S.phase === 'control' ? k : k - 1)];
+    const x = i ? r.width * 0.68 : r.width * 0.3, y0 = i ? c * 2.6 : c * 1.8, cc = i ? c * 0.8 : c;
+    if (!p) { if (S.mode === 'lecon') { nc.fillStyle = '#5c7781'; nc.font = '700 13px Nunito'; nc.textAlign = 'center'; nc.fillText('—', x, y0); } return; }
+    blob(nc, x, y0, cc, p.a, 1); blob(nc, x, y0 - cc, cc, p.b, 1);
+  });
+}
+
+/* ---------- entrées : clavier ---------- */
+const held = { down: false, left: false, right: false };
+const dasT = { left: 0, right: 0 };
+function das(dt) {
+  for (const k of ['left', 'right']) {
+    if (!held[k]) { dasT[k] = 0; continue; }
+    dasT[k] += dt;
+    if (dasT[k] > 170) { dasT[k] -= 55; act(k); }
+  }
+}
+function press(k, on) {
+  if (['left', 'right', 'down'].includes(k)) {
+    if (on && !held[k]) { held[k] = true; dasT[k] = 0; if (k !== 'down') act(k); else { S.downT = 45; } }
+    if (!on) held[k] = false;
+    return;
+  }
+  if (!on) return;
+  if (k === 'pause') setPause(!S.paused);
+  else if (k === 'undo') undo();
+  else if (k === 'hint') hint();
+  else if (k === 'reset') { if (S.guide) quitGuide(); else setup(); }
+  else if (k === 'prev') goLesson(-1);
+  else if (k === 'next') goLesson(1);
+  else if (k === 'slower') setSpeed(S.speed - 0.1);
+  else if (k === 'faster') setSpeed(S.speed + 0.1);
+  else if (k === 'banner') $('banB').click();
+  else act(k);
+}
+const KEYS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowDown: 'down', ArrowUp: 'place', KeyX: 'ccw', KeyZ: 'ccw', KeyC: 'cw', Space: 'pause', KeyP: 'pause', KeyU: 'undo', Backspace: 'undo', KeyH: 'hint', KeyR: 'reset', Minus: 'slower', NumpadSubtract: 'slower', Equal: 'faster', NumpadAdd: 'faster', Enter: 'banner', PageUp: 'prev', PageDown: 'next' };
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' && e.target.type === 'range' && e.code.startsWith('Arrow')) return;
+  const k = KEYS[e.code]; if (!k) return; e.preventDefault(); if (e.repeat) return;
+  if (k === 'banner' && !$('ban').classList.contains('show')) return;
+  press(k, true);
+});
+addEventListener('keyup', e => { const k = KEYS[e.code]; if (k) press(k, false); });
+
+/* ---------- entrées : tactile ---------- */
+document.querySelectorAll('#tpad button').forEach(b => {
+  const k = b.dataset.k;
+  b.addEventListener('pointerdown', e => { e.preventDefault(); press(k, true); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => b.addEventListener(t, () => press(k, false)));
+});
+
+/* ---------- entrées : manette (DualSense, disposition standard) ---------- */
+const PADMAP = { 14: 'left', 15: 'right', 13: 'down', 12: 'place', 0: 'ccw', 1: 'cw', 2: 'hint', 3: 'undo', 4: 'prev', 5: 'next', 6: 'slower', 7: 'faster', 8: 'reset', 9: 'pause' };
+let padPrev = {}, padName = '';
+function pollPad() {
+  let pads = []; try { pads = navigator.getGamepads ? [...navigator.getGamepads()] : []; } catch (e) { pads = []; }
+  const gp = pads.find(p => p && p.connected);
+  const name = gp ? (/dualsense|054c/i.test(gp.id) ? 'DualSense' : 'connectée') : 'aucune';
+  if (name !== padName) { padName = name; $('pad').innerHTML = `Manette : <b>${name}</b>`; }
+  if (!gp) return;
+  const ax = gp.axes[0] || 0, ay = gp.axes[1] || 0;
+  for (const [i, k] of Object.entries(PADMAP)) {
+    let on = !!(gp.buttons[i] && gp.buttons[i].pressed);
+    if (k === 'left') on = on || ax < -0.6; if (k === 'right') on = on || ax > 0.6; if (k === 'down') on = on || ay > 0.6;
+    if (on !== !!padPrev[k]) {
+      if (on && $('ban').classList.contains('show') && (k === 'cw' || k === 'ccw')) press('banner', true);
+      else press(k, on);
+    }
+    padPrev[k] = on;
+  }
+}
+addEventListener('gamepadconnected', () => say('Manette détectée. ✕ et ○ pour tourner, Options pour la pause.'));
+
+/* ---------- boutons ---------- */
+function setSpeed(v) { S.speed = Math.max(0.1, Math.min(1, Math.round(v * 20) / 20)); $('speed').value = Math.round(S.speed * 100); $('spdv').textContent = Math.round(S.speed * 100) + ' %'; }
+$('speed').addEventListener('input', e => setSpeed(e.target.value / 100));
+$('grav').addEventListener('change', e => { S.grav = e.target.checked; });
+$('bPause').onclick = () => setPause(!S.paused);
+$('stPrev').onclick = () => stepFrame(-1); $('stNext').onclick = () => stepFrame(1);
+$('bUndo').onclick = undo; $('bReset').onclick = setup; $('bHint').onclick = hint; $('bSol').onclick = playSolution;
+$('bNext').onclick = () => { if (S.mode === 'atelier') setup(); else goLesson(1); };
+$('banB').onclick = () => { hideBanner(); if (S.status === 'ok') { if (S.mode === 'lecon') { if (S.li < LESSONS.length - 1) goLesson(1); else setMode('atelier'); } else setup(); } else setup(); };
+function goLesson(d) {
+  touched = true;
+  if (S.mode === 'lecon') { S.li = Math.max(0, Math.min(LESSONS.length - 1, S.li + d)); }
+  else if (S.mode === 'atelier') { S.pi = (S.pi + d + PATTERNS.length) % PATTERNS.length; }
+  setup(); say(''); introSheet(); save();
+}
+function setMode(m) {
+  S.mode = m; S.grav = m === 'libre'; $('grav').checked = S.grav;
+  setup(); say(''); introSheet();
+}
+function chainOf(P) { return { escalier: 3, sandwich: 2, gtr: 4 }[P.id] || 2; }
+$('mLecon').onclick = () => setMode('lecon'); $('mAtelier').onclick = () => setMode('atelier'); $('mLibre').onclick = () => setMode('libre');
+function navClick(e) {
+  const b = e.target.closest('button'); if (!b) return;
+  touched = true;
+  if (b.dataset.i !== undefined) { S.li = +b.dataset.i; setMode('lecon'); save(); }
+  if (b.dataset.p !== undefined) { S.pi = +b.dataset.p; setMode('atelier'); }
+}
+$('nav').addEventListener('click', navClick); $('chips').addEventListener('click', navClick);
+// palette de l'éditeur (mode libre)
+$('pal').innerHTML = [1, 2, 3, 4, 9, 0].map(v => `<button data-v="${v}" aria-pressed="false" aria-label="${v ? 'Couleur' : 'Gomme'}" style="background:${v ? COL[v] : 'repeating-linear-gradient(45deg,#ccc 0 5px,#fff 5px 10px)'}"></button>`).join('');
+$('pal').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const v = +b.dataset.v;
+  S.edit = S.edit === (v || -1) ? 0 : (v || -1);
+  [...$('pal').children].forEach(c => c.setAttribute('aria-pressed', String(S.edit === (+c.dataset.v || -1))));
+  say(S.edit ? 'Clique sur le plateau pour poser ou effacer.' : '');
+});
+cv.addEventListener('pointerdown', e => {
+  if (S.mode !== 'libre' || !S.edit || S.phase !== 'control') return;
+  const r = cv.getBoundingClientRect(); const x = Math.floor((e.clientX - r.left) / C); const y = 11 - Math.floor((e.clientY - r.top - OY) / C);
+  if (x < 0 || x > 5 || y < 0 || y > 11) return;
+  pushHist(); S.board[x][y] = S.edit > 0 ? S.edit : 0; E.gravity(S.board);
+});
+
+/* ---------- disposition téléphone ---------- */
+function park(el, target) { if (!el._ph) { el._ph = document.createComment('place'); el.parentNode.insertBefore(el._ph, el); } target.appendChild(el); }
+function unpark(el) { if (el._ph) el._ph.parentNode.insertBefore(el, el._ph); }
+const pbtnsEl = document.querySelector('.pbtns'), asideEl = document.querySelector('aside'), segEl = document.querySelector('.top .seg'), toolsEl = document.querySelector('.top .tools'), navEl = $('nav');
+function layout() {
+  [navEl, toolsEl, segEl, asideEl, $('goal'), $('coach'), $('guide'), pbtnsEl].forEach(unpark);
+  if (PH.matches) {
+    park(segEl, $('shMenuBody')); park(toolsEl, $('shMenuBody')); park(navEl, $('shMenuBody'));
+    if (LS.matches) { park(asideEl, $('lt')); const sd = document.querySelector('.side'); if (!pbtnsEl._ph) { pbtnsEl._ph = document.createComment('place'); pbtnsEl.parentNode.insertBefore(pbtnsEl._ph, pbtnsEl); } sd.insertBefore(pbtnsEl, sd.firstChild); if (!$('shLesson').hidden) closeSheets(); }
+    else { park($('goal'), $('goalbar')); park($('coach'), $('goalbar')); park($('guide'), $('goalbar')); park(asideEl, $('shLessonBody')); }
+  } else closeSheets();
+  sizeField();
+}
+function sizeField() {
+  const f = $('field');
+  if (!PH.matches) { f.style.width = ''; f.style.height = ''; return; }
+  const c = $('fcell'), w = c.clientWidth, h = c.clientHeight;
+  const fw = Math.floor(Math.min(w, h * 6 / 12.6)); f.style.width = fw + 'px'; f.style.height = Math.floor(fw * 12.6 / 6) + 'px';
+}
+function openSheet(id) { closeSheets(); $(id).hidden = false; }
+function closeSheets() { $('shMenu').hidden = true; $('shLesson').hidden = true; }
+document.querySelectorAll('.sheet').forEach(sh => sh.addEventListener('click', e => { if (e.target === sh || e.target.closest('[data-close]')) closeSheets(); }));
+$('pLesson').onclick = () => openSheet('shLesson'); $('pMenu').onclick = () => openSheet('shMenu'); $('pPause').onclick = () => setPause(!S.paused);
+const roF = new ResizeObserver(sizeField); roF.observe($('fcell'));
+PH.addEventListener('change', layout); LS.addEventListener('change', layout);
+function introSheet() { if (PH.matches && !LS.matches && S.mode !== 'libre') openSheet('shLesson'); else closeSheets(); }
+
+/* ---------- démarrage ---------- */
+function start(data) {
+  if (data && data.mode) { S.li = data.li || 0; S.pi = data.pi || 0; setSpeed(data.speed || 1); setMode(data.mode); }
+  else { try { const li = +localStorage.getItem('puyodojo.li'); if (li > 0 && li < LESSONS.length) S.li = li; } catch (e) {} setMode('lecon'); }
+  initCloud();
+  if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.claude && document.querySelector('link[rel=manifest]')) navigator.serviceWorker.register('sw.js').catch(() => {});
+  layout(); introSheet(); fit(); requestAnimationFrame(loop);
+}
+window.claude?.hot?.snapshot?.(() => ({ mode: S.mode, li: S.li, pi: S.pi, speed: S.speed }));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
