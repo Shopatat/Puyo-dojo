@@ -105,6 +105,8 @@ body[data-guide] .acts,body[data-guide] .coach{display:none}
 .pal{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .pal button{width:40px;height:40px;border-radius:50%;border:3px solid transparent;cursor:pointer}
 .pal button[aria-pressed=true]{border-color:var(--ink)}
+.keys .gb{font-weight:800;color:inherit}
+#btnStyle{font:inherit;font-size:16px;background:transparent;color:inherit;border:1px solid var(--line);border-radius:8px;padding:2px 6px}
 .keys{margin-top:18px;font-size:14px;color:var(--soft)}
 .keys table{border-collapse:collapse;width:100%}
 .keys td{padding:4px 0;border-top:1px solid var(--line);text-align:left;vertical-align:top}
@@ -212,6 +214,7 @@ body[data-mode=atelier] #goalbar .goal,body[data-guide] #goalbar .goal{display:n
     <button class="btn" id="bPause">Pause</button>
     <a class="btn" href="planche.html" style="text-decoration:none;display:inline-flex;align-items:center">Planche des formes</a>
     <span class="pill" id="pad">Manette : <b>aucune</b></span>
+    <label class="spd" for="btnStyle">Boutons <select id="btnStyle"><option value="auto">Auto</option><option value="nin">8BitDo / Switch</option><option value="ps">PlayStation</option><option value="xb">Xbox</option></select></label>
   </div>
 </header>
 <div class="chips" id="chips"></div>
@@ -255,16 +258,16 @@ body[data-mode=atelier] #goalbar .goal,body[data-guide] #goalbar .goal{display:n
     <div class="keys">
       <table>
         <tr><td>◀ ▶</td><td>Déplacer (croix directionnelle)</td></tr>
-        <tr><td>X / ✕</td><td>Tourner anti-horaire (B sur Switch)</td></tr>
-        <tr><td>C / ○</td><td>Tourner horaire (A sur Switch)</td></tr>
+        <tr><td>X / <b class="gb" data-b="0">✕</b></td><td>Tourner anti-horaire (bouton du bas)</td></tr>
+        <tr><td>C / <b class="gb" data-b="1">○</b></td><td>Tourner horaire (bouton de droite)</td></tr>
         <tr><td>▼</td><td>Descendre plus vite</td></tr>
         <tr><td>▲</td><td>Poser d'un coup (entraînement)</td></tr>
-        <tr><td>Espace / Options</td><td>Pause, plateau visible</td></tr>
-        <tr><td>− + / L2 R2</td><td>Ralentir, accélérer</td></tr>
-        <tr><td>U / △</td><td>Annuler le coup</td></tr>
-        <tr><td>H / □</td><td>Indice</td></tr>
-        <tr><td>R / Create</td><td>Recommencer</td></tr>
-        <tr><td>L1 R1</td><td>Leçon précédente, suivante</td></tr>
+        <tr><td>Espace / <b class="gb" data-b="9">Options</b></td><td>Pause, plateau visible</td></tr>
+        <tr><td>− + / <b class="gb" data-b="6">L2</b> <b class="gb" data-b="7">R2</b></td><td>Ralentir, accélérer</td></tr>
+        <tr><td>U / <b class="gb" data-b="3">△</b></td><td>Annuler le coup</td></tr>
+        <tr><td>H / <b class="gb" data-b="2">□</b></td><td>Indice</td></tr>
+        <tr><td>R / <b class="gb" data-b="8">Create</b></td><td>Recommencer</td></tr>
+        <tr><td><b class="gb" data-b="4">L1</b> <b class="gb" data-b="5">R1</b></td><td>Leçon précédente, suivante</td></tr>
       </table>
     </div>
   </aside>
@@ -1191,19 +1194,51 @@ document.querySelectorAll('#tpad button').forEach(b => {
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => b.addEventListener(t, () => press(k, false)));
 });
 
-/* ---------- entrées : manette (DualSense, disposition standard) ---------- */
+/* ---------- entrées : manette (disposition standard : DualSense, 8BitDo, Switch Pro, Xbox) ----------
+   Les boutons sont lus par POSITION : 0 = bas, 1 = droite, 2 = gauche, 3 = haut.
+   Sur une 8BitDo (disposition Nintendo) : B tourne à gauche, A à droite, comme dans le jeu sur Switch. */
 const PADMAP = { 14: 'left', 15: 'right', 13: 'down', 12: 'place', 0: 'ccw', 1: 'cw', 2: 'hint', 3: 'undo', 4: 'prev', 5: 'next', 6: 'slower', 7: 'faster', 8: 'reset', 9: 'pause' };
-let padPrev = {}, padName = '';
+const BTNLAB = {
+  ps:  ['✕', '○', '□', '△', 'L1', 'R1', 'L2', 'R2', 'Create', 'Options'],
+  nin: ['B', 'A', 'Y', 'X', 'L', 'R', 'ZL', 'ZR', '−', '+'],
+  xb:  ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu']
+};
+let btnPref = 'auto', btnStyle = 'ps';
+try { btnPref = localStorage.getItem('puyodojo.btn') || 'auto'; } catch (e) {}
+function padKind(id) {
+  if (/8bitdo|2dc8|nintendo|057e|switch|joy-?con|pro controller/i.test(id)) return { s: 'nin', n: /8bitdo|2dc8/i.test(id) ? '8BitDo' : 'Switch' };
+  if (/xbox|xinput|045e|microsoft/i.test(id)) return { s: 'xb', n: 'Xbox' };
+  if (/dualsense|dualshock|054c|playstation|sony/i.test(id)) return { s: 'ps', n: /dualshock/i.test(id) ? 'DualShock' : 'DualSense' };
+  return { s: null, n: 'connectée' };
+}
+function lab(i) { return BTNLAB[btnStyle][i]; }
+function applyBtnLabels() {
+  document.querySelectorAll('.gb').forEach(el => { el.textContent = lab(+el.dataset.b); });
+  $('btnStyle').value = btnPref;
+}
+let padPrev = {}, padName = '', padAuto = null;
+function hatDir(v) { // croix vue comme un « hat » (manettes en mode non standard)
+  if (v === undefined || v < -1.05 || v > 1.05) return {};
+  const i = Math.round((v + 1) * 7 / 2); // 0 haut, 2 droite, 4 bas, 6 gauche
+  return { up: i === 0 || i === 1 || i === 7, right: i >= 1 && i <= 3, down: i >= 3 && i <= 5, left: i >= 5 && i <= 7 };
+}
 function pollPad() {
   let pads = []; try { pads = navigator.getGamepads ? [...navigator.getGamepads()] : []; } catch (e) { pads = []; }
-  const gp = pads.find(p => p && p.connected);
-  const name = gp ? (/dualsense|054c/i.test(gp.id) ? 'DualSense' : 'connectée') : 'aucune';
-  if (name !== padName) { padName = name; $('pad').innerHTML = `Manette : <b>${name}</b>`; }
+  const gp = pads.find(p => p && p.connected && p.buttons && p.buttons.length);
+  const kind = gp ? padKind(gp.id) : { s: null, n: 'aucune' };
+  if (kind.n !== padName) {
+    padName = kind.n; padAuto = kind.s; $('pad').innerHTML = `Manette : <b>${kind.n}</b>`;
+    const ns = btnPref === 'auto' ? (padAuto || 'ps') : btnPref; if (ns !== btnStyle) { btnStyle = ns; applyBtnLabels(); }
+  }
   if (!gp) return;
   const ax = gp.axes[0] || 0, ay = gp.axes[1] || 0;
+  const hat = gp.mapping === 'standard' ? {} : hatDir(gp.axes[9]);
   for (const [i, k] of Object.entries(PADMAP)) {
     let on = !!(gp.buttons[i] && gp.buttons[i].pressed);
-    if (k === 'left') on = on || ax < -0.6; if (k === 'right') on = on || ax > 0.6; if (k === 'down') on = on || ay > 0.6;
+    if (k === 'left') on = on || ax < -0.6 || !!hat.left;
+    if (k === 'right') on = on || ax > 0.6 || !!hat.right;
+    if (k === 'down') on = on || ay > 0.6 || !!hat.down;
+    if (k === 'place') on = on || !!hat.up;
     if (on !== !!padPrev[k]) {
       if (on && $('ban').classList.contains('show') && (k === 'cw' || k === 'ccw')) press('banner', true);
       else press(k, on);
@@ -1211,7 +1246,15 @@ function pollPad() {
     padPrev[k] = on;
   }
 }
-addEventListener('gamepadconnected', () => say('Manette détectée. ✕ et ○ pour tourner, Options pour la pause.'));
+addEventListener('gamepadconnected', e => {
+  const k = padKind(e.gamepad.id); if (btnPref === 'auto') { btnStyle = k.s || 'ps'; applyBtnLabels(); }
+  say(`Manette ${k.n === 'connectée' ? '' : k.n + ' '}détectée. ${lab(0)} et ${lab(1)} pour tourner, ${lab(9)} pour la pause.`);
+});
+$('btnStyle').addEventListener('change', e => {
+  btnPref = e.target.value; try { localStorage.setItem('puyodojo.btn', btnPref); } catch (er) {}
+  btnStyle = btnPref === 'auto' ? (padAuto || 'ps') : btnPref; applyBtnLabels();
+});
+applyBtnLabels();
 
 /* ---------- boutons ---------- */
 function setSpeed(v) { S.speed = Math.max(0.1, Math.min(1, Math.round(v * 20) / 20)); $('speed').value = Math.round(S.speed * 100); $('spdv').textContent = Math.round(S.speed * 100) + ' %'; }
