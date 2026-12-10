@@ -53,6 +53,18 @@ section p{margin:0}
 .step span{font-weight:800;font-size:15px}
 .foot{color:var(--soft);font-size:15px}
 .foot a{color:var(--ink)}
+/* THÈME arcade (même style que l'appli) */
+:root{--acc:#ff4f8b;--sky1:#2a4fe0;--sky2:#6b2fd6;--sky3:#d23a96;--navy:#141c6b;--sun:#ffd23f}
+.head{background:radial-gradient(rgba(255,255,255,.09) 1.4px,transparent 1.6px) 0 0/16px 16px,linear-gradient(120deg,var(--sky1),var(--sky2) 60%,var(--sky3));color:#fff;border-bottom:3px solid #fff}
+.head h1{color:#fff;text-shadow:0 3px 0 var(--navy),2px 0 0 var(--navy),-2px 0 0 var(--navy),0 -2px 0 var(--navy)}
+.head h1 span{color:var(--sun)}
+.head a{color:#fff!important}
+.toc a[aria-current=true],.toc a:hover{border-color:var(--sky1)}
+.badge{background:linear-gradient(180deg,#ffe27a,var(--sun));color:var(--navy);border:2px solid #fff;box-shadow:0 2px 0 rgba(20,28,107,.35)}
+.board{background:linear-gradient(180deg,#14287a,#0c1650);border-radius:14px;box-shadow:0 0 0 4px #37b6ff,0 0 0 7px #fff,0 6px 16px rgba(10,10,60,.35);margin:7px}
+.card{border:3px solid #fff;box-shadow:0 4px 0 rgba(20,28,107,.12)}
+.step button{background:linear-gradient(180deg,#fff,#dde8ff);border:2px solid #c9d6f5;color:var(--sky1);box-shadow:0 3px 0 rgba(20,28,107,.3)}
+.step button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(20,28,107,.3)}
 @media(max-width:820px){.head{grid-template-columns:minmax(0,1fr)}section{grid-template-columns:minmax(0,1fr);gap:16px}}
 @media(max-width:520px){.cards{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -163,17 +175,24 @@ const COL = { 1: '#ef3b3b', 2: '#2fb84f', 3: '#2f7bef', 4: '#f5c518', 9: '#aab4b
 const CN = { 1: 'rouge', 2: 'vert', 3: 'bleu', 4: 'jaune', 9: 'Ojama' };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let gid = 0;
-function defs() { return `<defs>${[1, 2, 3, 4, 9].map(c => `<radialGradient id="g${c}" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".28" stop-color="${COL[c]}"/><stop offset="1" stop-color="${shade(COL[c])}"/></radialGradient>`).join('')}</defs>`; }
-function shade(h) { const n = parseInt(h.slice(1), 16); const f = v => Math.floor(v * 0.6); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; }
+function defs() { return `<defs>${[1, 2, 3, 4, 9].map(c => `<radialGradient id="g${c}" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="${COL[c]}"/><stop offset="1" stop-color="${shade(COL[c], 0.72)}"/></radialGradient>`).join('')}</defs>`; }
+function faceSvg(x, y, r) {
+  const ex = r * 0.3, ey = y - r * 0.05, d = '#1b1530';
+  return `<ellipse cx="${x - r * 0.55}" cy="${y + r * 0.22}" rx="${r * 0.15}" ry="${r * 0.09}" fill="#ff7896" fill-opacity=".4"/><ellipse cx="${x + r * 0.55}" cy="${y + r * 0.22}" rx="${r * 0.15}" ry="${r * 0.09}" fill="#ff7896" fill-opacity=".4"/>` +
+    `<ellipse cx="${x - ex}" cy="${ey}" rx="${r * 0.1}" ry="${r * 0.15}" fill="${d}"/><ellipse cx="${x + ex}" cy="${ey}" rx="${r * 0.1}" ry="${r * 0.15}" fill="${d}"/>` +
+    `<circle cx="${x - ex - r * 0.03}" cy="${ey - r * 0.06}" r="${r * 0.04}" fill="#fff"/><circle cx="${x + ex - r * 0.03}" cy="${ey - r * 0.06}" r="${r * 0.04}" fill="#fff"/>` +
+    `<path d="M${x - r * 0.09} ${y + r * 0.22} Q${x} ${y + r * 0.32} ${x + r * 0.09} ${y + r * 0.22}" stroke="${d}" stroke-width="${r * 0.07}" fill="none" stroke-linecap="round"/>`;
+}
+function shade(h, k = 0.6) { const n = parseInt(h.slice(1), 16); const f = v => Math.floor(v * k); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; }
 // dessine une grille : cells [{x,y,c,id,add}], step {id: maillon}, pop [ids] à mettre en avant, rows = lignes visibles
 function grid(cells, step, rows, pop, numbers) {
   const S = 40, W = 6 * S, top = rows > 12 ? S * 0.6 : 0, vis = Math.min(rows, 12), H = top + vis * S;
   const sy = y => top + (vis - 1 - y) * S;
   const popset = new Set(pop || []);
   let o = `<svg viewBox="0 0 ${W} ${H}" role="img">`;
-  if (top) o += `<rect width="${W}" height="${top}" fill="#0f2027"/><text x="${W - 6}" y="${top - 6}" text-anchor="end" font-size="12" fill="#6d8792" font-family="Nunito">13e ligne</text>`;
-  for (let x = 1; x < 6; x++) o += `<line x1="${x * S}" y1="${top}" x2="${x * S}" y2="${H}" stroke="#1f3843"/>`;
-  for (let y = 1; y < vis; y++) o += `<line x1="0" y1="${top + y * S}" x2="${W}" y2="${top + y * S}" stroke="#1f3843"/>`;
+  if (top) o += `<rect width="${W}" height="${top}" fill="#0a1450" fill-opacity=".5"/><text x="${W - 6}" y="${top - 6}" text-anchor="end" font-size="12" fill="#6d8792" font-family="Nunito">13e ligne</text>`;
+  for (let x = 1; x < 6; x++) o += `<line x1="${x * S}" y1="${top}" x2="${x * S}" y2="${H}" stroke="#a0c8ff" stroke-opacity=".14"/>`;
+  for (let y = 1; y < vis; y++) o += `<line x1="0" y1="${top + y * S}" x2="${W}" y2="${top + y * S}" stroke="#a0c8ff" stroke-opacity=".14"/>`;
   if (vis === 12) { const kx = 2.5 * S, ky = sy(11) + S / 2; o += `<path d="M${kx - 8} ${ky - 8}L${kx + 8} ${ky + 8}M${kx + 8} ${ky - 8}L${kx - 8} ${ky + 8}" stroke="#ff5a36aa" stroke-width="3"/>`; }
   const at = {}; cells.forEach(p => at[p.x + ',' + p.y] = p);
   // liaisons entre Puyos voisins de même couleur
@@ -181,8 +200,8 @@ function grid(cells, step, rows, pop, numbers) {
     if (p.add || p.c === 9 || p.y > 11) return;
     const r = at[(p.x + 1) + ',' + p.y], u = at[p.x + ',' + (p.y + 1)];
     const lo = id2 => popset.size && !(popset.has(p.id) && popset.has(id2)) ? ' opacity=".35"' : '';
-    if (r && r.c === p.c && !r.add) o += `<rect${lo(r.id)} x="${(p.x + 0.5) * S}" y="${sy(p.y) + S / 2 - 11}" width="${S}" height="22" fill="${COL[p.c]}"/>`;
-    if (u && u.c === p.c && !u.add && u.y <= 11) o += `<rect${lo(u.id)} x="${(p.x + 0.5) * S - 11}" y="${sy(u.y) + S / 2}" width="22" height="${S}" fill="${COL[p.c]}"/>`;
+    if (r && r.c === p.c && !r.add) o += `<rect${lo(r.id)} x="${(p.x + 0.5) * S}" y="${sy(p.y) + S / 2 - 13}" width="${S}" height="26" fill="${COL[p.c]}"/>`;
+    if (u && u.c === p.c && !u.add && u.y <= 11) o += `<rect${lo(u.id)} x="${(p.x + 0.5) * S - 13}" y="${sy(u.y) + S / 2}" width="26" height="${S}" fill="${COL[p.c]}"/>`;
   });
   cells.forEach(p => {
     if (p.y >= rows) return;
@@ -192,11 +211,14 @@ function grid(cells, step, rows, pop, numbers) {
       o += `<circle cx="${cx}" cy="${cy}" r="${r - 2}" fill="${COL[p.c]}" fill-opacity=".6" stroke="#fff" stroke-width="2.5" stroke-dasharray="5 4"/>`;
       o += `<text x="${cx}" y="${cy + 6}" text-anchor="middle" font-size="18" fill="#fff">★</text>`;
     } else {
-      o += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#g${p.c})" opacity="${dim ? 0.35 : p.y > 11 ? 0.55 : 1}"/>`;
+      const op = dim ? 0.35 : p.y > 11 ? 0.55 : 1, dk = p.c === 9 ? '#5d6a7a' : shade(COL[p.c], 0.42);
+      o += `<g opacity="${op}"><circle cx="${cx}" cy="${cy}" r="${r}" fill="${dk}"/><circle cx="${cx}" cy="${cy}" r="${r - 2.4}" fill="url(#g${p.c})"/>`;
+      if (p.c !== 9 && !(numbers && step[p.id])) o += faceSvg(cx, cy + 1, r);
+      o += `<ellipse cx="${cx - r * 0.28}" cy="${cy - r * 0.4}" rx="${r * 0.32}" ry="${r * 0.18}" transform="rotate(-25 ${cx - r * 0.28} ${cy - r * 0.4})" fill="#fff" fill-opacity=".75"/></g>`;
       if (popset.has(p.id)) o += `<circle cx="${cx}" cy="${cy}" r="${r + 1}" fill="none" stroke="#fff" stroke-width="3"/>`;
     }
     const n = step[p.id];
-    if (numbers && n && !p.add) o += `<text x="${cx}" y="${cy + 6}" text-anchor="middle" font-size="17" font-weight="800" font-family="Nunito" fill="${p.c === 4 || p.c === 9 ? '#14202a' : '#fff'}">${n}</text>`;
+    if (numbers && n && !p.add) o += `<text x="${cx}" y="${cy + 6}" text-anchor="middle" font-size="18" font-weight="800" font-family="Baloo 2,Nunito" fill="#fff" stroke="#141c6b" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${n}</text>`;
   });
   return o + '</svg>';
 }
