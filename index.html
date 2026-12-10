@@ -107,9 +107,12 @@ body[data-guide] .acts,body[data-guide] .coach{display:none}
 .pal button[aria-pressed=true]{border-color:var(--ink)}
 .keys .gb{font-weight:800;color:inherit}
 #btnStyle{font:inherit;font-size:16px;background:transparent;color:inherit;border:1px solid var(--line);border-radius:8px;padding:2px 6px}
-#padtest{position:fixed;inset:0;z-index:99;background:rgba(5,12,15,.85);display:flex;align-items:center;justify-content:center;padding:16px}
-#padtest .ptin{background:#fff;color:#13232b;border-radius:16px;padding:16px;width:min(420px,100%);max-height:90vh;overflow:auto}
-#padtest h2{margin:0 0 6px}#padtest p{margin:0 0 10px;font-size:14px}
+#tipmodal,#padtest{position:fixed;inset:0;z-index:99;background:rgba(5,12,15,.85);display:flex;align-items:center;justify-content:center;padding:16px}
+#tipmodal .ptin,#padtest .ptin{background:#fff;color:#13232b;border-radius:16px;padding:16px;width:min(420px,100%);max-height:90vh;overflow:auto}
+#tipmodal h2,#padtest h2{margin:0 0 6px}#tipmodal p,#padtest p{margin:0 0 10px;font-size:15px;line-height:1.45}
+#tipT{margin:0 0 6px;font-size:14px;line-height:1.35;color:#e8eef1}
+.tipb{display:flex;flex-wrap:wrap;gap:4px}.tipb .btn{padding:4px 8px;font-size:13px;min-height:0}
+#tipSee[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
 #ptout{background:#0b171c;color:#cfe;font-size:12px;padding:10px;border-radius:10px;white-space:pre-wrap;word-break:break-all;min-height:160px;margin:0 0 12px}
 .keys{margin-top:18px;font-size:14px;color:var(--soft)}
 .keys table{border-collapse:collapse;width:100%}
@@ -120,7 +123,7 @@ body[data-guide] .acts,body[data-guide] .coach{display:none}
 .chips button[aria-current=true]{background:var(--ink);color:var(--bg)}
 .chips button.done{border-color:var(--ok)}
 @media(max-width:1100px){.wrap{grid-template-columns:minmax(0,1fr) 340px}nav{display:none}.chips{display:flex}}
-@media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr)}aside{border-left:0;border-top:1px solid var(--line)}.stage{padding:12px;gap:12px}.field{width:min(100%,calc((100svh - 330px) * .476))}.pad{display:grid;order:2}.side{order:3;width:100%;flex-direction:row;flex-wrap:wrap;gap:8px}.side .box{flex:1 1 100px;padding:8px 10px}.side .box:nth-child(4){flex-basis:100%}#nx{max-width:80px}.big{font-size:26px}.top{gap:8px 12px;padding:10px 16px}.top h1{font-size:24px}#pad{display:none}.tools{margin-left:0}}
+@media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr)}aside{border-left:0;border-top:1px solid var(--line)}.stage{padding:12px;gap:12px}.field{width:min(100%,calc((100svh - 330px) * .476))}.pad{display:grid;order:2}.side{order:3;width:100%;flex-direction:row;flex-wrap:wrap;gap:8px}.side .box{flex:1 1 100px;padding:8px 10px}#logbox,#tipbox{flex-basis:100%}#nx{max-width:80px}.big{font-size:26px}.top{gap:8px 12px;padding:10px 16px}.top h1{font-size:24px}#pad{display:none}.tools{margin-left:0}}
 .pbtns,#goalbar,.sheet{display:none}
 @media(max-width:600px),(max-height:500px) and (orientation:landscape){
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
@@ -132,7 +135,7 @@ button{touch-action:manipulation}
 .pbtns .btn{min-height:40px;padding:6px 12px}
 .chips{display:none!important}
 .wrap{display:block;flex:1;min-height:0}
-.stage{height:100%;display:grid;align-items:stretch;grid-template-columns:minmax(0,1fr) 64px;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;padding:8px max(10px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 8px) max(10px,env(safe-area-inset-left,0px));-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.stage{height:100%;display:grid;align-items:stretch;grid-template-columns:minmax(0,1fr) 100px;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;padding:8px max(10px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 8px) max(10px,env(safe-area-inset-left,0px));-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #goalbar{display:flex;grid-column:1/-1;align-items:center;gap:8px;min-height:34px;color:#e8eef1;font-size:14px;font-weight:800}
 #goalbar .goal{margin:0;padding:6px 10px;background:#1b313b;border-radius:10px;flex:1;font-size:14px}
 #goalbar .goal i{width:18px;height:18px;border-width:2px}
@@ -151,7 +154,8 @@ body[data-mode=atelier] #goalbar .goal,body[data-guide] #goalbar .goal{display:n
 .side{grid-column:2;grid-row:2;width:auto;flex-direction:column;gap:6px;order:0}
 .side .box{padding:6px 8px;border-radius:10px;flex:none}
 .side .box h3{font-size:12px;margin-bottom:2px}
-.side .box:nth-child(4),.steps{display:none!important}
+#logbox,.steps{display:none!important}
+#tipbox{flex:1 1 auto;min-height:0;overflow:auto}#tipT{font-size:12px;line-height:1.3}.tipb{flex-direction:column}.tipb .btn{font-size:12px;padding:5px 4px;width:100%}
 .side .pill{font-size:11px;white-space:normal;line-height:1.2}
 .side .box:nth-child(3) .pill{display:none}
 #nx{max-width:none;aspect-ratio:2/2.4}
@@ -187,7 +191,9 @@ body[data-mode=atelier] #goalbar .goal,body[data-guide] #goalbar .goal{display:n
 .fcell{grid-column:2;grid-row:1/3;align-items:center}
 .side{grid-column:3;grid-row:1;overflow:auto;min-height:0;flex-direction:row;flex-wrap:wrap;align-content:flex-start}
 .side .box{flex:1 1 90px}
-.side .box:nth-child(4){display:block!important;flex-basis:100%}
+#logbox{display:none}
+#tipbox{flex-basis:100%}
+#logbox{display:block!important;flex-basis:100%}
 .side .pbtns{display:flex;flex-basis:100%;margin:0}
 .side .pbtns #pLesson{display:none}
 .side .pbtns .btn{flex:1;background:#1b313b;border-color:#2a4652;color:#e8eef1}
@@ -237,7 +243,8 @@ body[data-mode=atelier] #goalbar .goal,body[data-guide] #goalbar .goal{display:n
       <div class="box"><h3>Suivantes</h3><canvas id="nx"></canvas></div>
       <div class="box"><h3>Chaîne</h3><div class="big" id="chain">0</div><div class="pill" style="color:#9fb6c0">meilleure : <b id="best" style="color:#fff">0</b></div></div>
       <div class="box"><h3>Score</h3><div class="big" id="score">0</div><div class="pill" style="color:#9fb6c0"><b id="sent" style="color:#fff">0</b> Ojama envoyés</div></div>
-      <div class="box"><h3>Détail</h3><div class="log" id="log">Le détail de chaque maillon s'affiche ici.</div></div>
+      <div class="box" id="logbox"><h3>Détail</h3><div class="log" id="log">Le détail de chaque maillon s'affiche ici.</div></div>
+      <div class="box" id="tipbox"><h3>Conseil</h3><p id="tipT"></p><div class="tipb"><button class="btn" id="tipSee">Voir</button><button class="btn" id="tipWhy">Pourquoi ?</button><button class="btn" id="tipUndo">Annuler</button></div></div>
       <div class="steps" id="steps"><button class="btn" id="stPrev" aria-label="Étape précédente">◀</button><button class="btn" id="stNext" aria-label="Étape suivante">▶</button></div>
     </div>
     <div class="pad" id="tpad">
@@ -277,6 +284,7 @@ body[data-mode=atelier] #goalbar .goal,body[data-guide] #goalbar .goal{display:n
     </div>
   </aside>
 </div>
+<div id="tipmodal" hidden><div class="ptin"><h2 id="tmT"></h2><p id="tmP"></p><p id="tmR" style="color:#2c6e8a;font-weight:700"></p><button class="btn pri" id="tmClose">Compris</button></div></div>
 <div id="padtest" hidden><div class="ptin"><h2>Test manette</h2><p>Appuie sur des boutons de ta manette. Ce que l’appli reçoit s’affiche ici.</p><pre id="ptout">…</pre><button class="btn pri" id="ptClose">Fermer</button></div></div>
 <div class="sheet" id="shMenu" hidden><div class="shin"><div class="shhead"><h2>Menu</h2><button class="btn" data-close>Fermer</button></div><div id="shMenuBody"></div></div></div>
 <div class="sheet" id="shLesson" hidden><div class="shin"><div class="shhead"><h2>Leçon</h2><button class="btn pri" data-close>Jouer</button></div><div id="shLessonBody"></div></div></div>
@@ -562,58 +570,58 @@ if (typeof module !== 'undefined') module.exports = { LESSONS, PATTERNS, CHAPTER
 // Explications pas à pas : une entrée par pose (move) et un texte par maillon (chain)
 const GUIDES = {
   quatre: { intro: 'Deux rouges et deux verts attendent en bas. Il faut 4 Puyos de même couleur qui se touchent par les côtés.',
-    steps: [{ move: 'La paire rouge se couche à gauche, posée sur les 2 rouges du bas : ça forme un carré de 4.', chain: ['4 rouges se touchent par les côtés : ils éclatent.'] }],
+    steps: [{ tip: 'Couche la paire rouge en colonnes 1-2, sur les 2 rouges du bas.', move: 'La paire rouge se couche à gauche, posée sur les 2 rouges du bas : ça forme un carré de 4.', chain: ['4 rouges se touchent par les côtés : ils éclatent.'] }],
     end: 'Retiens : 4 qui se touchent par les côtés, jamais en diagonale.' },
   simul: { intro: '3 rouges à gauche, 3 verts à droite. Une seule paire peut compléter les deux groupes.',
-    steps: [{ move: 'La paire se couche au milieu : le rouge tombe sur les rouges, le vert sur les verts.', chain: ['Les deux groupes éclatent au même moment : ça compte pour 1 maillon, avec un bonus de couleurs.'] }],
+    steps: [{ tip: 'Couche la paire au milieu : rouge sur les rouges, vert sur les verts.', move: 'La paire se couche au milieu : le rouge tombe sur les rouges, le vert sur les verts.', chain: ['Les deux groupes éclatent au même moment : ça compte pour 1 maillon, avec un bonus de couleurs.'] }],
     end: 'Un éclatement simultané rapporte plus, mais une chaîne rapporte encore bien plus.' },
   nuisances: { intro: 'Les gris ne forment jamais de groupe. Ils partent seulement quand un groupe collé à eux éclate.',
-    steps: [{ move: 'Les 2 bleus se couchent sur les 2 bleus du bas : 4 bleus, entourés de gris.', chain: ['Les bleus éclatent et emportent les 4 gris qui les touchent.'] },
-      { move: 'Les jaunes se couchent à droite : ils complètent les 2 jaunes du bas.', chain: ['Les jaunes éclatent et emportent le dernier gris, posé sur eux.'] }],
+    steps: [{ tip: 'Couche les bleus en colonnes 2-3, sur les 2 bleus du bas.', move: 'Les 2 bleus se couchent sur les 2 bleus du bas : 4 bleus, entourés de gris.', chain: ['Les bleus éclatent et emportent les 4 gris qui les touchent.'] },
+      { tip: 'Couche les jaunes en colonnes 4-5, sur les 2 jaunes du bas.', move: 'Les jaunes se couchent à droite : ils complètent les 2 jaunes du bas.', chain: ['Les jaunes éclatent et emportent le dernier gris, posé sur eux.'] }],
     end: 'Pour nettoyer des gris, vise les groupes qui en touchent le plus.' },
   demitour: { intro: 'La paire est coincée dans un puits d\'une case de large. Elle arrive rouge en bas, vert en haut.',
-    steps: [{ move: 'Deux appuis sur un bouton de rotation : la paire s\'inverse. Le vert passe en bas et tombera sur les 3 verts.', chain: ['4 verts éclatent, et les gris collés à eux disparaissent aussi.'] }],
+    steps: [{ tip: 'Tourne 2 fois : le vert passe en bas. Puis pose sur les 3 verts.', move: 'Deux appuis sur un bouton de rotation : la paire s\'inverse. Le vert passe en bas et tombera sur les 3 verts.', chain: ['4 verts éclatent, et les gris collés à eux disparaissent aussi.'] }],
     end: 'Le demi-tour sert dès que la paire est coincée entre deux colonnes hautes.' },
   croix: { intro: 'La colonne 3 est presque pleine : si la case de la croix se remplit, c\'est perdu.',
-    steps: [{ move: 'La paire rouge part en colonne 1, loin de la croix, et complète les 2 rouges du bas.', chain: ['4 rouges éclatent. La colonne 3 n\'a pas bougé : la croix reste libre.'] }],
+    steps: [{ tip: 'Envoie la paire rouge en colonne 1, loin de la croix.', move: 'La paire rouge part en colonne 1, loin de la croix, et complète les 2 rouges du bas.', chain: ['4 rouges éclatent. La colonne 3 n\'a pas bougé : la croix reste libre.'] }],
     end: 'Quand le milieu monte, joue sur les côtés et garde la colonne 3 basse.' },
   chaine1: { intro: 'Les rouges sont en coin : 2 en colonne 2, 1 en haut de la colonne 1. Ils ne se touchent pas encore tous. Les verts sont dessous et à côté.',
-    steps: [{ move: 'Le rouge se pose en haut de la colonne 2 : il touche les 2 rouges du dessous et celui de la colonne 1. Le vert de la paire reste au-dessus.',
+    steps: [{ tip: 'Debout en colonne 2 : le rouge en bas touchera les 3 rouges.', move: 'Le rouge se pose en haut de la colonne 2 : il touche les 2 rouges du dessous et celui de la colonne 1. Le vert de la paire reste au-dessus.',
       chain: ['Maillon 1 : 4 rouges éclatent. Sous le vert, la colonne 2 est vide : il tombe tout en bas (flèche).', 'Maillon 2 : le vert atterrit entre les 2 verts de la colonne 1 et celui de la colonne 3. 4 verts : nouvel éclatement !'] }],
     end: 'Une chaîne, c\'est préparer un groupe qui sera complété par ce qui tombe.' },
   declencheur: { intro: 'Le plateau est déjà monté. Cherche le groupe de 3 tout en bas de la chaîne : les rouges (2 en colonne 1, 1 en colonne 2).',
-    steps: [{ move: 'Le déclencheur : un rouge en haut de la colonne 1. C\'est la seule case qui touche les 3 rouges sans rien abîmer.',
+    steps: [{ tip: 'Debout en colonne 1 : le rouge en bas est le déclencheur.', move: 'Le déclencheur : un rouge en haut de la colonne 1. C\'est la seule case qui touche les 3 rouges sans rien abîmer.',
       chain: ['Maillon 1 : les 4 rouges éclatent. En colonne 2, le rouge du bas disparaît : toute la colonne descend d\'une case.', 'Maillon 2 : les 3 verts de la colonne 2 arrivent au niveau du vert de la colonne 3. 4 verts : ils éclatent.', 'Maillon 3 : les bleus du haut de la colonne 2 descendent à côté des bleus de la colonne 3 : 4 bleus.'] }],
     end: 'Pour trouver le déclencheur, cherche le groupe de 3 dont l\'éclatement fait tomber tout le reste.' },
   escalier: { intro: 'Objectif : 3 maillons. Rouge, vert et bleu vont chacun former une marche, et chaque marche est décalée d\'une case vers le haut par rapport à la précédente. On pose les paires une à une, puis on regarde la chaîne.',
     steps: [
-      { move: 'Deux verts debout en colonne 2, sur le rouge. Ils ne touchent pas le vert de la colonne 3, qui est plus bas, collé au rouge. C\'est voulu : ils ne doivent se rejoindre qu\'après l\'éclatement des rouges.' },
-      { move: 'Un 3e vert en haut de la colonne 2 : la marche verte fait 3 de haut. Le bleu se pose dessus : c\'est le début de la marche suivante, une case plus haut.' },
-      { move: 'Deux bleus en colonne 3, sur le vert. Ils touchent les verts de la colonne 2, pas un bleu : rien n\'éclate. Ce sont les bleus qui attendront en bas.' },
-      { move: 'On tourne la paire : le 2e bleu va tout en haut de la colonne 2, le jaune en colonne 3. Le jaune ne fait pas partie de la chaîne, il remplit juste la place.' },
-      { move: 'Le déclencheur : ce rouge complète les 3 rouges (2 en colonne 1 et 1 en bas de la colonne 2). Tout est prêt.',
+      { tip: 'Verts debout en colonne 2, sur le rouge. Ils ne doivent pas encore toucher le vert d’à côté.', move: 'Deux verts debout en colonne 2, sur le rouge. Ils ne touchent pas le vert de la colonne 3, qui est plus bas, collé au rouge. C\'est voulu : ils ne doivent se rejoindre qu\'après l\'éclatement des rouges.' },
+      { tip: 'Encore debout en colonne 2 : 3e vert de la marche, le bleu commence la marche suivante.', move: 'Un 3e vert en haut de la colonne 2 : la marche verte fait 3 de haut. Le bleu se pose dessus : c\'est le début de la marche suivante, une case plus haut.' },
+      { tip: 'Bleus debout en colonne 3, sur le vert. Ils attendront en bas que les verts tombent.', move: 'Deux bleus en colonne 3, sur le vert. Ils touchent les verts de la colonne 2, pas un bleu : rien n\'éclate. Ce sont les bleus qui attendront en bas.' },
+      { tip: 'Tourne vers la gauche : bleu en haut de la colonne 2, jaune en colonne 3.', move: 'On tourne la paire : le 2e bleu va tout en haut de la colonne 2, le jaune en colonne 3. Le jaune ne fait pas partie de la chaîne, il remplit juste la place.' },
+      { tip: 'Le déclencheur : debout en colonne 1, le rouge en bas.', move: 'Le déclencheur : ce rouge complète les 3 rouges (2 en colonne 1 et 1 en bas de la colonne 2). Tout est prêt.',
         chain: ['Maillon 1 : les 4 rouges éclatent. En colonne 2, le rouge du bas disparaît : toute la colonne descend d\'une case (flèches).', 'Maillon 2 : après la chute, les 3 verts de la colonne 2 touchent le vert de la colonne 3. 4 verts : ils éclatent. Les bleus de la colonne 2 vont descendre.', 'Maillon 3 : les 2 bleus de la colonne 2 tombent en bas et les bleus de la colonne 3 descendent aussi. Ils forment un carré de 4 : dernier maillon.'] }],
     end: 'Le principe de l\'escalier : chaque éclatement fait descendre une colonne d\'une case, juste assez pour compléter le groupe d\'à côté. Le secret : préparer chaque groupe à 3, décalé d\'une case.' },
   sandwich: { intro: 'Objectif : 2 maillons. Le rouge va servir de tranche entre deux morceaux de vert.',
     steps: [
-      { move: 'Le vert se pose au-dessus du rouge, en colonne 1. Le rouge le sépare des verts du bas : il ne les touche pas, donc rien n\'éclate. Le jaune au-dessus ne gêne pas.' },
-      { move: 'Le rouge complète le groupe : 1 rouge en colonne 1 + 2 en colonne 2 + celui-ci = 4. Le bleu se pose dessus.',
+      { tip: 'Debout en colonne 1 : le vert au-dessus du rouge, séparé des verts du bas.', move: 'Le vert se pose au-dessus du rouge, en colonne 1. Le rouge le sépare des verts du bas : il ne les touche pas, donc rien n\'éclate. Le jaune au-dessus ne gêne pas.' },
+      { tip: 'Debout en colonne 2 : ce rouge fait 4 rouges et lance la chaîne.', move: 'Le rouge complète le groupe : 1 rouge en colonne 1 + 2 en colonne 2 + celui-ci = 4. Le bleu se pose dessus.',
         chain: ['Maillon 1 : les 4 rouges éclatent, dont la tranche de la colonne 1. Le vert du haut n\'a plus rien dessous : il tombe (flèche).', 'Maillon 2 : le vert atterrit sur les 2 verts du bas, à côté du vert de la colonne 2. 4 verts : ils éclatent.'] }],
     end: 'Le sandwich : on intercale une autre couleur entre deux morceaux d\'un groupe. Quand l\'intercalaire éclate, les morceaux se rejoignent.' },
   allclear: { intro: '3 rouges et 3 bleus, et rien d\'autre sur le plateau.',
-    steps: [{ move: 'La paire se couche : le rouge à côté des rouges, le bleu sur les bleus.', chain: ['Les deux groupes éclatent ensemble : plus rien sur le plateau. All Clear : 30 Ojama de bonus à ta prochaine attaque.'] }],
+    steps: [{ tip: 'Couche en colonnes 2-3 : rouge à côté des rouges, bleu sur les bleus.', move: 'La paire se couche : le rouge à côté des rouges, le bleu sur les bleus.', chain: ['Les deux groupes éclatent ensemble : plus rien sur le plateau. All Clear : 30 Ojama de bonus à ta prochaine attaque.'] }],
     end: 'L\'All Clear se joue surtout en tout début de partie.' },
   gtr1: { intro: 'Le GTR monté. Les rouges font un coin en haut à gauche. Le bleu posé sur eux en colonne 2 s\'appelle le crochet.',
-    steps: [{ move: 'Le rouge en haut de la colonne 1 complète le coin : 4 rouges.',
+    steps: [{ tip: 'Debout en colonne 1 : le rouge en bas complète le coin.', move: 'Le rouge en haut de la colonne 1 complète le coin : 4 rouges.',
       chain: ['Maillon 1 : les rouges éclatent. Le crochet bleu n\'a plus de rouge dessous : il tombe d\'une case.', 'Maillon 2 : le crochet relie les 2 bleus du bas au bleu de la colonne 3. 4 bleus éclatent, la colonne 3 descend.', 'Maillon 3 : le vert du haut de la colonne 3 tombe à côté des 3 verts de droite : 5 verts éclatent.', 'Maillon 4 : le jaune de la colonne 4 descend sur les 3 jaunes du bas : dernier maillon.'] }],
     end: 'Le GTR plaît parce que son dessus reste plat : on peut empiler d\'autres maillons par-dessus.' },
   gtr2: { intro: 'La base du bas est posée. Il reste à construire le coin rouge, le crochet bleu et le haut des colonnes 3 et 4.',
     steps: [
-      { move: 'Deux rouges couchés sur les bleus des colonnes 1 et 2 : le bas du coin.' },
-      { move: 'En colonne 3 : un bleu sur le vert, puis un vert par-dessus. Le bleu rejoindra les bleus du bas au maillon 2, le vert ira avec les verts de droite au maillon 3.' },
-      { move: 'Couchée : un rouge en colonne 1 (3e rouge du coin) et le crochet bleu en colonne 2, posé sur les rouges.' },
-      { move: 'Deux jaunes au-dessus des verts de droite : ils retomberont sur les jaunes du bas à la fin.' },
-      { move: 'Le déclencheur rouge en haut de la colonne 1.',
+      { tip: 'Couche les 2 rouges en colonnes 1-2, sur les bleus : le bas du coin.', move: 'Deux rouges couchés sur les bleus des colonnes 1 et 2 : le bas du coin.' },
+      { tip: 'Debout en colonne 3 : bleu en bas, vert au-dessus.', move: 'En colonne 3 : un bleu sur le vert, puis un vert par-dessus. Le bleu rejoindra les bleus du bas au maillon 2, le vert ira avec les verts de droite au maillon 3.' },
+      { tip: 'Couche en colonnes 1-2 : rouge en colonne 1, bleu en colonne 2 (le crochet).', move: 'Couchée : un rouge en colonne 1 (3e rouge du coin) et le crochet bleu en colonne 2, posé sur les rouges.' },
+      { tip: 'Couche les jaunes en colonnes 4-5, au-dessus des verts.', move: 'Deux jaunes au-dessus des verts de droite : ils retomberont sur les jaunes du bas à la fin.' },
+      { tip: 'Le déclencheur : debout en colonne 1, le rouge en bas.', move: 'Le déclencheur rouge en haut de la colonne 1.',
         chain: ['Maillon 1 : les rouges éclatent, le crochet bleu tombe d\'une case.', 'Maillon 2 : le crochet relie les bleus du bas au bleu de la colonne 3 : 4 bleus.', 'Maillon 3 : le vert de la colonne 3 descend à côté des verts de droite : 5 verts.', 'Maillon 4 : les jaunes du haut descendent sur les jaunes du bas : dernier maillon.'] }],
     end: 'Tu viens de monter un GTR complet. Dans l\'atelier, essaie avec des paires au hasard : le coach te dira où va chaque couleur.' }
 };
@@ -978,12 +986,46 @@ function runMacro(dt) {
   S.macro.shift(); act(m.k);
 }
 function hint() {
-  if (S.phase !== 'control' || !S.piece) return;
-  if (S.mode === 'lecon') {
-    const s = lesson().sol[S.qi];
-    if (!s || S.hist.length !== S.qi) { say('Pas d\'indice ici : annule ou recommence pour revenir sur la solution.'); return; }
-    S.hint = { x: s[0], y: 11, rot: s[1], a: S.piece.a, b: S.piece.b }; say('Indice : la silhouette montre où poser cette paire.');
-  } else if (S.mode === 'atelier') { S.hint = patternHint(); say('Indice : placement qui remplit le mieux le schéma.'); }
+  if (S.mode === 'libre') return;
+  S.ghostOn = !S.ghostOn; S.hint = null; tipKey = '';
+  say(S.ghostOn ? 'Silhouette affichée : elle montre où poser chaque paire.' : 'Silhouette cachée : à toi de trouver.');
+}
+/* ---------- conseil du prochain coup (à droite du plateau) ---------- */
+let plan = null, planKey = '', tipKey = '', tipCur = null;
+function getPlan() {
+  const L = lesson(); if (planKey === L.id) return plan;
+  planKey = L.id; const G = GUIDES[L.id]; const g = G ? buildGuide() : null;
+  plan = g ? g.steps.filter(st => st.ghost).map((st, k) => ({ board: JSON.stringify(st.board), ghost: st.ghost, text: st.text, rep: st.rep, tip: (G.steps[k] && G.steps[k].tip) || st.text })) : null;
+  return plan;
+}
+function updateTip() {
+  let key, txt = '', see = false, why = false, und = false, cur = null;
+  if (S.guide || S.mode === 'libre') key = 'hide';
+  else if (S.mode === 'atelier') { key = 'at'; txt = 'Le coach juge ta case en direct. Touche Voir pour la meilleure place.'; see = true; }
+  else {
+    const P = getPlan();
+    if (S.phase !== 'control') return;
+    if (!P) { key = 'none'; txt = 'Ici, suis simplement l’objectif.'; }
+    else if (S.status === 'ok') { key = 'ok'; txt = 'Réussi ! Passe à la suite.'; }
+    else if (S.qi >= P.length) { key = 'end'; txt = 'Plus de coup prévu.'; und = true; }
+    else if (JSON.stringify(S.board) !== P[S.qi].board) { key = 'out' + S.qi; txt = 'Tu t’es écarté du plan. Ça peut marcher quand même ! Pour retrouver mes conseils, annule.'; und = true; }
+    else { cur = P[S.qi]; key = 'p' + S.qi; txt = `Coup ${S.qi + 1}/${P.length} : ${cur.tip}`; see = true; why = true; }
+  }
+  if (S.ghostOn && S.phase === 'control' && S.piece) {
+    if (cur) S.hint = Object.assign({}, cur.ghost, { a: S.piece.a, b: S.piece.b });
+    else if (S.mode === 'atelier' && !S.hint) S.hint = patternHint();
+    else if (S.mode === 'lecon' && !cur) S.hint = null;
+  }
+  key += S.ghostOn ? '+g' : '';
+  if (key === tipKey) return; tipKey = key; tipCur = cur;
+  $('tipbox').hidden = key.startsWith('hide');
+  $('tipT').textContent = txt; $('tipSee').hidden = !see; $('tipWhy').hidden = !why; $('tipUndo').hidden = !und;
+  $('tipSee').setAttribute('aria-pressed', String(!!S.ghostOn)); $('tipSee').textContent = S.ghostOn ? 'Cacher' : 'Voir';
+}
+function openWhy() {
+  if (!tipCur) return;
+  $('tmT').textContent = `Coup ${S.qi + 1} : pourquoi ?`; $('tmP').textContent = tipCur.text; $('tmR').textContent = tipCur.rep || '';
+  $('tipmodal').hidden = false;
 }
 
 /* ---------- pause et pas à pas ---------- */
@@ -1040,7 +1082,7 @@ function loop(now) {
     S.popAnim += dt;
   }
   das(rdt);
-  draw(); drawNext(); updateCoach();
+  draw(); drawNext(); updateCoach(); updateTip();
   $('chain').textContent = S.phase === 'anim' ? S.chain : (S.result && S.result.chain) || 0;
   $('best').textContent = S.best; $('score').textContent = S.score; $('sent').textContent = S.sent;
   requestAnimationFrame(loop);
@@ -1285,6 +1327,7 @@ function padTestTick() {
   $('ptout').textContent = L.join('\n');
   requestAnimationFrame(padTestTick);
 }
+$('tipSee').onclick = hint; $('tipWhy').onclick = openWhy; $('tipUndo').onclick = undo; $('tmClose').onclick = () => { $('tipmodal').hidden = true; };
 $('bPadTest').onclick = () => { if (typeof closeSheets === 'function') closeSheets(); $('padtest').hidden = false; requestAnimationFrame(padTestTick); };
 $('ptClose').onclick = () => { $('padtest').hidden = true; };
 
@@ -1356,7 +1399,7 @@ document.querySelectorAll('.sheet').forEach(sh => sh.addEventListener('click', e
 $('pLesson').onclick = () => openSheet('shLesson'); $('pMenu').onclick = () => openSheet('shMenu'); $('pPause').onclick = () => setPause(!S.paused);
 const roF = new ResizeObserver(sizeField); roF.observe($('fcell'));
 PH.addEventListener('change', layout); LS.addEventListener('change', layout);
-function introSheet() { if (PH.matches && !LS.matches && S.mode !== 'libre') openSheet('shLesson'); else closeSheets(); }
+function introSheet() { closeSheets(); } // la leçon ne s'ouvre plus toute seule : bouton « Leçon » en haut
 
 /* ---------- démarrage ---------- */
 function start(data) {
