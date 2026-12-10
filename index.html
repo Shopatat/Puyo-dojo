@@ -1304,8 +1304,7 @@ function drawMain() {
   // 13e ligne
   cx.fillStyle = 'rgba(5,10,40,.35)'; cx.fillRect(0, 0, w, OY);
   cx.strokeStyle = 'rgba(200,225,255,.07)'; cx.lineWidth = 1;
-  for (let x = 1; x < 6; x++) { cx.beginPath(); cx.moveTo(x * C, OY); cx.lineTo(x * C, h); cx.stroke(); }
-  for (let y = 1; y < 12; y++) { cx.beginPath(); cx.moveTo(0, OY + y * C); cx.lineTo(w, OY + y * C); cx.stroke(); }
+  // pas de grille : les cases sont invisibles, les Puyos s'empilent et fusionnent librement
   cx.strokeStyle = 'rgba(255,255,255,.35)'; cx.beginPath(); cx.moveTo(0, OY); cx.lineTo(w, OY); cx.stroke();
   // croix
   const kx = 2.5 * C, ky = sy(11) + C / 2, k = C * 0.22;
