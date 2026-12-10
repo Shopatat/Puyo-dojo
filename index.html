@@ -221,7 +221,10 @@ body[data-mode=atelier] #goalbar .goal,body[data-guide] #goalbar .goal{display:n
 #btnStyle option{color:#14202a}
 .top #btnStyle{border-color:rgba(255,255,255,.7)}
 .stage{background:radial-gradient(rgba(255,255,255,.09) 1.4px,transparent 1.6px) 0 0/16px 16px,repeating-conic-gradient(from 0deg at 50% 35%,rgba(255,255,255,.07) 0 7deg,transparent 7deg 20deg),linear-gradient(165deg,var(--sky1) 0%,var(--sky2) 55%,var(--sky3) 100%)}
-#cv{background:linear-gradient(180deg,rgba(20,40,120,.92),rgba(12,22,80,.95));border-radius:16px;box-shadow:0 0 0 5px #37b6ff,0 0 0 9px #fff,0 12px 30px rgba(10,10,60,.55)}
+/* cadre du plateau : bordure épaisse bleu ciel à petits points, liseré clair, fond ardoise */
+.field{isolation:isolate}
+.field::before{content:"";position:absolute;inset:-11px;border-radius:20px;z-index:-1;background:radial-gradient(rgba(255,255,255,.38) 1.1px,transparent 1.4px) 0 0/6px 6px,linear-gradient(180deg,#7fdcff 0%,#3aa6f0 45%,#1f6fd6 100%);box-shadow:0 0 0 3px #fff,0 0 0 5px rgba(20,28,107,.55),0 12px 28px rgba(10,10,60,.5),inset 0 2px 0 rgba(255,255,255,.7),inset 0 -3px 0 rgba(10,40,120,.35)}
+#cv{background:radial-gradient(120% 70% at 50% 30%,#4b62a3 0%,#33467f 55%,#25335f 100%);border-radius:10px;box-shadow:0 0 0 3px #16408f,0 0 0 5px #c9efff,inset 0 0 24px rgba(5,10,40,.45)}
 .stage .box{background:linear-gradient(180deg,var(--pan1),var(--pan2));border:3px solid #fff;box-shadow:0 4px 0 rgba(20,28,107,.45);color:#fff}
 .stage .box h3{color:var(--sun);text-transform:uppercase;letter-spacing:.04em;font-family:"Baloo 2",sans-serif}
 .stage .big{color:#fff;text-shadow:0 3px 0 var(--navy),2px 0 0 var(--navy),-2px 0 0 var(--navy),0 -2px 0 var(--navy)}
@@ -1133,62 +1136,111 @@ function fit() {
 }
 const ro = new ResizeObserver(fit); ro.observe(cv); ro.observe(nx);
 function sy(y) { return OY + (11 - y) * C; }   // haut de la case
-/* o (optionnel) : sx, sy = écrasement (rebond), lx, ly = direction du regard (-1..1), mood = 'blink' | 'happy' | 'scared' */
+/* o (optionnel) : sx, sy = écrasement (rebond), lx, ly = direction du regard (-1..1), mood = 'blink' | 'happy' | 'scared'
+   passes : 0 contour (Puyos + liens), 1 gelée des liens, 2 corps des Puyos, 3 visage et reflets */
+function neck(g, px, py, len, up, he, hm) {   // pont de gelée pincé au milieu, de (px,py) vers la droite ou vers le haut
+  g.save(); g.translate(px, py); if (up) g.rotate(-Math.PI / 2);
+  g.beginPath(); g.moveTo(0, -he); g.quadraticCurveTo(len / 2, -hm, len, -he); g.lineTo(len, he); g.quadraticCurveTo(len / 2, hm, 0, he); g.closePath();
+  return g;
+}
 function blobPass(g, px, py, c, v, alpha, links, pass, o) {
   o = o || {};
-  const r = c * 0.45, lw = Math.max(1.5, c * 0.055), garb = v === E.GARB, col = COL[v];
-  const dark = garb ? "#5d6a7a" : shade(col, 0.42), bw = r * 1.5;
+  const r = c * 0.46, lw = Math.max(1.5, c * 0.05), garb = v === E.GARB, col = COL[v];
+  const dark = garb ? "#5d6a7a" : shade(col, 0.42);
   const sx = o.sx || 1, syy = o.sy || 1;
+  if (r - lw <= 0.5) return;
   g.save(); g.globalAlpha = alpha;
-  // liaisons (non déformées)
-  if (links && !garb && pass < 2) {
-    g.fillStyle = pass === 0 ? dark : col; const w = pass === 0 ? bw : bw - lw * 2;
-    if (links.r) g.fillRect(px, py - w / 2, c, w); if (links.u) g.fillRect(px - w / 2, py - c, w, c);
+  if (links && !garb && (links.r || links.u)) {
+    const he0 = r * 0.9, hm0 = r * 0.58;
+    [['r', false], ['u', true]].forEach(([k, up]) => {
+      if (!links[k]) return;
+      if (pass === 0) { neck(g, px, py, c, up, he0, hm0); g.fillStyle = dark; g.fill(); g.restore(); }
+      else if (pass === 1) {
+        const he = he0 - lw, hm = hm0 - lw; neck(g, px, py, c, up, he, hm);
+        const gr = g.createLinearGradient(0, -he, 0, he);
+        gr.addColorStop(0, up ? col : tint(col, 0.3)); gr.addColorStop(0.5, col); gr.addColorStop(1, shade(col, 0.75));
+        g.fillStyle = gr; g.fill(); g.restore();
+      } else if (pass === 3) {
+        neck(g, px, py, c, up, 0, 0);
+        g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.ellipse(c / 2, -hm0 * 0.5, c * 0.22, Math.max(1, hm0 * 0.13), 0, 0, 7); g.fill(); g.restore();
+      }
+    });
   }
+  if (pass === 1) { g.restore(); return; }
   // le Puyo, écrasé vers le bas pour le rebond
   g.translate(px, py + r * (1 - syy)); g.scale(sx, syy);
   if (pass === 0) {
     g.fillStyle = dark; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill();
-  } else if (pass === 1) {
+  } else if (pass === 2) {
     const ri = r - lw;
-    const gr = g.createRadialGradient(-ri * 0.3, -ri * 0.35, ri * 0.05, 0, ri * 0.1, ri * 1.05);
+    const gr = g.createRadialGradient(-ri * 0.3, -ri * 0.4, ri * 0.05, 0, ri * 0.15, ri * 1.05);
     if (garb) { gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.55, '#d3dae3'); gr.addColorStop(1, '#9aa6b4'); }
-    else { gr.addColorStop(0, tint(col, 0.45)); gr.addColorStop(0.45, col); gr.addColorStop(1, shade(col, 0.72)); }
+    else { gr.addColorStop(0, tint(col, 0.5)); gr.addColorStop(0.5, col); gr.addColorStop(1, shade(col, 0.7)); }
     g.fillStyle = gr; g.beginPath(); g.arc(0, 0, ri, 0, 7); g.fill();
+    if (!garb) { g.fillStyle = 'rgba(255,255,255,.18)'; g.beginPath(); g.ellipse(0, ri * 0.62, ri * 0.55, ri * 0.2, 0, 0, 7); g.fill(); }
     if (garb) { g.strokeStyle = '#8793a3'; g.lineWidth = lw; g.beginPath(); g.moveTo(-ri * 0.35, 0); g.lineTo(0, -ri * 0.35); g.lineTo(ri * 0.35, 0); g.lineTo(0, ri * 0.35); g.closePath(); g.stroke(); }
   } else {
-    if (!garb && c >= 16) face(g, 0, r * 0.06, r, o);
-    g.fillStyle = 'rgba(255,255,255,.78)';
-    g.beginPath(); g.ellipse(-r * 0.28, -r * 0.4, r * 0.34, r * 0.19, -0.45, 0, 7); g.fill();
-    g.fillStyle = 'rgba(255,255,255,.55)';
-    g.beginPath(); g.arc(r * 0.12, -r * 0.6, r * 0.07, 0, 7); g.fill();
+    if (!garb && c >= 16) face(g, 0, r * 0.05, r, o, v);
+    g.fillStyle = 'rgba(255,255,255,.85)';
+    g.beginPath(); g.ellipse(-r * 0.3, -r * 0.5, r * 0.3, r * 0.15, -0.35, 0, 7); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.6)';
+    g.beginPath(); g.arc(r * 0.08, -r * 0.64, r * 0.06, 0, 7); g.fill();
   }
   g.restore();
 }
-// bouille originale : petits yeux noirs brillants, joues roses, mini sourire ; le regard et l'humeur changent
-function face(g, px, py, r, o) {
-  const ink = '#1b1530', lx = (o.lx || 0) * r * 0.1, ly = (o.ly || 0) * r * 0.08;
-  const ex = r * 0.3, ey = py - r * 0.05 + ly, mood = o.mood;
-  g.fillStyle = 'rgba(255,120,150,.38)';
-  [-1, 1].forEach(k => { g.beginPath(); g.ellipse(px + k * r * 0.55, py + r * 0.22, r * 0.15, r * 0.09, 0, 0, 7); g.fill(); });
-  g.strokeStyle = ink; g.fillStyle = ink; g.lineCap = 'round'; g.lineWidth = Math.max(1, r * 0.08);
-  if (mood === 'happy') {          // yeux plissés de joie : ^ ^
-    [-1, 1].forEach(k => { const x = px + k * ex; g.beginPath(); g.moveTo(x - r * 0.1, ey + r * 0.04); g.lineTo(x, ey - r * 0.08); g.lineTo(x + r * 0.1, ey + r * 0.04); g.stroke(); });
-    g.beginPath(); g.ellipse(px, py + r * 0.2, r * 0.12, r * 0.1, 0, 0, Math.PI); g.fill();
+/* bouilles originales, une personnalité par couleur (dessins à nous, pas ceux du jeu)
+   rouge : fonceur (sourcils déterminés, sourire en coin) · vert : curieux (grands yeux brillants, bouche en o)
+   bleu : zen (paupières mi-closes, petit sourire) · jaune : rigolo (yeux ronds, grand sourire ouvert) · violet : rêveur */
+function face(g, px, py, r, o, v) {
+  const ink = '#1b1530', lx = (o.lx || 0) * r * 0.09, ly = (o.ly || 0) * r * 0.07;
+  const ex = r * 0.33, ey = py - r * 0.1 + ly, mood = o.mood;
+  const lwI = Math.max(1, r * 0.075);
+  g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = ink; g.fillStyle = ink; g.lineWidth = lwI;
+  const eye = (x, w, h) => {   // œil : blanc, pupille qui suit le regard, reflet
+    w *= 1.22; h *= 1.22;
+    g.fillStyle = '#fff'; g.beginPath(); g.ellipse(x, ey, w, h, 0, 0, 7); g.fill();
+    g.fillStyle = ink; g.beginPath(); g.ellipse(x + lx * 1.2, ey + ly * 1.1 + h * 0.12, w * 0.62, h * 0.66, 0, 0, 7); g.fill();
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(x + lx * 1.2 - w * 0.25, ey + ly - h * 0.2, w * 0.24, 0, 7); g.fill();
+  };
+  if (mood === 'happy') {
+    [-1, 1].forEach(k => { const x = px + k * ex; g.beginPath(); g.moveTo(x - r * 0.13, ey + r * 0.05); g.quadraticCurveTo(x, ey - r * 0.16, x + r * 0.13, ey + r * 0.05); g.stroke(); });
+    g.fillStyle = '#7a1630'; g.beginPath(); g.moveTo(px - r * 0.18, py + r * 0.18); g.quadraticCurveTo(px, py + r * 0.5, px + r * 0.18, py + r * 0.18); g.closePath(); g.fill();
     return;
   }
   if (mood === 'blink') {
-    [-1, 1].forEach(k => { const x = px + k * ex + lx; g.beginPath(); g.moveTo(x - r * 0.09, ey); g.lineTo(x + r * 0.09, ey); g.stroke(); });
-  } else {
-    const big = mood === 'scared' ? 1.25 : 1;
-    [-1, 1].forEach(k => { g.beginPath(); g.ellipse(px + k * ex + lx, ey, r * 0.1 * big, r * 0.15 * big, 0, 0, 7); g.fill(); });
-    g.fillStyle = '#fff';
-    [-1, 1].forEach(k => { g.beginPath(); g.arc(px + k * ex + lx - r * 0.03, ey - r * 0.06, r * 0.04, 0, 7); g.fill(); });
+    [-1, 1].forEach(k => { const x = px + k * ex; g.beginPath(); g.moveTo(x - r * 0.12, ey + r * 0.02); g.quadraticCurveTo(x, ey + r * 0.09, x + r * 0.12, ey + r * 0.02); g.stroke(); });
+  } else if (mood === 'scared') {
+    [-1, 1].forEach(k => eye(px + k * ex, r * 0.17, r * 0.21));
+    g.strokeStyle = ink; g.lineWidth = lwI;
+    [-1, 1].forEach(k => { g.beginPath(); g.moveTo(px + k * ex - r * 0.12, ey - r * 0.27 - k * r * 0.05); g.lineTo(px + k * ex + r * 0.12, ey - r * 0.27 + k * r * 0.05); g.stroke(); });
+    g.beginPath(); g.ellipse(px, py + r * 0.3, r * 0.08, r * 0.1, 0, 0, 7); g.stroke();
+    return;
+  } else if (v === 1) {          // rouge : fonceur
+    [-1, 1].forEach(k => eye(px + k * ex, r * 0.14, r * 0.17));
+    g.strokeStyle = ink; g.lineWidth = lwI * 1.3;
+    [-1, 1].forEach(k => { g.beginPath(); g.moveTo(px + k * (ex + r * 0.15), ey - r * 0.26); g.lineTo(px + k * (ex - r * 0.12), ey - r * 0.19); g.stroke(); });
+  } else if (v === 2) {          // vert : curieux
+    [-1, 1].forEach(k => eye(px + k * ex, r * 0.17, r * 0.21));
+  } else if (v === 3) {          // bleu : zen
+    [-1, 1].forEach(k => eye(px + k * ex, r * 0.15, r * 0.15));
+    const lid = shade(COL[3], 0.85);
+    [-1, 1].forEach(k => { const x = px + k * ex; g.fillStyle = lid; g.beginPath(); g.ellipse(x, ey - r * 0.03, r * 0.17, r * 0.17, 0, Math.PI, 0); g.fill(); g.strokeStyle = ink; g.lineWidth = lwI; g.beginPath(); g.moveTo(x - r * 0.16, ey - r * 0.02); g.lineTo(x + r * 0.16, ey - r * 0.02); g.stroke(); });
+  } else if (v === 4) {          // jaune : rigolo
+    [-1, 1].forEach(k => eye(px + k * ex, r * 0.14, r * 0.16));
+  } else {                       // violet : rêveur
+    [-1, 1].forEach(k => { const x = px + k * ex; g.beginPath(); g.arc(x, ey, r * 0.11, 0.1 * Math.PI, 0.9 * Math.PI); g.stroke(); });
   }
-  if (mood === 'scared') { g.beginPath(); g.arc(px, py + r * 0.27, r * 0.07, 0, 7); g.stroke(); }
-  else { g.beginPath(); g.arc(px, py + r * 0.16, r * 0.11, 0.2 * Math.PI, 0.8 * Math.PI); g.stroke(); }
+  // joues
+  g.fillStyle = 'rgba(255,110,140,.42)';
+  [-1, 1].forEach(k => { g.beginPath(); g.ellipse(px + k * r * 0.58, py + r * 0.18, r * 0.14, r * 0.08, 0, 0, 7); g.fill(); });
+  // bouche
+  g.strokeStyle = ink; g.fillStyle = '#7a1630'; g.lineWidth = lwI;
+  if (v === 1) { g.beginPath(); g.moveTo(px - r * 0.14, py + r * 0.2); g.quadraticCurveTo(px + r * 0.02, py + r * 0.3, px + r * 0.16, py + r * 0.14); g.stroke(); }
+  else if (v === 2) { g.beginPath(); g.ellipse(px, py + r * 0.26, r * 0.07, r * 0.08, 0, 0, 7); g.fill(); g.stroke(); }
+  else if (v === 4) { g.beginPath(); g.moveTo(px - r * 0.2, py + r * 0.14); g.quadraticCurveTo(px, py + r * 0.48, px + r * 0.2, py + r * 0.14); g.closePath(); g.fill(); g.stroke(); }
+  else { g.beginPath(); g.arc(px, py + r * 0.13, r * 0.12, 0.2 * Math.PI, 0.8 * Math.PI); g.stroke(); }
 }
-function blob(g, px, py, c, v, alpha, links, o) { for (let k = 0; k < 3; k++) blobPass(g, px, py, c, v, alpha, links, k, o); }
+function blob(g, px, py, c, v, alpha, links, o) { for (let k = 0; k < 4; k++) blobPass(g, px, py, c, v, alpha, links, k, o); }
 // vie des Puyos : regard vers la paire, clignement, rebond, peur quand ça monte
 function lifeOf(x, y, px, py, popping) {
   const T = S.popAnim, o = {};
@@ -1220,20 +1272,20 @@ function drawBoard(b, popSet, flash) {
     const px = (x + 0.5) * C, py = sy(y) + C / 2;
     items.push([px, py, v, popping ? flash : (y >= 12 ? 0.45 : 1), popping ? null : links, lifeOf(x, y, px, py, popping)]);
   }
-  for (let k = 0; k < 3; k++) items.forEach(([px, py, v, a, l, o]) => blobPass(cx, px, py, C, v, a, l, k, o));
+  for (let k = 0; k < 4; k++) items.forEach(([px, py, v, a, l, o]) => blobPass(cx, px, py, C, v, a, l, k, o));
 }
 function draw() {
   const w = C * 6, h = OY + C * 12;
   cx.clearRect(0, 0, w, h + 2);
   // 13e ligne
-  cx.fillStyle = 'rgba(5,10,40,.45)'; cx.fillRect(0, 0, w, OY);
-  cx.strokeStyle = 'rgba(160,200,255,.12)'; cx.lineWidth = 1;
+  cx.fillStyle = 'rgba(5,10,40,.35)'; cx.fillRect(0, 0, w, OY);
+  cx.strokeStyle = 'rgba(200,225,255,.07)'; cx.lineWidth = 1;
   for (let x = 1; x < 6; x++) { cx.beginPath(); cx.moveTo(x * C, OY); cx.lineTo(x * C, h); cx.stroke(); }
   for (let y = 1; y < 12; y++) { cx.beginPath(); cx.moveTo(0, OY + y * C); cx.lineTo(w, OY + y * C); cx.stroke(); }
   cx.strokeStyle = 'rgba(255,255,255,.35)'; cx.beginPath(); cx.moveTo(0, OY); cx.lineTo(w, OY); cx.stroke();
   // croix
   const kx = 2.5 * C, ky = sy(11) + C / 2, k = C * 0.22;
-  cx.strokeStyle = '#ff5a36aa'; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(kx - k, ky - k); cx.lineTo(kx + k, ky + k); cx.moveTo(kx + k, ky - k); cx.lineTo(kx - k, ky + k); cx.stroke();
+  cx.strokeStyle = '#e8343a'; cx.lineCap = 'round'; cx.lineWidth = C * 0.16; cx.beginPath(); cx.moveTo(kx - k, ky - k); cx.lineTo(kx + k, ky + k); cx.moveTo(kx + k, ky - k); cx.lineTo(kx - k, ky + k); cx.stroke();
   // schéma de l'atelier
   if (S.mode === 'atelier') drawPattern();
   // plateau ou animation
@@ -1488,7 +1540,8 @@ function sizeField() {
   const f = $('field');
   if (!PH.matches) { f.style.width = ''; f.style.height = ''; return; }
   const c = $('fcell'), w = c.clientWidth, h = c.clientHeight;
-  const fw = Math.floor(Math.min(w, h * 6 / 12.6)); f.style.width = fw + 'px'; f.style.height = Math.floor(fw * 12.6 / 6) + 'px';
+  const F = 22; // place pour le cadre autour du plateau
+  const fw = Math.floor(Math.min(w - F, (h - F) * 6 / 12.6)); f.style.width = fw + 'px'; f.style.height = Math.floor(fw * 12.6 / 6) + 'px';
 }
 function openSheet(id) { closeSheets(); $(id).hidden = false; }
 function closeSheets() { $('shMenu').hidden = true; $('shLesson').hidden = true; }
