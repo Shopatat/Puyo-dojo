@@ -317,6 +317,31 @@ nav button[aria-current=true],.chips button[aria-current=true]{background:var(--
 .spdflash.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .spdflash b{display:block;font-size:26px}.spdflash span{display:block;font-weight:800;font-size:14px;margin:2px 0 6px}
 .spdflash i{display:flex;gap:3px;justify-content:center}.spdflash u{width:10px;height:14px;border-radius:3px;background:#dde3f5}.spdflash u.on{background:#2346e8}
+
+.opts{background:#fff;color:#141c6b;border-radius:14px;padding:10px 12px;margin-bottom:12px;border:3px solid var(--sun,#ffd23f)}
+.opts h3{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#c2369b;margin:0 0 4px}
+.opts .seek{font-size:14px;margin:0 0 8px;font-weight:600}
+.opt{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;background:#eef1ff;border:2px solid #c9d2ff;border-radius:12px;padding:7px 9px;margin-bottom:6px;font:inherit;color:#141c6b;cursor:pointer}
+.opt .ic{font-size:18px;line-height:1.2;flex:none;width:22px;text-align:center}
+.opt b{display:block;font-size:14px;line-height:1.25}.opt i{display:block;font-style:normal;font-size:12.5px;color:#4a5694;margin-top:2px;line-height:1.3}
+.opt.on{background:#fff6cc;border-color:var(--sun,#ffd23f)}.opt.plan{background:#e7f8ec;border-color:#9fdcb0}
+.ohelp{font-size:12px;color:#6a74a8;margin:2px 0 0}
+@media(max-width:600px) and (orientation:portrait){.opts{display:none}}
+@media(max-height:500px) and (orientation:landscape){
+  #lt .lesson .chap~p,#lt .lesson>p{display:none}
+  #lt .lesson.open .chap~p,#lt .lesson.open>p{display:block}
+  #lt .lesson h2{font-size:18px!important;cursor:pointer}
+  #lt .lesson h2::after{content:' ▾ lire';font-size:12px;color:#5b2fd6}
+  #lt .lesson.open h2::after{content:' ▴'}
+  #lt .opts{padding:8px 10px}
+}
+
+.term{display:inline-block;font:inherit;font-size:.72em;font-weight:900;line-height:1.2;vertical-align:.12em;margin:0 2px 0 4px;padding:0 5px;border-radius:6px;border:1.5px solid #5b2fd6;background:#f1ebff;color:#5b2fd6;cursor:pointer;font-style:normal;text-transform:none;letter-spacing:0}
+#lexique:not([hidden]){position:fixed;inset:0;z-index:45;background:#0009;display:flex;align-items:center;justify-content:center;padding:16px}
+#lexique .ptin{background:#fff;color:#13232b;border-radius:16px;padding:16px;width:min(560px,100%);max-height:90dvh;overflow:auto}
+.lexrow{padding:8px 0;border-bottom:1px solid #e3e8f5}.lexrow p{margin:3px 0 0;font-size:14px}
+.lexh{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.lexh b{font-size:16px}
+.lexen{font-weight:900;font-size:13px;background:#f1ebff;color:#5b2fd6;border-radius:6px;padding:0 6px}.lexjp{font-weight:800;font-size:13px;background:#ffe9f3;color:#c2369b;border-radius:6px;padding:0 6px}
 </style>
 </head>
 <body>
@@ -337,6 +362,7 @@ nav button[aria-current=true],.chips button[aria-current=true]{background:var(--
     <a class="btn" href="planche.html" style="text-decoration:none;display:inline-flex;align-items:center">Planche des formes</a>
     <span class="pill" id="pad">Manette : <b>aucune</b></span>
     <label class="spd" for="btnStyle">Boutons <select id="btnStyle"><option value="auto">Auto</option><option value="nin">8BitDo / Switch</option><option value="ps">PlayStation</option><option value="xb">Xbox</option></select></label>
+    <button class="btn" id="bLex">📖 Lexique des joueurs</button>
     <button class="btn" id="bPadMap">Assigner les boutons</button>
     <button class="btn" id="bPadTest">Tester la manette</button>
   </div>
@@ -359,7 +385,7 @@ nav button[aria-current=true],.chips button[aria-current=true]{background:var(--
       <div class="box"><h3>Chaîne</h3><div class="big" id="chain">0</div><div class="pill" style="color:#9fb6c0">meilleure : <b id="best" style="color:#fff">0</b></div><div class="ready" id="readyP" title="La plus longue chaîne que tu déclencherais en ajoutant 1 ou 2 Puyos">prête : <b id="ready">0</b></div></div>
       <div class="box"><h3>Score</h3><div class="big" id="score">0</div><div class="pill" style="color:#9fb6c0"><b id="sent" style="color:#fff">0</b> Ojama envoyés</div></div>
       <div class="box" id="logbox"><h3>Détail</h3><div class="log" id="log">Le détail de chaque maillon s'affiche ici.</div></div>
-      <div class="box" id="tipbox"><h3>Conseil</h3><p id="tipT"></p><div class="tipb"><button class="btn" id="tipSee">Voir</button><button class="btn" id="tipWhy">Pourquoi ?</button><button class="btn" id="tipUndo">Annuler</button></div></div>
+      <div class="box" id="tipbox"><h3>Conseil</h3><p id="tipT"></p><div class="tipb"><button class="btn" id="tipSee">Voir</button><button class="btn" id="tipWhy">Pourquoi ?</button><button class="btn" id="tipRead">👁 Lire la chaîne</button><button class="btn" id="tipUndo">Annuler</button></div></div>
       <div class="steps" id="steps"><button class="btn" id="stPrev" aria-label="Étape précédente">◀</button><button class="btn" id="stNext" aria-label="Étape suivante">▶</button></div>
     </div>
     <div class="qacts" id="qacts"><button class="btn" id="qUndo">↶ Annuler</button><button class="btn" id="qReset">⟲ Refaire</button><button class="btn" id="qExplain">? Explique</button><button class="btn pri" id="qNext">Suivant ▶</button></div>
@@ -369,6 +395,7 @@ nav button[aria-current=true],.chips button[aria-current=true]{background:var(--
     </div>
   </main>
   <aside>
+    <div class="opts" id="opts" hidden></div>
     <div class="lesson" id="lesson"></div>
     <div class="goal" id="goal"><i></i><span id="goalT"></span></div>
     <div class="coach" id="coach" hidden><b id="coachT"></b><span id="coachP"></span></div>
@@ -397,6 +424,7 @@ nav button[aria-current=true],.chips button[aria-current=true]{background:var(--
         <tr><td>Y / <b class="gk" data-k="redo"></b></td><td>Refaire le coup annulé</td></tr>
         <tr><td>H / <b class="gk" data-k="hint"></b></td><td>Aide visuelle</td></tr>
         <tr><td>W / <b class="gk" data-k="why"></b></td><td>Pourquoi ? / Explique-moi</td></tr>
+        <tr><td>L / <b class="gk" data-k="read"></b></td><td>Lire la chaîne (ce qui va tomber)</td></tr>
         <tr><td>R / <b class="gk" data-k="reset"></b></td><td>Recommencer</td></tr>
         <tr><td>Échap / <b class="gk" data-k="home"></b></td><td>Accueil</td></tr>
       </table>
@@ -405,6 +433,7 @@ nav button[aria-current=true],.chips button[aria-current=true]{background:var(--
 </div>
 <div id="tipmodal" hidden><div class="ptin"><h2 id="tmT"></h2><p id="tmP"></p><p id="tmR" style="color:#2c6e8a;font-weight:700"></p><button class="btn pri" id="tmClose">Compris</button></div></div>
 <div id="padmap" hidden><div class="ptin"><h2>Boutons de la manette</h2><p>Touche « Changer », puis appuie sur le bouton de ta manette. Un bouton ne fait qu’une chose : s’il servait ailleurs, il y est retiré. La croix sert toujours à bouger (haut = poser).</p><div id="pmList"></div><div class="tipb" style="flex-direction:row;margin-top:10px"><button class="btn" id="pmDef">Par défaut</button><button class="btn pri" id="pmClose">Fermer</button></div></div></div>
+<div id="lexique" hidden><div class="ptin"><div class="shhead" style="position:sticky;top:-16px;background:#fff"><h2>Lexique des joueurs</h2><button class="btn pri" id="lexClose">Fermer</button></div><p>Les mots de l’appli et ceux que tu entendras en vrai : anglais (vidéos, communauté) et japonais (joueurs pros). Dans l’appli, les petites étiquettes <span class="term" style="pointer-events:none">trigger</span> à côté d’un mot s’ouvrent d’une touche.</p><div id="lexList"></div></div></div>
 <div id="padtest" hidden><div class="ptin"><h2>Test manette</h2><p>Appuie sur des boutons de ta manette. Ce que l’appli reçoit s’affiche ici.</p><pre id="ptout">…</pre><button class="btn pri" id="ptClose">Fermer</button></div></div>
 <div id="home" hidden></div>
 <div id="parkHide" hidden></div>
@@ -897,6 +926,38 @@ const PuyoAI = (() => {
 })();
 if (typeof module !== 'undefined') module.exports = PuyoAI;
 
+// Lexique des joueurs : français de l'appli → termes anglais (communauté) → termes japonais (romaji)
+const LEXIQUE = [
+  { k: 'chain', fr: 'Chaîne', re: /\bcha[iî]nes?\b/i, en: 'chain', jp: 'rensa', d: 'Des éclatements en cascade : ce qui tombe après un éclatement forme un nouveau groupe, qui éclate à son tour. On dit « un 10-chain » ou « 10 rensa » pour une chaîne de 10.' },
+  { k: 'link', fr: 'Maillon', re: /\bmaillons?\b/i, en: 'link, step', jp: '…rensa-me', d: 'Chaque éclatement d’une chaîne. En anglais on compte surtout la chaîne (« a 7-chain ») ; « link » ou « step » désigne un maillon précis.' },
+  { k: 'trigger', fr: 'Déclencheur', re: /\bdéclencheurs?\b/i, en: 'trigger', jp: 'hakka (« mise à feu »)', d: 'Le ou les Puyos qu’on pose en dernier pour lancer la chaîne. Lancer sa chaîne se dit « fire » (EN) ou « hakka » (JP).' },
+  { k: 'fire', fr: 'Déclencher', re: /\bdéclench(?:er|e|es|ez|ait)\b/i, en: 'fire', jp: 'hakka', d: 'Lancer sa chaîne. « He fired a 12 » = il a lancé une chaîne de 12.' },
+  { k: 'stairs', fr: 'Escalier', re: /\bescaliers?\b/i, en: 'stairs', jp: 'kaidan(-zumi)', d: 'Forme où chaque couleur attend une marche plus haut que la précédente. Variantes : 3-1, 2-2, 1-3 (combien de Puyos de chaque colonne).' },
+  { k: 'sandwich', fr: 'Sandwich', re: /\bsandwichs?\b/i, en: 'sandwich', jp: 'sandwich-zumi', d: 'Forme où un Puyo est pris entre deux Puyos d’une autre couleur ; quand il disparaît, les deux se rejoignent. Variantes 2-1-1, 1-2-1, 1-1-2.' },
+  { k: 'gtr', fr: 'GTR', re: /\bGTR\b/, en: 'GTR (Great Tanaka Rensa)', jp: 'GTR', d: 'L’ouverture la plus jouée : un crochet en bas à gauche, plat sur le dessus, qui facilite la suite et le virage.' },
+  { k: 'fold', fr: 'Virage', re: /\bvirages?\b/i, en: 'transition, turnaround, fold', jp: 'orikaeshi', d: 'Quand la chaîne arrive au mur, elle repart dans l’autre sens un étage plus haut. C’est ce qui permet de dépasser 6 maillons.' },
+  { k: 'floor', fr: '2e étage', re: /\b(?:2e|deuxième) étage\b/i, en: 'second floor', jp: 'nidanme', d: 'La partie de la chaîne construite au-dessus de la base, qui se met en place quand la base éclate.' },
+  { k: 'base', fr: 'Base', re: null, en: 'base', jp: 'dodai', d: 'Le bas de la chaîne, construit en premier (escalier, GTR…).' },
+  { k: 'ext', fr: 'Rallonger (devant)', re: /\brallong(?:er|e|es)\b/i, en: 'extension', jp: '—', d: 'Ajouter des maillons du côté du déclencheur, devant la chaîne.' },
+  { k: 'tail', fr: 'Queue (rallonger au bout)', re: null, en: 'tail, tailing', jp: '—', d: 'Ajouter des maillons à la fin de la chaîne, du côté opposé au déclencheur.' },
+  { k: 'ojama', fr: 'Ojama', re: /\bOjama\b/, en: 'garbage, nuisance', jp: 'ojama', d: 'Les Puyos gris envoyés par l’adversaire. Ils ne disparaissent que si un groupe éclate juste à côté.' },
+  { k: 'offset', fr: 'Contrer les Ojama', re: null, en: 'offset', jp: 'sōsai', d: 'Lancer une chaîne pendant que des Ojama arrivent : ta chaîne annule d’abord ceux qui t’étaient destinés.' },
+  { k: 'main', fr: 'Chaîne principale', re: /\bchaîne principale\b/i, en: 'main chain', jp: 'honsen', d: 'Ta grosse chaîne, celle que tu gardes pour gagner.' },
+  { k: 'harass', fr: 'Petite attaque', re: null, en: 'harassment, pressure', jp: 'tsubushi', d: 'Une petite chaîne lancée tôt pour gêner l’adversaire pendant qu’il construit.' },
+  { k: 'counter', fr: 'Contre-attaque', re: null, en: 'counter', jp: 'taiō', d: 'Une chaîne construite en hauteur pour répondre à une attaque, même après avoir reçu des Ojama.' },
+  { k: 'ac', fr: 'All Clear', re: /\bAll Clear\b/i, en: 'all clear', jp: 'zenkeshi', d: 'Vider tout le plateau : bonus de 30 Ojama ajoutés à ta prochaine attaque.' },
+  { k: 'key', fr: 'Puyo clé', re: null, en: 'key puyo', jp: 'kagi puyo', d: 'Un Puyo posé pour qu’un groupe ne se complète qu’au bon moment, après une chute.' },
+  { k: 'cut', fr: 'Chaîne coupée', re: null, en: 'cutting', jp: '—', d: 'La chaîne s’arrête plus tôt que prévu à cause d’un Puyo mal placé.' },
+  { k: 'dig', fr: 'Creuser', re: /\bcreus(?:er|e)\b/i, en: 'digging', jp: '—', d: 'Faire éclater des groupes collés aux Ojama pour retrouver ce qu’il y a dessous.' },
+  { k: 'ghost', fr: '13e ligne', re: /\b13e ligne\b/i, en: 'ghosting', jp: '—', d: 'Poser des Puyos dans la ligne cachée tout en haut : ils ne se connectent qu’en tombant dans le plateau visible.' },
+  { k: 'qt', fr: 'Demi-tour rapide', re: /\bdemi-tour rapide\b/i, en: 'quick turn', jp: 'quick turn', d: 'Coincée entre deux colonnes hautes, la paire se retourne d’un coup en appuyant deux fois.' },
+  { k: 'tear', fr: 'Paire qui se sépare', re: null, en: 'split, tear', jp: 'chigiri', d: 'Une paire couchée posée sur deux colonnes de hauteurs différentes : un Puyo tombe plus bas que l’autre. Ça coûte du temps en vrai match.' },
+  { k: 'power', fr: 'Chaîne de puissance', re: null, en: 'power chain', jp: '—', d: 'Une chaîne qui fait éclater plusieurs couleurs ou de gros groupes à chaque maillon, pour beaucoup de points en peu de maillons.' },
+  { k: 'margin', fr: 'Temps de marge', re: null, en: 'margin time', jp: 'margin time', d: 'Après 96 secondes, chaque attaque envoie de plus en plus d’Ojama.' },
+  { k: 'next', fr: 'Suivantes', re: null, en: 'NEXT, double NEXT', jp: 'tsumo', d: 'Les 2 paires qui arrivent. Les lire pour planifier, c’est la base du haut niveau. « Tsumo » = la série de paires.' },
+  { k: 'field', fr: 'Plateau', re: null, en: 'field', jp: '—', d: 'La zone de jeu, 6 colonnes et 12 lignes visibles (+ la 13e cachée).' },
+];
+
 {
 const E = PuyoEngine;
 const COL = {1:'#ef3b3b',2:'#2fb84f',3:'#2f7bef',4:'#f5c518',5:'#a05cf0',9:'#aab4bf'};
@@ -1022,7 +1083,7 @@ function lock() {
     fr.push({ kind: 'pop', board: pf.board, pop: pf.pop, link: pf.link });
     fr.push({ kind: 'fall', from: cut, to: after });
   }
-  S.frames = fr; S.fi = 0; S.ft = 0; S.phase = 'anim'; S.piece = null; S.hint = null;
+  S.frames = fr; S.fi = 0; S.ft = 0; S.phase = 'anim'; S.piece = null; S.hint = null; S.optHint = null;
   S.result = res; S.placedBoard = placed;
   S.lastMove = { x: p.x, rot: p.rot, adv: S.adv };
   S.qi++; ensureQueue();
@@ -1227,15 +1288,16 @@ function showGuide() {
   const g = S.guide, st = g.steps[g.i];
   $('guideL').textContent = st.label; $('guideN').textContent = `${g.i + 1}/${g.steps.length}`;
   $('guideT').textContent = st.text; $('guideR').textContent = st.rep || '';
-  $('gNext').textContent = g.i === g.steps.length - 1 ? 'À toi de jouer' : 'Suivant ▶'; $('gPrev').disabled = g.i === 0;
+  $('gNext').textContent = g.i === g.steps.length - 1 ? (g.read ? 'Reprendre' : 'À toi de jouer') : 'Suivant ▶'; $('gPrev').disabled = g.i === 0;
   if (PH.matches && !LS.matches) say('');
 }
 function guideStep(d) {
   const g = S.guide; if (!g) return;
   if (d > 0 && g.i === g.steps.length - 1) { quitGuide(); return; }
+  if (d < 0 && g.i === 0 && g.read) return;
   g.i = Math.max(0, Math.min(g.steps.length - 1, g.i + d)); showGuide();
 }
-function quitGuide() { S.guide = null; delete document.body.dataset.guide; $('guide').hidden = true; setup(); say('À toi : refais-le en suivant la même logique.'); }
+function quitGuide() { if (S.guide && S.guide.read) { stopReading(); return; } S.guide = null; delete document.body.dataset.guide; $('guide').hidden = true; setup(); say('À toi : refais-le en suivant la même logique.'); }
 $('bExplain').onclick = startGuide; $('gPrev').onclick = () => guideStep(-1); $('gNext').onclick = () => guideStep(1); $('gQuit').onclick = quitGuide;
 function drawGuide() {
   const st = S.guide.steps[S.guide.i], t = S.popAnim;
@@ -1244,7 +1306,11 @@ function drawGuide() {
   if (st.ghost) {
     E.landing(st.board, st.ghost).forEach(c => { blob(cx, (c.x + 0.5) * C, sy(c.y) + C / 2, C, c.v, 0.6 + 0.3 * Math.sin(t / 200)); ring(c.x, c.y, '#ffffff', 3, true); });
   }
+  if (st.dim) st.dim.forEach(([x, y]) => { cx.save(); cx.fillStyle = 'rgba(16,22,60,.62)'; cx.beginPath(); cx.arc((x + 0.5) * C, sy(y) + C / 2, C * 0.5, 0, 7); cx.fill(); cx.restore(); });
+  if (st.trig) st.trig.forEach(c => { blob(cx, (c.x + 0.5) * C, sy(c.y) + C / 2, C, c.v, 0.6 + 0.3 * Math.sin(t / 200)); ring(c.x, c.y, '#ffffff', 3, true); });
   if (st.future) Object.entries(st.future).forEach(([k, n]) => { const [x, y] = k.split(',').map(Number); num(x, y, n); });
+  if (st.trig) st.trig.forEach(c => num(c.x, c.y, '★'));
+  if (st.todo) st.todo.forEach(([x, y]) => ring(x, y, '#ffd23f', 3, true));
   if (st.falls) { const col = {}; st.falls.forEach(f => { const c = col[f.x]; if (!c || f.from > c.from) col[f.x] = f; }); Object.values(col).forEach(f => arrow(f.x, f.from, f.to)); }
 }
 function ring(x, y, col, w, dash) { cx.save(); cx.strokeStyle = col; cx.lineWidth = w; if (dash) cx.setLineDash([5, 4]); cx.beginPath(); cx.arc((x + 0.5) * C, sy(y) + C / 2, C * 0.47, 0, 7); cx.stroke(); cx.restore(); }
@@ -1257,6 +1323,142 @@ function arrow(x, from, to) {
   cx.font = `800 ${Math.round(C * 0.32)}px Nunito, sans-serif`; cx.textAlign = 'center'; cx.lineWidth = 4; cx.strokeStyle = '#13232b'; const lt = `−${from - to}`;
   cx.strokeText(lt, px, y1 - 8); cx.fillText(lt, px, y1 - 8); cx.restore();
 }
+
+/* ---------- Lire la chaîne : ce qui éclate, ce qui tombe, sur quoi ---------- */
+const CNs = v => ({ 1: 'rouge', 2: 'vert', 3: 'bleu', 4: 'jaune', 5: 'violet', 9: 'Ojama' })[v];
+function plur(n, s) { return n > 1 ? `${n} ${s}s` : `1 ${s}`; }
+function colsOf(cells) { const xs = [...new Set(cells.map(c => c[0] + 1))].sort((a, b) => a - b); return xs.length > 1 ? 'colonnes ' + xs.slice(0, -1).join(', ') + ' et ' + xs[xs.length - 1] : 'colonne ' + xs[0]; }
+function planTarget() {
+  // en leçon, sur le plan : le plateau une fois la construction finie + le vrai déclencheur
+  if (S.mode !== 'lecon') return null;
+  const L = lesson(), P = getPlan(); if (!P || S.qi >= L.sol.length || JSON.stringify(S.board) !== P[S.qi].board) return null;
+  let b = E.cloneBoard(S.board);
+  for (let i = S.qi; i < L.sol.length - 1; i++) { const r = E.resolve(E.placeAt(b, E.pairOf(L.queue[i]), L.sol[i][0], L.sol[i][1])); if (r.chain) return null; b = r.board; }
+  const [x, rot] = L.sol[L.sol.length - 1], pr = E.pairOf(L.queue[L.sol.length - 1]);
+  const land = E.landing(b, { x, y: 11, rot, a: pr.a, b: pr.b });
+  const todo = []; for (let xx = 0; xx < 6; xx++) for (let y = 0; y < 12; y++) if (b[xx][y] && !S.board[xx][y]) todo.push([xx, y]);
+  return { board: b, trig: land, todo };
+}
+function buildReading() {
+  const T = planTarget();
+  const b0 = T ? T.board : E.cloneBoard(S.board), pot = T ? { chain: 1, x: T.trig[0].x, c: T.trig[0].v, k: T.trig.length, exact: T.trig } : PuyoAI.info(b0).pot;
+  const steps = [];
+  if (!pot.chain) {
+    // pas de chaîne : on montre les groupes en attente et ce qu'il leur manque
+    const sizes = {}; const seen = {};
+    for (let x = 0; x < 6; x++) for (let y = 0; y < 12; y++) { const v = b0[x][y]; if (!v || v === E.GARB || seen[x + ',' + y]) continue;
+      const st = [[x, y]], cells = []; seen[x + ',' + y] = 1;
+      while (st.length) { const [cx2, cy2] = st.pop(); cells.push([cx2, cy2]); E.OFF.forEach(([dx, dy]) => { const nx = cx2 + dx, ny = cy2 + dy; if (nx >= 0 && nx < 6 && ny >= 0 && ny < 12 && b0[nx][ny] === v && !seen[nx + ',' + ny]) { seen[nx + ',' + ny] = 1; st.push([nx, ny]); } }); }
+      if (cells.length >= 2) cells.forEach(([a, c]) => { sizes[a + ',' + c] = cells.length; }); }
+    steps.push({ board: b0, future: sizes, label: 'Pas encore de chaîne', text: 'Aucun groupe n’est à 1 ou 2 Puyos d’éclater en lançant une chaîne. Le chiffre sur un Puyo = la taille de son groupe : 3 veut dire qu’il en manque 1, 2 qu’il en manque 2. Prépare des groupes de 3, posés une case au-dessus ou à côté de leur suite.', rep: '' });
+    return { i: 0, steps, read: true };
+  }
+  // pose du déclencheur et suivi de chaque Puyo
+  const v = E.cloneBoard(b0); const trig = [];
+  if (pot.exact) pot.exact.forEach(c => { v[c.x][c.y] = c.v; trig.push([c.x, c.y, c.v]); });
+  else { let y0 = 0; while (v[pot.x][y0]) y0++; for (let t = 0; t < pot.k; t++) { v[pot.x][y0 + t] = pot.c; trig.push([pot.x, y0 + t, pot.c]); } }
+  const res = E.resolve(v);
+  const fate = {}; // case de départ -> maillon
+  // on suit chaque Puyo par colonne (l'ordre dans une colonne ne change jamais)
+  let ids = E.emptyBoard(); let nid = 1; const home = {};
+  for (let x = 0; x < 6; x++) for (let y = 0; y < E.H; y++) if (v[x][y]) { ids[x][y] = nid; home[nid++] = [x, y]; }
+  const fr = res.frames; const linkSteps = [];
+  let curIds = ids;
+  for (let i = 1; i < fr.length; i += 2) {
+    const pf = fr[i], n = (i + 1) / 2, after = fr[i + 1].board;
+    const pop = new Set(pf.pop);
+    const cut = E.cloneBoard(pf.board); pf.pop.forEach(q => { const [x, y] = q.split(',').map(Number); cut[x][y] = 0; });
+    const falls = colPairs({ from: cut, to: after }).filter(q => q.from !== q.to);
+    const groups = E.findGroups(pf.board);
+    // ids des Puyos qui éclatent
+    pf.pop.forEach(q => { const [x, y] = q.split(',').map(Number); const id = curIds[x][y]; if (id) fate[home[id].join(',')] = n; });
+    // nouvelle position des ids après la chute
+    const nx = E.emptyBoard(); for (let x = 0; x < 6; x++) { let w = 0; for (let y = 0; y < E.H; y++) if (cut[x][y]) { nx[x][w++] = curIds[x][y]; } }
+    linkSteps.push({ n, board: pf.board, pop, falls, groups, ids: curIds });
+    curIds = nx;
+  }
+  // textes
+  const N = linkSteps.length, tw = pot.exact ? 'la dernière paire de la leçon' : pot.k === 2 ? `2 ${CNs(pot.c)}s` : `1 ${CNs(pot.c)}`;
+  const fut = {}; Object.entries(fate).forEach(([k, n]) => { fut[k] = n; });
+  const dim = []; for (let x = 0; x < 6; x++) for (let y = 0; y < 12; y++) if (b0[x][y] && !fut[x + ',' + y]) dim.push([x, y]);
+  steps.push({ board: b0, future: fut, dim, todo: T ? T.todo : null, trig: trig.map(([x, y, c]) => ({ x, y, v: c })), label: T ? `La chaîne visée : ${N} maillons` : `Ta chaîne : ${N} maillon${N > 1 ? 's' : ''}`,
+    text: (T ? `Voici la chaîne de la leçon une fois finie. Les Puyos entourés de pointillés jaunes sont ceux qu’il te reste à poser. ` : '') + `Si tu poses ${tw} en colonne ${pot.x + 1} (★), voici ce qui se passe. Le chiffre sur chaque Puyo = le maillon où il éclate. Les Puyos assombris ne font pas partie de la chaîne : ils tomberont, c’est tout. Avance avec ▶ pour voir chaque maillon : ce qui éclate, ce qui tombe, et sur quoi.`,
+    rep: N >= 2 ? `Lis les chiffres dans l’ordre : 1, puis 2… Chaque groupe attend que le précédent lui fasse de la place.` : 'Un seul maillon : rien n’est encore prêt à tomber sur un autre groupe.' });
+  linkSteps.forEach((L, k) => {
+    const prev = linkSteps[k - 1];
+    const parts = L.groups.map(g => {
+      const c = CNs(g.color), sz = g.cells.length;
+      if (L.n === 1) return `le déclencheur complète ${sz} ${c}s (${colsOf(g.cells)})`;
+      const moved = prev ? g.cells.filter(([x, y]) => prev.falls.some(f => f.x === x && f.to === y)) : [];
+      if (!moved.length) return `${sz} ${c}s se touchent (${colsOf(g.cells)})`;
+      const fx = colsOf(moved), d = Math.max(...moved.map(([x, y]) => { const f = prev.falls.find(f2 => f2.x === x && f2.to === y); return f.from - f.to; }));
+      const still = sz - moved.length;
+      return `${plur(moved.length, c)} ${fx.startsWith('colonnes') ? 'des ' + fx : 'de la ' + fx} ${moved.length > 1 ? 'sont descendus' : 'est descendu'} de ${plur(d, 'case')} et ${still ? `${moved.length > 1 ? 'touchent' : 'touche'} ${plur(still, c)} déjà en place` : 'se retrouvent collés'} : ${sz} ensemble`;
+    });
+    const why = L.n === 1 ? '' : ` Pourquoi ils sont tombés : le maillon ${L.n - 1} a vidé les cases sous eux.`;
+    const byCol = {}; L.falls.forEach(f => { byCol[f.x] = Math.max(byCol[f.x] || 0, f.from - f.to); });
+    const fallTxt = Object.entries(byCol).map(([x, d]) => `colonne ${+x + 1} : −${d}`).join(', ');
+    const next = linkSteps[k + 1];
+    steps.push({ board: L.board, pop: L.pop, falls: L.falls, label: `Maillon ${L.n} sur ${N}`,
+      text: `Maillon ${L.n} : ${parts.join(' ; ')} → ça éclate.${why}`,
+      rep: next ? `Ensuite ça tombe (flèches) : ${fallTxt}. Ces chutes préparent le maillon ${L.n + 1} (${next.groups.map(g => CNs(g.color)).join(' et ')}).` : (fallTxt ? `Ça tombe encore (${fallTxt}) mais plus aucun groupe de 4 ne se forme : la chaîne s’arrête.` : 'Plus rien ne tombe : la chaîne s’arrête.') });
+  });
+  return { i: 0, steps, read: true };
+}
+function startReading() {
+  if (S.guide || S.phase !== 'control' || S.status === 'ko') return;
+  S.readSave = { piece: S.piece }; S.guide = buildReading(); S.piece = null; S.phase = 'guide'; closeSheets();
+  document.body.dataset.guide = '1'; $('guide').hidden = false; showGuide(); $('gQuit').textContent = 'Reprendre';
+}
+function stopReading() {
+  S.guide = null; delete document.body.dataset.guide; $('guide').hidden = true; S.phase = 'control';
+  S.piece = S.readSave ? S.readSave.piece : (S.queue[S.qi] ? E.spawn(S.queue[S.qi]) : null); $('gQuit').textContent = 'Quitter'; tipKey = '';
+}
+
+/* ---------- Prochaine étape : les possibilités, interactives ---------- */
+let optsKey = '';
+function optList() {
+  const cur = S.queue[S.qi], nxt = S.queue[S.qi + 1]; if (!cur || !S.piece) return null;
+  const goal = S.mode === 'chantier' ? S.cgoal : (S.mode === 'lecon' && lesson().goal.type === 'chain' ? lesson().goal.n : 99);
+  const list = PuyoAI.best(S.board, cur, nxt, goal); if (!list.length) return null;
+  const before = PuyoAI.info(S.board).pot.chain;
+  const cells = m => m.rot === 1 ? [m.x, m.x + 1] : m.rot === 3 ? [m.x - 1, m.x] : [m.x];
+  const out = []; const used = new Set(); const pick = (m, ic, t, c) => { if (!m) return; const k = m.x + ':' + m.rot; if (used.has(k)) return; used.add(k); out.push({ m, ic, t, c }); };
+  const top = list[0], ok = list.filter(o => o.v > -1e8);
+  const fire = ok.filter(o => o.fired).sort((a, b) => b.fired - a.fired)[0];
+  const grow = ok.filter(o => !o.fired && o.pot.chain > before)[0];
+  const left = ok.filter(o => !o.fired && cells(o).every(x => x <= 2))[0];
+  const right = ok.filter(o => !o.fired && cells(o).every(x => x >= 3))[0];
+  const wait = ok.filter(o => !o.fired && o.pot.chain === before)[0];
+  const pc = o => `chaîne prête : ${before} → ${o.pot.chain || 0}`;
+  pick(top, '★', `Conseil du coach : ${moveText(cur, top)}`, top.fired ? `Lance ${top.fired} maillon${top.fired > 1 ? 's' : ''} tout de suite.` : pc(top) + (top.v - top.v1 > 30 && nxt ? ` · prépare la paire suivante (${pairName(nxt)})` : ''));
+  if (fire) pick(fire, '🔥', `Faire partir maintenant : ${moveText(cur, fire)}`, `${fire.fired} maillon${fire.fired > 1 ? 's' : ''} tout de suite${fire.fired < before ? `, mais tu perds ta chaîne de ${before}` : ''}. Utile pour se défendre ou faire de la place.`);
+  if (grow) pick(grow, '➕', `Rallonger : ${moveText(cur, grow)}`, pc(grow) + ' : un maillon de plus au bout.');
+  if (left) pick(left, '⬅', `Construire à gauche : ${moveText(cur, left)}`, pc(left) + '. La gauche, c’est le côté du déclencheur : garde une case libre pour lui.');
+  if (right) pick(right, '➡', `Construire à droite : ${moveText(cur, right)}`, pc(right) + '. La droite reçoit la suite de la chaîne et le futur virage.');
+  if (wait) pick(wait, '⏳', `Retarder / ranger : ${moveText(cur, wait)}`, `Ne change rien à ta chaîne (${before}) : la paire attend son tour sans rien gâcher.`);
+  return { before, out, goal };
+}
+function renderOpts() {
+  const el = $('opts'); if (!el) return;
+  if (S.guide || S.mode === 'libre' || S.phase !== 'control' || !S.piece || S.status === 'ok') { if (optsKey !== 'hide') { optsKey = 'hide'; el.hidden = true; } return; }
+  const key = S.qi + '|' + JSON.stringify(S.board) + '|' + S.mode; if (key === optsKey) return; optsKey = key;
+  const O = optList(); if (!O) { el.hidden = true; return; }
+  const pl = S.mode === 'lecon' ? getPlan() : null, step = pl && pl[S.qi] && JSON.stringify(S.board) === pl[S.qi].board ? pl[S.qi] : null;
+  const seek = S.mode === 'chantier' ? `Objectif : ${O.goal} maillons. Ta chaîne prête fait <b>${O.before}</b>.` : S.mode === 'lecon' ? `${lesson().goalText}. Ta chaîne prête fait <b>${O.before}</b>.` : `Monte le schéma, puis déclenche. Chaîne prête : <b>${O.before}</b>.`;
+  let h = `<h3>Prochaine étape</h3><p class="seek">${seek}</p>`;
+  if (step) h += `<button class="opt plan" data-plan="1"><span class="ic">📘</span><span><b>Le coup de la leçon :</b> ${step.tip}<i>${step.rep || ''}</i></span></button>`;
+  h += O.out.map((o, i) => `<button class="opt" data-o="${i}"><span class="ic">${o.ic}</span><span><b>${o.t}</b><i>${o.c}</i></span></button>`).join('');
+  h += `<p class="ohelp">Touche une option pour la voir sur le plateau. « 👁 Lire la chaîne » montre ce qui tombera sur quoi.</p>`;
+  el.innerHTML = h; el.hidden = false; el._O = O; el._step = step;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('#opts .opt'); if (!b || !S.piece) return;
+  const el = $('opts');
+  if (b.dataset.plan) S.optHint = Object.assign({}, el._step.ghost, { a: S.piece.a, b: S.piece.b });
+  else { const m = el._O.out[+b.dataset.o].m; S.optHint = { x: m.x, y: 11, rot: m.rot, a: S.piece.a, b: S.piece.b, qt: false }; }
+  el.querySelectorAll('.opt').forEach(o => o.classList.toggle('on', o === b));
+});
 
 /* ---------- solution animée ---------- */
 function playSolution() {
@@ -1446,7 +1648,7 @@ function loop(now) {
     S.popAnim += dt; stepParts(dt);
   }
   das(rdt);
-  S.danger = !!S.board && [1, 2, 3].some(x => S.board[x][9]); draw(); drawNext(); updateCoach(); updateReady(); updateTip();
+  S.danger = !!S.board && [1, 2, 3].some(x => S.board[x][9]); draw(); drawNext(); updateCoach(); updateReady(); updateTip(); renderOpts();
   $('chain').textContent = S.phase === 'anim' ? S.chain : (S.result && S.result.chain) || 0;
   $('best').textContent = S.best; { const pf = S.phase === 'anim' && S.frames[S.fi] && S.frames[S.fi].kind === 'pop' ? S.frames[S.fi].link : null; $('score').textContent = pf ? `${pf.pc} × ${pf.bonus}` : S.score; } $('sent').textContent = S.sent;
   requestAnimationFrame(loop);
@@ -1654,6 +1856,7 @@ function drawMain() {
       const g = E.landing(S.board, S.piece);
       g.forEach(c => { cx.save(); cx.globalAlpha = 0.35; cx.strokeStyle = COL[c.v]; cx.lineWidth = 3; cx.setLineDash([5, 4]); cx.beginPath(); cx.arc((c.x + 0.5) * C, sy(c.y) + C / 2, C * 0.36, 0, 7); cx.stroke(); cx.restore(); });
       drawTrig();
+      if (S.optHint && S.piece) E.landing(S.board, S.optHint).forEach(c => { cx.save(); cx.globalAlpha = 0.55 + 0.35 * Math.sin(S.popAnim / 150); blob(cx, (c.x + 0.5) * C, sy(c.y) + C / 2, C, c.v, 0.55); cx.restore(); ring(c.x, c.y, '#ffd23f', 4, true); });
       if (S.hint) E.landing(S.board, S.hint).forEach(c => { cx.save(); cx.globalAlpha = 0.5 + 0.3 * Math.sin(S.popAnim / 150); cx.strokeStyle = '#fff'; cx.lineWidth = 3; cx.beginPath(); cx.arc((c.x + 0.5) * C, sy(c.y) + C / 2, C * 0.46, 0, 7); cx.stroke(); cx.restore(); });
       { const rt = (S.popAnim - (S.rotT || -1e9)) / 220, k = Math.sin(S.popAnim / 260) * 0.035 + (rt < 1 ? 0.12 * Math.exp(-4 * rt) * Math.cos(rt * 12) : 0); E.pieceCells(S.piece).forEach(([x, y], i) => blob(cx, (x + 0.5) * C, sy(y) + C / 2, C, i ? S.piece.b : S.piece.a, 1, null, { sx: 1 + k, sy: 1 - k, ly: 1, mood: ((S.popAnim / 1000) % 4.1) < 0.12 ? 'blink' : '' })); }
       const [ax, ay] = E.pieceCells(S.piece)[0];
@@ -1759,6 +1962,7 @@ function press(k, on) {
   else if (k === 'hint') hint();
   else if (k === 'reset') { if (S.guide) quitGuide(); else setup(); }
   else if (k === 'redo') redo();
+  else if (k === 'read') { if (S.guide && S.guide.read) stopReading(); else startReading(); }
   else if (k === 'why') { if (!$('tipmodal').hidden) $('tipmodal').hidden = true; else if (!$('tipWhy').hidden && !$('tipbox').hidden) openWhy(); else if (S.mode === 'lecon' && !$('bExplain').hidden) $('bExplain').click(); }
   else if (k === 'home') { if ($('home').hidden) openHome(); else closeHome(); }
   else if (k === 'prev') goLesson(-1);
@@ -1768,7 +1972,7 @@ function press(k, on) {
   else if (k === 'banner') $('banB').click();
   else act(k);
 }
-const KEYS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowDown: 'down', ArrowUp: 'place', KeyX: 'ccw', KeyZ: 'ccw', KeyC: 'cw', Space: 'pause', KeyP: 'pause', KeyU: 'undo', Backspace: 'undo', KeyY: 'redo', KeyW: 'why', Escape: 'home', KeyH: 'hint', KeyR: 'reset', Minus: 'slower', NumpadSubtract: 'slower', Equal: 'faster', NumpadAdd: 'faster', Enter: 'banner', PageUp: 'prev', PageDown: 'next' };
+const KEYS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowDown: 'down', ArrowUp: 'place', KeyX: 'ccw', KeyZ: 'ccw', KeyC: 'cw', Space: 'pause', KeyP: 'pause', KeyU: 'undo', Backspace: 'undo', KeyY: 'redo', KeyW: 'why', KeyL: 'read', Escape: 'home', KeyH: 'hint', KeyR: 'reset', Minus: 'slower', NumpadSubtract: 'slower', Equal: 'faster', NumpadAdd: 'faster', Enter: 'banner', PageUp: 'prev', PageDown: 'next' };
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' && e.target.type === 'range' && e.code.startsWith('Arrow')) return;
   const k = KEYS[e.code]; if (!k) return; e.preventDefault(); if (e.repeat) return;
@@ -1788,8 +1992,8 @@ document.querySelectorAll('#tpad button').forEach(b => {
    Les boutons sont lus par POSITION : 0 = bas, 1 = droite, 2 = gauche, 3 = haut.
    Sur une 8BitDo (disposition Nintendo) : B tourne à gauche, A à droite, comme dans le jeu sur Switch. */
 const PAD_DPAD = { 14: 'left', 15: 'right', 13: 'down', 12: 'place' };
-const PAD_DEF = { 0: 'ccw', 1: 'cw', 2: 'hint', 3: 'why', 4: 'slower', 5: 'faster', 6: 'undo', 7: 'redo', 8: 'reset', 9: 'pause', 16: 'home' };
-const ACTIONS = [['ccw', 'Tourner anti-horaire'], ['cw', 'Tourner horaire'], ['place', 'Poser d’un coup'], ['down', 'Descendre'], ['hint', 'Aide visuelle (Voir)'], ['why', 'Pourquoi ? / Explique-moi'],
+const PAD_DEF = { 0: 'ccw', 1: 'cw', 2: 'hint', 3: 'why', 4: 'slower', 5: 'faster', 6: 'undo', 7: 'redo', 8: 'reset', 9: 'pause', 10: 'read', 11: 'read', 16: 'home' };
+const ACTIONS = [['ccw', 'Tourner anti-horaire'], ['cw', 'Tourner horaire'], ['place', 'Poser d’un coup'], ['down', 'Descendre'], ['hint', 'Aide visuelle (Voir)'], ['why', 'Pourquoi ? / Explique-moi'], ['read', 'Lire la chaîne'],
   ['undo', 'Annuler le coup'], ['redo', 'Refaire le coup'], ['reset', 'Recommencer'], ['pause', 'Pause'], ['slower', 'Ralentir'], ['faster', 'Accélérer'], ['prev', 'Exercice précédent'], ['next', 'Exercice suivant'], ['home', 'Accueil']];
 let PADUSER = {}; try { PADUSER = JSON.parse(localStorage.getItem('puyodojo.padmap') || 'null') || { ...PAD_DEF }; } catch (e) { PADUSER = { ...PAD_DEF }; }
 let PADMAP = {};
@@ -1886,9 +2090,10 @@ function padTestTick() {
   $('ptout').textContent = L.join('\n');
   requestAnimationFrame(padTestTick);
 }
-$('tipSee').onclick = hint; $('tipWhy').onclick = openWhy; $('tipUndo').onclick = undo; $('tmClose').onclick = () => { $('tipmodal').hidden = true; };
+$('tipRead').onclick = startReading; $('tipSee').onclick = hint; $('tipWhy').onclick = openWhy; $('tipUndo').onclick = undo; $('tmClose').onclick = () => { $('tipmodal').hidden = true; };
 $('bPadTest').onclick = () => { if (typeof closeSheets === 'function') closeSheets(); $('padtest').hidden = false; requestAnimationFrame(padTestTick); };
 $('ptClose').onclick = () => { $('padtest').hidden = true; };
+$('bLex').onclick = openLexique; $('lexClose').onclick = () => { $('lexique').hidden = true; };
 function renderPadMap() {
   $('pmList').innerHTML = ACTIONS.map(([k, t]) => `<div class="pmrow"><span>${t}</span><b>${S.listen === k ? 'Appuie…' : (btnsFor(k).join(' ') || '—')}</b><button class="btn" data-pm="${k}">${S.listen === k ? 'Annuler' : 'Changer'}</button>${btnsFor(k).length ? `<button class="btn" data-pmx="${k}" aria-label="Retirer">✕</button>` : ''}</div>`).join('');
 }
@@ -2004,6 +2209,7 @@ function renderHome() {
     const ls = LESSONS.map((L, i) => ({ L, i })).filter(o => o.L.ch === ci), dc = ls.filter(o => done.has(o.L.id)).length;
     h += `<details class="hchap"${ls.some(o => o.i === nextI) ? ' open' : ''}><summary>${c}<span class="lv">${LEVEL[ci] || 'Avancé'}</span><span class="ct">${dc}/${ls.length} ✓</span></summary><div class="hl">${ls.map(o => `<button data-i="${o.i}" class="${done.has(o.L.id) ? 'done' : ''}${o.i === nextI ? ' cur' : ''}"><span class="dot">${done.has(o.L.id) ? '✓' : ''}</span>${o.i + 1}. ${o.L.title}</button>`).join('')}</div></details>`;
   });
+  h += `<button class="hcard" id="hLex"><h2>📖 Lexique des joueurs</h2><p>Trigger, fold, GTR, zenkeshi, honsen… les mots du vrai jeu, en anglais et en japonais, expliqués.</p></button>`;
   h += `<div class="hfoot"><button class="btn" id="hSet">⚙ Réglages et manette</button>${pl ? `<a class="btn" href="${pl.getAttribute('href')}" target="${pl.target || '_self'}" rel="noopener">Planche des formes</a>` : ''}</div></div>`;
   $('home').innerHTML = h;
 }
@@ -2013,6 +2219,7 @@ $('home').addEventListener('click', e => {
   const b = e.target.closest('button,a,[data-m]'); if (!b) return;
   if (b.id === 'hBack') return closeHome();
   if (b.id === 'hSet') { closeHome(); openSheet('shMenu'); return; }
+  if (b.id === 'hLex') { openLexique(); return; }
   if (b.tagName === 'A') return;
   touched = true;
   if (b.dataset.i !== undefined) { S.li = +b.dataset.i; setMode('lecon'); save(); }
@@ -2027,6 +2234,37 @@ $('qUndo').onclick = undo; $('qReset').onclick = setup; $('qExplain').onclick = 
 $('qNext').onclick = () => { hideBanner(); if (S.mode === 'lecon') goLesson(1); else setup(); };
 document.addEventListener('click', e => { const b = e.target.closest('[data-cg]'); if (!b) return; S.cgoal = +b.dataset.cg; try { localStorage.setItem('puyodojo.cgoal', String(S.cgoal)); } catch (e2) {} setup(); });
 
+/* ---------- vocabulaire des joueurs : chaque terme expliqué ---------- */
+function termify(el) {
+  if (!el || el._termBusy) return; el._termBusy = true;
+  const done2 = new Set(); const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentNode.closest('.term,button.term,script,style') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+  for (const n of nodes) {
+    for (const T of LEXIQUE) {
+      if (!T.re || done2.has(T.k) || el.querySelector(`.term[data-t="${T.k}"]`)) continue;
+      const m = n.nodeValue.match(T.re); if (!m) continue;
+      done2.add(T.k);
+      const after = n.splitText(m.index + m[0].length);
+      const tag = document.createElement('button'); tag.className = 'term'; tag.dataset.t = T.k; tag.textContent = T.en.split(',')[0]; tag.type = 'button';
+      n.parentNode.insertBefore(tag, after);
+      break;
+    }
+  }
+  el._termBusy = false;
+}
+const termObs = new MutationObserver(ms => { const els = new Set(ms.map(m => m.target.nodeType === 1 ? m.target.closest('[data-terms]') : m.target.parentNode && m.target.parentNode.closest('[data-terms]'))); els.forEach(e => e && !e._termBusy && termify(e)); });
+['lesson', 'opts', 'guideT', 'guideR', 'tipT', 'tmP', 'coachP'].forEach(id => { const e = $(id); if (!e) return; e.dataset.terms = '1'; termObs.observe(e, { childList: true, characterData: true, subtree: true }); termify(e); });
+function showTerm(k) {
+  const T = LEXIQUE.find(t => t.k === k); if (!T) return;
+  $('tmT').textContent = `${T.fr} = « ${T.en} »`; $('tmP').textContent = T.d; $('tmR').textContent = T.jp && T.jp !== '—' ? `Au Japon : ${T.jp}` : '';
+  $('tipmodal').hidden = false;
+}
+document.addEventListener('click', e => { const t = e.target.closest('.term'); if (t) { e.stopPropagation(); e.preventDefault(); showTerm(t.dataset.t); } }, true);
+function openLexique() {
+  closeSheets();
+  $('lexList').innerHTML = LEXIQUE.map(T => `<div class="lexrow"><div class="lexh"><b>${T.fr}</b><span class="lexen">${T.en}</span>${T.jp && T.jp !== '—' ? `<span class="lexjp">${T.jp}</span>` : ''}</div><p>${T.d}</p></div>`).join('');
+  $('lexique').hidden = false;
+}
 /* ---------- démarrage ---------- */
 function start(data) {
   if (data && data.mode) { S.li = data.li || 0; S.pi = data.pi || 0; setSpeed(data.speed || 1); setMode(data.mode); }
