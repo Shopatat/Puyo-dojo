@@ -310,6 +310,13 @@ nav button[aria-current=true],.chips button[aria-current=true]{background:var(--
 #padmap .ptin{background:#fff;color:#13232b;border-radius:16px;padding:16px;width:min(460px,100%);max-height:90dvh;overflow:auto}
 .pmrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #e3e8f5;font-size:14px;font-weight:700}
 .pmrow span{flex:1}.pmrow b{min-width:56px;text-align:center;color:#2346e8}.pmrow .btn{min-height:34px;padding:4px 10px;font-size:13px}
+
+.spdtag{position:absolute;top:8px;right:10px;z-index:3;font-weight:900;font-size:13px;color:#fff;background:rgba(20,28,107,.55);border:2px solid rgba(255,255,255,.6);border-radius:10px;padding:1px 8px;pointer-events:none}
+.spdtag.slow{background:var(--sun,#ffd23f);color:#141c6b;border-color:#fff}
+.spdflash{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%) scale(.9);z-index:4;background:#fff;color:#141c6b;border:4px solid var(--sun,#ffd23f);border-radius:16px;padding:10px 16px;text-align:center;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.4);min-width:150px}
+.spdflash.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.spdflash b{display:block;font-size:26px}.spdflash span{display:block;font-weight:800;font-size:14px;margin:2px 0 6px}
+.spdflash i{display:flex;gap:3px;justify-content:center}.spdflash u{width:10px;height:14px;border-radius:3px;background:#dde3f5}.spdflash u.on{background:#2346e8}
 </style>
 </head>
 <body>
@@ -343,6 +350,8 @@ nav button[aria-current=true],.chips button[aria-current=true]{background:var(--
     <div class="fcell" id="fcell"><div class="field" id="field">
       <canvas id="cv" aria-label="Plateau de jeu"></canvas>
       <div class="pausetag" id="ptag">Pause</div>
+      <div class="spdtag" id="spdTag"></div>
+      <div class="spdflash" id="spdFlash"></div>
       <div class="banner" id="ban"><h2 id="banT">Réussi !</h2><p id="banP"></p><button class="btn pri" id="banB">Suivant</button></div>
     </div></div>
     <div class="side">
@@ -1895,7 +1904,18 @@ $('pmList').addEventListener('click', e => {
 });
 
 /* ---------- boutons ---------- */
-function setSpeed(v) { S.speed = Math.max(0.1, Math.min(1, Math.round(v * 20) / 20)); $('speed').value = Math.round(S.speed * 100); $('spdv').textContent = Math.round(S.speed * 100) + ' %'; }
+function spdName(p) { return p >= 100 ? 'vitesse normale' : p >= 70 ? 'un peu ralenti' : p >= 40 ? 'ralenti' : p >= 20 ? 'très lent' : 'presque à l’arrêt'; }
+let spdT = 0;
+function setSpeed(v, quiet) {
+  const old = S.speed; S.speed = Math.max(0.1, Math.min(1, Math.round(v * 20) / 20)); const p = Math.round(S.speed * 100);
+  $('speed').value = p; $('spdv').textContent = p + ' %';
+  const ic = p >= 100 ? '▶' : p >= 40 ? '🐢' : '🐌';
+  const t = $('spdTag'); t.textContent = `${ic} ${p} %`; t.classList.toggle('slow', p < 100); t.title = spdName(p);
+  if (quiet || old === S.speed) return;
+  const f = $('spdFlash'); const seg = Math.round(p / 10);
+  f.innerHTML = `<b>${ic} ${p} %</b><span>${spdName(p)}</span><i>${'<u class="on"></u>'.repeat(seg)}${'<u></u>'.repeat(10 - seg)}</i>`;
+  f.classList.add('show'); clearTimeout(spdT); spdT = setTimeout(() => f.classList.remove('show'), 1300);
+}
 $('speed').addEventListener('input', e => setSpeed(e.target.value / 100));
 $('grav').addEventListener('change', e => { S.grav = e.target.checked; });
 $('bPause').onclick = () => setPause(!S.paused);
@@ -2011,6 +2031,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-cg]'
 function start(data) {
   if (data && data.mode) { S.li = data.li || 0; S.pi = data.pi || 0; setSpeed(data.speed || 1); setMode(data.mode); }
   else { try { const li = +localStorage.getItem('puyodojo.li'); if (li > 0 && li < LESSONS.length) S.li = li; } catch (e) {} setMode('lecon'); }
+  setSpeed(S.speed, true);
   initCloud();
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.claude && document.querySelector('link[rel=manifest]')) navigator.serviceWorker.register('sw.js').catch(() => {});
   layout(); introSheet(); fit(); requestAnimationFrame(loop);
