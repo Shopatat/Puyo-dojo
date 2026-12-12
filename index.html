@@ -351,6 +351,8 @@ nav button[aria-current=true],.chips button[aria-current=true]{background:var(--
 .schit{flex:none;background:#fff;border:3px solid #fff;border-radius:12px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#141c6b;font:inherit;font-weight:800;font-size:13px;cursor:pointer;justify-content:flex-end}
 .schit.on{border-color:var(--sun,#ffd23f);box-shadow:0 0 0 3px var(--sun,#ffd23f)}
 .schn button{font-size:16px}
+
+#home button:focus-visible,#schemas button:focus-visible,#home .hcard:focus,#schemas .hcard:focus,.sheet button:focus,#lexique button:focus,#padmap button:focus,#tipmodal button:focus{outline:4px solid var(--sun,#ffd23f);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -1659,8 +1661,12 @@ function colPairs(f) {
 }
 let last = performance.now();
 function loop(now) {
+  requestAnimationFrame(loop); // toujours relancer, même si une étape plante
   const rdt = Math.min(100, now - last); last = now;
-  pollPad(rdt);
+  try { pollPad(rdt); } catch (e) { console.error(e); }
+  try { loopBody(rdt); } catch (e) { console.error(e); }
+}
+function loopBody(rdt) {
   if (!S.paused) {
     const dt = rdt * S.speed;
     runMacro(rdt);
@@ -1688,10 +1694,9 @@ function loop(now) {
     S.popAnim += dt; stepParts(dt);
   }
   das(rdt);
-  S.danger = !!S.board && [1, 2, 3].some(x => S.board[x][9]); draw(); drawNext(); updateCoach(); updateReady(); updateTip(); renderOpts();
+  S.danger = !!S.board && [1, 2, 3].some(x => S.board[x][9]); for (const f of [draw, drawNext, updateCoach, updateReady, updateTip, renderOpts]) { try { f(); } catch (e) { console.error(e); } }
   $('chain').textContent = S.phase === 'anim' ? S.chain : (S.result && S.result.chain) || 0;
   $('best').textContent = S.best; { const pf = S.phase === 'anim' && S.frames[S.fi] && S.frames[S.fi].kind === 'pop' ? S.frames[S.fi].link : null; $('score').textContent = pf ? `${pf.pc} × ${pf.bonus}` : S.score; } $('sent').textContent = S.sent;
-  requestAnimationFrame(loop);
 }
 
 /* ---------- dessin ---------- */
@@ -1989,7 +1994,35 @@ function das(dt) {
     if (dasT[k] > 170) { dasT[k] -= 55; act(k); }
   }
 }
+/* manette dans les écrans (accueil, schémas, lexique, réglages…) : la croix choisit, A valide, B revient */
+let padSrc = false;
+function topOverlay() {
+  for (const id of ['tipmodal', 'padmap', 'padtest', 'lexique', 'schemas', 'home']) { const e = $(id); if (e && !e.hidden) return e; }
+  for (const id of ['shMenu', 'shLesson']) { const e = $(id); if (e && !e.hidden) return e; }
+  return null;
+}
+function overlayNav(k, on) {
+  const ov = topOverlay(); if (!ov) return false;
+  if (!on) return true;
+  const items = [...ov.querySelectorAll('button:not([disabled]),a.btn,select,summary')].filter(e => e.offsetParent !== null && !e.closest('[hidden]'));
+  if (!items.length) return true;
+  let i = items.indexOf(document.activeElement);
+  if (k === 'down' || k === 'right') i = Math.min(items.length - 1, i + 1);
+  else if (k === 'place' || k === 'left') i = Math.max(0, i < 0 ? 0 : i - 1);
+  else if (k === 'cw' || k === 'banner') { if (i >= 0) items[i].click(); else items[0].focus(); return true; }
+  else if (k === 'ccw' || k === 'home') {
+    if (ov.id === 'home') { if (S.started) closeHome(); }
+    else if (ov.id === 'schemas') { const back = ov.querySelector('[data-sx]'); if (back) back.click(); }
+    else if (ov.classList.contains('sheet')) closeSheets();
+    else ov.hidden = true;
+    return true;
+  } else if (k === 'pause') { if (ov.id === 'home' && S.started) closeHome(); return true; }
+  else return true;
+  if (i < 0) i = 0; items[i].focus({ preventScroll: false }); items[i].scrollIntoView({ block: 'nearest' });
+  return true;
+}
 function press(k, on) {
+  if (padSrc && overlayNav(k, on)) return;
   if (['left', 'right', 'down'].includes(k)) {
     if (on && !held[k]) { held[k] = true; dasT[k] = 0; if (k !== 'down') act(k); else { S.downT = 45; } }
     if (!on) held[k] = false;
@@ -2067,32 +2100,39 @@ function hatDir(v) { // croix vue comme un « hat » (manettes en mode non stand
   return { up: i === 0 || i === 1 || i === 7, right: i >= 1 && i <= 3, down: i >= 3 && i <= 5, left: i >= 5 && i <= 7 };
 }
 function pollPad() {
+  // toutes les manettes connectées comptent (iOS peut en lister plusieurs : 8BitDo, G8+, manette fantôme…)
   let pads = []; try { pads = navigator.getGamepads ? [...navigator.getGamepads()] : []; } catch (e) { pads = []; }
-  const gp = pads.find(p => p && p.connected && p.buttons && p.buttons.length);
+  pads = pads.filter(p => p && p.connected !== false && p.buttons && p.buttons.length);
+  const gp = pads.find(p => p.buttons.some(b => b && b.pressed)) || pads[0];
   const kind = gp ? padKind(gp.id) : { s: null, n: 'aucune' };
-  if (kind.n !== padName) {
-    padName = kind.n; padAuto = kind.s; $('pad').innerHTML = `Manette : <b>${kind.n}</b>`;
+  const nm = pads.length > 1 ? pads.map(p => padKind(p.id).n).join(' + ') : kind.n;
+  if (nm !== padName) {
+    padName = nm; padAuto = kind.s; $('pad').innerHTML = `Manette : <b>${nm}</b>`;
     const ns = btnPref === 'auto' ? (padAuto || 'ps') : btnPref; if (ns !== btnStyle) { btnStyle = ns; applyBtnLabels(); }
   }
-  if (!gp) return;
+  if (!pads.length) return;
+  const raw = []; pads.forEach(p => p.buttons.forEach((b, j) => { if (b && (b.pressed || b.value > 0.5)) raw[j] = true; }));
   if (S.listen) { // attente d'un bouton pour l'assigner
-    const i = gp.buttons.findIndex((b, j) => b && b.pressed && !PAD_DPAD[j]);
+    const i = raw.findIndex((v, j) => v && !PAD_DPAD[j]);
     if (i >= 0 && !padPrev['raw' + i]) { assignBtn(i, S.listen); }
-    gp.buttons.forEach((b, j) => { padPrev['raw' + j] = !!(b && b.pressed); });
+    for (let j = 0; j < 20; j++) padPrev['raw' + j] = !!raw[j];
     return;
   }
-  gp.buttons.forEach((b, j) => { padPrev['raw' + j] = !!(b && b.pressed); });
-  const ax = gp.axes[0] || 0, ay = gp.axes[1] || 0;
-  const hat = gp.mapping === 'standard' ? {} : hatDir(gp.axes[9]);
-  for (const [i, k] of Object.entries(PADMAP)) {
-    let on = !!(gp.buttons[i] && gp.buttons[i].pressed);
-    if (k === 'left') on = on || ax < -0.6 || !!hat.left;
-    if (k === 'right') on = on || ax > 0.6 || !!hat.right;
-    if (k === 'down') on = on || ay > 0.6 || !!hat.down;
-    if (k === 'place') on = on || !!hat.up;
+  for (let j = 0; j < 20; j++) padPrev['raw' + j] = !!raw[j];
+  const act2 = {};
+  pads.forEach(p => {
+    const ax = p.axes[0] || 0, ay = p.axes[1] || 0, hat = p.mapping === 'standard' ? {} : hatDir(p.axes[9]);
+    if (ax < -0.6 || hat.left) act2.left = true; if (ax > 0.6 || hat.right) act2.right = true;
+    if (ay > 0.6 || hat.down) act2.down = true; if (hat.up) act2.place = true;
+  });
+  for (const [i, k] of Object.entries(PADMAP)) if (raw[i]) act2[k] = true;
+  const keys = new Set([...Object.values(PADMAP), 'left', 'right', 'down', 'place']);
+  for (const k of keys) {
+    const on = !!act2[k];
     if (on !== !!padPrev[k]) {
       if (on && $('ban').classList.contains('show') && (k === 'cw' || k === 'ccw')) press('banner', true);
-      else press(k, on);
+      else if (on && !$('tipmodal').hidden && k !== 'why') { $('tipmodal').hidden = true; }
+      else { padSrc = true; press(k, on); padSrc = false; }
     }
     padPrev[k] = on;
   }
