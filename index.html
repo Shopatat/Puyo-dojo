@@ -260,6 +260,9 @@ nav button[aria-current=true],.chips button[aria-current=true]{background:var(--
   background:radial-gradient(circle at 20% 10%,rgba(255,255,255,.14) 0 2px,transparent 3px) 0 0/26px 26px,linear-gradient(160deg,#2346e8 0%,#5b2fd6 55%,#c2369b 100%);
   padding:calc(env(safe-area-inset-top,0px) + 16px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 24px) max(16px,env(safe-area-inset-left,0px));color:#fff}
 .hin{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.hmode{display:flex;background:rgba(255,255,255,.18);border:2px solid #fff;border-radius:14px;padding:3px;gap:3px;align-self:flex-start}
+.hmode a,.hmode span{padding:6px 16px;border-radius:10px;font-weight:800;color:#fff;text-decoration:none}
+.hmode span{background:#fff;color:var(--sky1,#2a4fe0)}
 .hbrand{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .hbrand h1{font-size:34px;margin:0}.hbrand h1 span{color:var(--sun,#ffd23f)}
 .hbrand p{margin:2px 0 0;font-weight:700;opacity:.9;font-size:14px}
@@ -2562,7 +2565,7 @@ function renderHome() {
   const n = NL(), d = LESSONS.filter(L => L.ch < 99 && done.has(L.id)).length;
   let nextI = S.li < n ? S.li : 0; if (done.has(LESSONS[nextI].id)) { const k = LESSONS.findIndex((L, i) => i > nextI && i < n && !done.has(L.id)); if (k >= 0) nextI = k; }
   const pl = document.querySelector('.tools a.btn');
-  let h = `<div class="hin"><div class="hbrand"><div><h1>Puyo <span>Dojo</span></h1><p>Les chaînes, de la base au niveau pro</p></div>${S.started ? '<button class="btn" id="hBack">Retour au jeu</button>' : ''}</div>`;
+  let h = `<div class="hin"><div class="hmode"><span aria-current="page">Puyo</span><a href="tetris.html">Tetris</a></div><div class="hbrand"><div><h1>Puyo <span>Dojo</span></h1><p>Les chaînes, de la base au niveau pro</p></div>${S.started ? '<button class="btn" id="hBack">Retour au jeu</button>' : ''}</div>`;
   h += `<button class="hcard go" data-i="${nextI}"><div class="lbl">${d ? 'Continuer le parcours' : 'Commencer le parcours'}</div><h2>${nextI + 1}. ${LESSONS[nextI].title}</h2><p>${CHAPTERS[LESSONS[nextI].ch]} · ${d} leçon${d > 1 ? 's' : ''} réussie${d > 1 ? 's' : ''} sur ${n}</p><div class="hbar"><i style="width:${Math.round(d / n * 100)}%"></i></div></button>`;
   h += `<button class="hcard" id="hSch" style="margin-top:2px"><h2>📐 Schémas <span class="tag">Nouveau</span></h2><p>Escalier 3-1 et 2-2, sandwich, GTR, virage, crêpes, mélanges… Choisis une forme et sa longueur, vois toute la série, apprends-la pas à pas.</p></button>`;
   h += `<div class="hsec">S'entraîner</div><div class="hgrid">` +
