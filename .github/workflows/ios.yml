@@ -51,7 +51,17 @@ jobs:
           mkdir -p ~/private_keys
           KEY=~/private_keys/AuthKey_$ASC_KEY_ID.p8
           printf '%s\n' "$ASC_KEY_P8" | tr -d '\r' > "$KEY"
-          grep -q 'BEGIN PRIVATE KEY' "$KEY" || { printf '%s' "$ASC_KEY_P8" | base64 --decode > "$KEY"; }
+          echo "ASC_KEY_P8 : ${#ASC_KEY_P8} caractères (une clé .p8 complète en fait environ 250)"
+          if ! grep -q 'BEGIN PRIVATE KEY' "$KEY"; then
+            BODY=$(printf '%s' "$ASC_KEY_P8" | tr -d '[:space:]')
+            DEC=$(printf '%s' "$BODY" | base64 --decode 2>/dev/null || true)
+            if printf '%s' "$DEC" | grep -q 'BEGIN PRIVATE KEY'; then
+              printf '%s\n' "$DEC" | tr -d '\r' > "$KEY"; echo "Format : fichier encodé en base64"
+            else
+              { echo '-----BEGIN PRIVATE KEY-----'; printf '%s' "$BODY" | fold -w 64; echo; echo '-----END PRIVATE KEY-----'; } > "$KEY"
+              echo "Format : corps de la clé sans les lignes BEGIN/END (je les ajoute)"
+            fi
+          fi
           # Contrôles sans rien révéler des secrets
           echo "Key ID : ${#ASC_KEY_ID} caractères (attendu 10) · Issuer ID : ${#ASC_ISSUER_ID} (attendu 36) · Team ID : ${#TEAM_ID} (attendu 10)"
           echo "Fichier .p8 : $(wc -l < "$KEY" | tr -d ' ') lignes · début : $(head -1 "$KEY" | grep -c 'BEGIN PRIVATE KEY') · fin : $(grep -c 'END PRIVATE KEY' "$KEY")"
