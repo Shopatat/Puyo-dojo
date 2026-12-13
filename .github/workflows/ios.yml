@@ -70,7 +70,9 @@ jobs:
           xcodebuild -project ios/PuyoDojo.xcodeproj -scheme PuyoDojo -configuration Release \
             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/PuyoDojo.xcarchive" \
             DEVELOPMENT_TEAM="$TEAM_ID" CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
-            "${AUTH[@]}" archive | tail -40
+            CODE_SIGNING_ALLOWED=NO archive | tail -40
+          # Archive non signée : la signature de distribution est faite à l'export (signature cloud d'Apple),
+          # ce qui évite d'avoir à déclarer un iPhone pour un profil de développement.
           cat > "$RUNNER_TEMP/export.plist" <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
