@@ -45,9 +45,17 @@ jobs:
         if: steps.keys.outputs.ok == '1'
         shell: bash
         run: |
-          KEY="$RUNNER_TEMP/AuthKey.p8"
-          printf '%s' "$ASC_KEY_P8" > "$KEY"
+          ASC_KEY_ID=$(printf '%s' "$ASC_KEY_ID" | tr -d '[:space:]')
+          ASC_ISSUER_ID=$(printf '%s' "$ASC_ISSUER_ID" | tr -d '[:space:]')
+          TEAM_ID=$(printf '%s' "$TEAM_ID" | tr -d '[:space:]')
+          mkdir -p ~/private_keys
+          KEY=~/private_keys/AuthKey_$ASC_KEY_ID.p8
+          printf '%s\n' "$ASC_KEY_P8" | tr -d '\r' > "$KEY"
           grep -q 'BEGIN PRIVATE KEY' "$KEY" || { printf '%s' "$ASC_KEY_P8" | base64 --decode > "$KEY"; }
+          # Contrôles sans rien révéler des secrets
+          echo "Key ID : ${#ASC_KEY_ID} caractères (attendu 10) · Issuer ID : ${#ASC_ISSUER_ID} (attendu 36) · Team ID : ${#TEAM_ID} (attendu 10)"
+          echo "Fichier .p8 : $(wc -l < "$KEY" | tr -d ' ') lignes · début : $(head -1 "$KEY" | grep -c 'BEGIN PRIVATE KEY') · fin : $(grep -c 'END PRIVATE KEY' "$KEY")"
+          openssl pkey -in "$KEY" -noout && echo "Clé .p8 lisible : oui" || { echo "::error::Le contenu de ASC_KEY_P8 n'est pas une clé lisible"; exit 1; }
           AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
           xcodebuild -project ios/PuyoDojo.xcodeproj -scheme PuyoDojo -configuration Release \
             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/PuyoDojo.xcarchive" \
