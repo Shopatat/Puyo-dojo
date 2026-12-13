@@ -141,7 +141,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -e\nDEST=\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/www\"\nmkdir -p \"$DEST\"\nfor f in index.html planche.html manifest.webmanifest icon-180.png icon-192.png icon-512.png; do\n  cp \"$SRCROOT/../$f\" \"$DEST/\"\ndone\n";
+			shellScript = "set -e\nDEST=\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/www\"\nmkdir -p \"$DEST\"\ncd \"$SRCROOT/..\"\nfor f in *.html *.png *.webmanifest *.js *.css; do\n  [ -f \"$f\" ] && [ \"$f\" != sw.js ] && cp \"$f\" \"$DEST/\"\ndone\ntest -f \"$DEST/index.html\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 

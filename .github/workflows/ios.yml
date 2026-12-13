@@ -2,7 +2,7 @@ name: Appli iOS
 
 on:
   push:
-    paths: ['ios/**', 'index.html', 'planche.html', '.github/workflows/ios.yml']
+    paths: ['ios/**', '*.html', '.github/workflows/ios.yml']
   workflow_dispatch:
 
 jobs:

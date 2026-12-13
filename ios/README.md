@@ -1,6 +1,6 @@
 # Puyo Dojo, appli iPhone / iPad
 
-Coquille native autour du Dojo web (`../index.html` et `../planche.html` sont copiés dans l'appli à chaque compilation, rien à dupliquer).
+Coquille native autour du Dojo web (toutes les pages `../*.html`, icônes et scripts de la racine sont copiés dans l'appli à chaque compilation, rien à dupliquer).
 La manette est lue par iOS (framework GameController) et transmise à la page comme une manette « standard » : ça contourne le bug de Safari qui bloque les manettes Bluetooth dans les sites ajoutés à l'écran d'accueil.
 
 ## Installer avec un Mac (compte Apple gratuit)
