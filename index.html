@@ -151,7 +151,7 @@ body[data-mode=atelier] #goalbar .goal,body[data-guide] #goalbar .goal{display:n
 .fcell{grid-column:1;grid-row:2;min-height:0;display:flex;justify-content:center;align-items:center}
 .field{width:auto;flex:none}
 #cv{width:100%;height:100%;aspect-ratio:auto}
-.side{grid-column:2;grid-row:2;width:auto;flex-direction:column;gap:6px;order:0}
+.side{grid-column:2;grid-row:2;width:auto;flex-direction:column;flex-wrap:nowrap;gap:6px;order:0;min-height:0;overflow:hidden}
 .side .box{padding:6px 8px;border-radius:10px;flex:none}
 .side .box h3{font-size:12px;margin-bottom:2px}
 #logbox,.steps{display:none!important}
@@ -356,6 +356,13 @@ nav button[aria-current=true],.chips button[aria-current=true]{background:var(--
 #home button:focus-visible,#schemas button:focus-visible,#home .hcard:focus,#schemas .hcard:focus,.sheet button:focus,#lexique button:focus,#padmap button:focus,#tipmodal button:focus{outline:4px solid var(--sun,#ffd23f);outline-offset:2px}
 
 .film{display:flex;flex-direction:column;gap:8px;align-items:center}.filmc{display:flex;gap:10px;align-items:center;font-weight:900}.filmc .btn{min-width:56px;min-height:44px;font-size:20px}
+
+@media(max-width:600px),(max-height:500px) and (orientation:landscape){
+  #tipbox:not([hidden]){display:flex;flex-direction:column;overflow:hidden}
+  #tipT{flex:1 1 auto;min-height:2.6em;overflow:auto;margin-bottom:6px}
+  #tipbox .tipb{flex:none}
+}
+@media(max-height:500px) and (orientation:landscape){ #tipbox{max-height:none} .side{overflow:hidden;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto minmax(0,1fr);align-content:stretch} .side>.pbtns,.side>#tipbox,.side>#steps,.side>#logbox{grid-column:1/-1} #tipbox .tipb{flex-direction:row;flex-wrap:wrap;gap:6px} #tipbox .tipb .btn{flex:1 1 30%;width:auto;padding:3px 2px;font-size:11px;min-height:0;height:26px;line-height:1.1} #tipbox:not([hidden]){flex:1 1 auto;min-height:0} #tipT{flex:1 1 0;min-height:0} }
 </style>
 </head>
 <body>
@@ -1013,8 +1020,9 @@ const LS = matchMedia('(max-height:500px) and (orientation:landscape)');
 const cv = $('cv'), cx = cv.getContext('2d'), nx = $('nx'), nc = nx.getContext('2d');
 let done = new Set();
 try { done = new Set(JSON.parse(localStorage.getItem('puyodojo.done') || '[]')); } catch (e) {}
+let GH = true; try { GH = localStorage.getItem('puyodojo.ghost') !== '0'; } catch (e) {}
 let CG = 7; try { CG = +localStorage.getItem('puyodojo.cgoal') || 7; } catch (e) {}
-const S = { cgoal: CG, squash: {}, danger: false, parts: [], mode:'lecon', li:0, pi:0, speed:1, grav:false, paused:false, board:E.emptyBoard(), queue:[], qi:0, piece:null, phase:'control',
+const S = { ghostOn: GH, cgoal: CG, squash: {}, danger: false, parts: [], mode:'lecon', li:0, pi:0, speed:1, grav:false, paused:false, board:E.emptyBoard(), queue:[], qi:0, piece:null, phase:'control',
   frames:[], fi:0, ft:0, hist:[], score:0, sent:0, rest:0, chain:0, best:0, flags:{}, status:'', macro:[], mt:0, hint:null,
   fallT:0, lockT:0, downT:0, rand:E.rng(Date.now() % 100000), map:{}, edit:0, popAnim:0 };
 
@@ -1060,7 +1068,7 @@ function renderPanel() {
   $('qNext').textContent = S.mode === 'lecon' ? 'Suivant ▶' : 'Encore ▶';
   $('pTitle').textContent = S.mode === 'lecon' ? (lesson().schema ? lesson().title : `${S.li + 1}. ${lesson().title}`) : S.mode === 'chantier' ? `Chantier : ${S.cgoal} maillons` : S.mode === 'atelier' ? `Atelier : ${pattern().title}` : 'Bac à sable';
   if (S.mode === 'chantier') {
-    $('lesson').innerHTML = `<div class="chap">Chantier · partie normale</div><h2>Monte une longue chaîne</h2><p>Les paires tombent comme dans une vraie partie : <b>tirage officiel</b>, 128 paires avec autant de Puyos de chaque couleur (les 2 premières n'ont que 3 couleurs). Tu vois les 2 paires suivantes.</p><p>Tout l'art est là : <b>ranger</b> ce qui ne sert pas encore, sans boucher ta chaîne, en attendant les couleurs dont tu as besoin.</p><p>Le chiffre <b>« prête »</b> sous Chaîne te dit combien de maillons partiraient si tu déclenchais maintenant. Le <b>Conseil</b> te propose un coup et t'explique pourquoi. Touche Voir pour la silhouette et l'étoile du déclencheur.</p><div class="cgoal" id="cgoal">${[5, 7, 10, 12].map(n => `<button data-cg="${n}" aria-pressed="${S.cgoal === n}">${n} maillons</button>`).join('')}</div>`;
+    $('lesson').innerHTML = `<div class="chap">Chantier · partie normale</div><h2>Monte une longue chaîne</h2><p>Les paires tombent comme dans une vraie partie : <b>tirage officiel</b>, 128 paires avec autant de Puyos de chaque couleur (les 2 premières n'ont que 3 couleurs). Tu vois les 2 paires suivantes.</p><p>Tout l'art est là : <b>ranger</b> ce qui ne sert pas encore, sans boucher ta chaîne, en attendant les couleurs dont tu as besoin.</p><p>Le chiffre <b>« prête »</b> sous Chaîne te dit combien de maillons partiraient si tu déclenchais maintenant. Le <b>Conseil</b> te propose un coup et t'explique pourquoi. La silhouette du coup conseillé est affichée sur le plateau (Cacher pour l'enlever), avec l'étoile du déclencheur.</p><div class="cgoal" id="cgoal">${[5, 7, 10, 12].map(n => `<button data-cg="${n}" aria-pressed="${S.cgoal === n}">${n} maillons</button>`).join('')}</div>`;
     $('goalT').textContent = `Déclenche une chaîne de ${S.cgoal} maillons ou plus`;
   } else if (S.mode === 'lecon') {
     const L = lesson();
@@ -1540,8 +1548,8 @@ function runMacro(dt) {
 }
 function hint() {
   if (S.mode === 'libre') return;
-  if (S.mode === 'chantier') { S.ghostOn = !S.ghostOn; S.hint = null; tipKey = ''; say(S.ghostOn ? 'Silhouette du coup conseillé et étoile du déclencheur affichées.' : 'Aide visuelle cachée.'); return; }
-  S.ghostOn = !S.ghostOn; S.hint = null; tipKey = '';
+  if (S.mode === 'chantier') { S.ghostOn = !S.ghostOn; try { localStorage.setItem('puyodojo.ghost', S.ghostOn ? '1' : '0'); } catch (e) {} S.hint = null; tipKey = ''; say(S.ghostOn ? 'Silhouette du coup conseillé et étoile du déclencheur affichées.' : 'Aide visuelle cachée.'); return; }
+  S.ghostOn = !S.ghostOn; try { localStorage.setItem('puyodojo.ghost', S.ghostOn ? '1' : '0'); } catch (e) {} S.hint = null; tipKey = '';
   say(S.ghostOn ? 'Silhouette affichée : elle montre où poser chaque paire.' : 'Silhouette cachée : à toi de trouver.');
 }
 /* ---------- conseil du prochain coup (à droite du plateau) ---------- */
@@ -1559,7 +1567,7 @@ function updateTip() {
     if (S.phase !== 'control') return;
     const A = chantierAdvice();
     if (!A) { key = 'cno'; txt = S.status === 'ok' ? 'Objectif atteint ! Relance une partie ou vise plus haut.' : 'Plus de coup possible.'; }
-    else { key = 'c' + S.qi + A.k; txt = A.tip; see = true; why = true; cur = { text: A.why, rep: A.rep }; und = S.hist.length > 0; }
+    else { key = 'c' + S.qi + A.k; txt = A.why; see = true; why = true; cur = { text: A.why, rep: A.rep }; und = S.hist.length > 0; }
     if (S.ghostOn && A && S.piece) S.hint = { x: A.m.x, y: 11, rot: A.m.rot, a: S.piece.a, b: S.piece.b, qt: false };
   }
   else if (S.mode === 'atelier') { key = 'at'; txt = 'Le coach juge ta case en direct. Touche Voir pour la meilleure place.'; see = true; }
@@ -1570,7 +1578,7 @@ function updateTip() {
     else if (S.status === 'ok') { key = 'ok'; txt = 'Réussi ! Passe à la suite.'; }
     else if (S.qi >= P.length) { key = 'end'; txt = 'Plus de coup prévu.'; und = true; }
     else if (JSON.stringify(S.board) !== P[S.qi].board) { key = 'out' + S.qi; txt = 'Tu t’es écarté du plan. Ça peut marcher quand même ! Pour retrouver mes conseils, annule.'; und = true; }
-    else { cur = P[S.qi]; key = 'p' + S.qi; txt = `Coup ${S.qi + 1}/${P.length} : ${cur.tip}`; see = true; why = true; }
+    else { cur = P[S.qi]; key = 'p' + S.qi; txt = `Coup ${S.qi + 1}/${P.length} : ${cur.text}`; see = true; why = true; }
   }
   if (S.ghostOn && S.phase === 'control' && S.piece) {
     if (S.mode === 'chantier') {}
@@ -1917,7 +1925,7 @@ function drawMain() {
       g.forEach(c => { cx.save(); cx.globalAlpha = 0.35; cx.strokeStyle = COL[c.v]; cx.lineWidth = 3; cx.setLineDash([5, 4]); cx.beginPath(); cx.arc((c.x + 0.5) * C, sy(c.y) + C / 2, C * 0.36, 0, 7); cx.stroke(); cx.restore(); });
       drawTrig();
       if (S.optHint && S.piece) E.landing(S.board, S.optHint).forEach(c => { cx.save(); cx.globalAlpha = 0.55 + 0.35 * Math.sin(S.popAnim / 150); blob(cx, (c.x + 0.5) * C, sy(c.y) + C / 2, C, c.v, 0.55); cx.restore(); ring(c.x, c.y, '#ffd23f', 4, true); });
-      if (S.hint) E.landing(S.board, S.hint).forEach(c => { cx.save(); cx.globalAlpha = 0.5 + 0.3 * Math.sin(S.popAnim / 150); cx.strokeStyle = '#fff'; cx.lineWidth = 3; cx.beginPath(); cx.arc((c.x + 0.5) * C, sy(c.y) + C / 2, C * 0.46, 0, 7); cx.stroke(); cx.restore(); });
+      if (S.hint) E.landing(S.board, S.hint).forEach(c => { blob(cx, (c.x + 0.5) * C, sy(c.y) + C / 2, C, c.v, 0.38 + 0.12 * Math.sin(S.popAnim / 200)); cx.save(); cx.globalAlpha = 0.7; cx.strokeStyle = '#fff'; cx.lineWidth = 2; cx.setLineDash([5, 4]); cx.beginPath(); cx.arc((c.x + 0.5) * C, sy(c.y) + C / 2, C * 0.46, 0, 7); cx.stroke(); cx.restore(); });
       { const rt = (S.popAnim - (S.rotT || -1e9)) / 220, k = Math.sin(S.popAnim / 260) * 0.035 + (rt < 1 ? 0.12 * Math.exp(-4 * rt) * Math.cos(rt * 12) : 0); E.pieceCells(S.piece).forEach(([x, y], i) => blob(cx, (x + 0.5) * C, sy(y) + C / 2, C, i ? S.piece.b : S.piece.a, 1, null, { sx: 1 + k, sy: 1 - k, ly: 1, mood: ((S.popAnim / 1000) % 4.1) < 0.12 ? 'blink' : '' })); }
       const [ax, ay] = E.pieceCells(S.piece)[0];
       cx.fillStyle = '#ffffffdd'; cx.beginPath(); cx.arc((ax + 0.5) * C, sy(ay) + C / 2, C * 0.07, 0, 7); cx.fill();
@@ -2138,7 +2146,7 @@ function pollPad() {
   pads.forEach(p => {
     const ax = p.axes[0] || 0, ay = p.axes[1] || 0, hat = p.mapping === 'standard' ? {} : hatDir(p.axes[9]);
     if (ax < -0.6 || hat.left) act2.left = true; if (ax > 0.6 || hat.right) act2.right = true;
-    if (ay > 0.6 || hat.down) act2.down = true; if (hat.up) act2.place = true;
+    if (ay > 0.6 || hat.down) act2.down = true; if (ay < -0.6 || hat.up) act2.place = true;
   });
   for (const [i, k] of Object.entries(PADMAP)) if (raw[i]) act2[k] = true;
   const keys = new Set([...Object.values(PADMAP), 'left', 'right', 'down', 'place']);
