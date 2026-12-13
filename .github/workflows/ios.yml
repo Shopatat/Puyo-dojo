@@ -1,0 +1,97 @@
+name: Appli iOS
+
+on:
+  push:
+    paths: ['ios/**', '*.html', '.github/workflows/ios.yml']
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Compiler (simulateur)
+    if: github.event_name == 'push'
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compiler sans signature
+        shell: bash
+        run: |
+          xcodebuild -project ios/PuyoDojo.xcodeproj -scheme PuyoDojo -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build | tail -40
+          test -f "$(find ~/Library/Developer/Xcode/DerivedData -path '*Debug-iphonesimulator/PuyoDojo.app/www/index.html' | head -1)"
+
+  testflight:
+    name: Envoyer sur TestFlight
+    # Mac Intel : les Mac arm64 de GitHub sont souvent saturés (file d'attente puis annulation)
+    runs-on: macos-15-intel
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Vérifier les secrets Apple
+        id: keys
+        shell: bash
+        run: |
+          if [ -n "$ASC_KEY_ID" ] && [ -n "$ASC_ISSUER_ID" ] && [ -n "$ASC_KEY_P8" ] && [ -n "$TEAM_ID" ]; then
+            echo "ok=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Secrets Apple absents : pas d'envoi TestFlight."
+          fi
+      - name: Choisir Xcode 26 ou plus (exigé par Apple pour TestFlight)
+        if: steps.keys.outputs.ok == '1'
+        shell: bash
+        run: |
+          ls -d /Applications/Xcode*.app
+          X=$(ls -d /Applications/Xcode_2[6-9]*.app 2>/dev/null | grep -v -i beta | sort -V | tail -1)
+          [ -n "$X" ] || X=$(ls -d /Applications/Xcode_2[6-9]*.app 2>/dev/null | sort -V | tail -1)
+          [ -n "$X" ] || { echo "::error::Pas de Xcode 26 sur cette machine"; exit 1; }
+          sudo xcode-select -s "$X"; xcodebuild -version
+      - name: Archiver et envoyer
+        if: steps.keys.outputs.ok == '1'
+        shell: bash
+        run: |
+          ASC_KEY_ID=$(printf '%s' "$ASC_KEY_ID" | tr -d '[:space:]')
+          ASC_ISSUER_ID=$(printf '%s' "$ASC_ISSUER_ID" | tr -d '[:space:]')
+          TEAM_ID=$(printf '%s' "$TEAM_ID" | tr -d '[:space:]')
+          mkdir -p ~/private_keys
+          KEY=~/private_keys/AuthKey_$ASC_KEY_ID.p8
+          printf '%s\n' "$ASC_KEY_P8" | tr -d '\r' > "$KEY"
+          echo "ASC_KEY_P8 : ${#ASC_KEY_P8} caractères (une clé .p8 complète en fait environ 250)"
+          if ! grep -q 'BEGIN PRIVATE KEY' "$KEY"; then
+            BODY=$(printf '%s' "$ASC_KEY_P8" | tr -d '[:space:]')
+            DEC=$(printf '%s' "$BODY" | base64 --decode 2>/dev/null || true)
+            if printf '%s' "$DEC" | grep -q 'BEGIN PRIVATE KEY'; then
+              printf '%s\n' "$DEC" | tr -d '\r' > "$KEY"; echo "Format : fichier encodé en base64"
+            else
+              { echo '-----BEGIN PRIVATE KEY-----'; printf '%s' "$BODY" | fold -w 64; echo; echo '-----END PRIVATE KEY-----'; } > "$KEY"
+              echo "Format : corps de la clé sans les lignes BEGIN/END (je les ajoute)"
+            fi
+          fi
+          # Contrôles sans rien révéler des secrets
+          echo "Key ID : ${#ASC_KEY_ID} caractères (attendu 10) · Issuer ID : ${#ASC_ISSUER_ID} (attendu 36) · Team ID : ${#TEAM_ID} (attendu 10)"
+          echo "Fichier .p8 : $(wc -l < "$KEY" | tr -d ' ') lignes · début : $(head -1 "$KEY" | grep -c 'BEGIN PRIVATE KEY') · fin : $(grep -c 'END PRIVATE KEY' "$KEY")"
+          openssl pkey -in "$KEY" -noout && echo "Clé .p8 lisible : oui" || { echo "::error::Le contenu de ASC_KEY_P8 n'est pas une clé lisible"; exit 1; }
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          xcodebuild -project ios/PuyoDojo.xcodeproj -scheme PuyoDojo -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/PuyoDojo.xcarchive" \
+            DEVELOPMENT_TEAM="$TEAM_ID" CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            CODE_SIGNING_ALLOWED=NO archive | tail -40
+          # Archive non signée : la signature de distribution est faite à l'export (signature cloud d'Apple),
+          # ce qui évite d'avoir à déclarer un iPhone pour un profil de développement.
+          cat > "$RUNNER_TEMP/export.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM_ID</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/PuyoDojo.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/export" "${AUTH[@]}"
