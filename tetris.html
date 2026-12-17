@@ -421,7 +421,7 @@ function setup() {
 function snapshot() { return { board: E.clone(S.board), queue: S.queue.slice(), qi: S.qi, hold: S.hold, holdUsed: S.holdUsed, st: { ...S.st }, lines: S.lines, att: S.att, ts: S.ts, events: S.events.slice(), cur: S.cur && S.cur.t }; }
 function restore(s) {
   S.clearing = null; S.board = E.clone(s.board); S.queue = s.queue.slice(); S.qi = s.qi; S.hold = s.hold; S.holdUsed = s.holdUsed; S.st = { ...s.st }; S.lines = s.lines; S.att = s.att; S.ts = s.ts; S.events = s.events.slice();
-  S.cur = s.cur ? E.spawn(S.board, s.cur) : null; S.over = false; S.result = null; S.demo = null; S.last = null; S.fallT = 0; S.lockT = 0; S.resets = 0; hideBan(); newPieceInfo();
+  S.cur = s.cur ? E.spawn(S.board, s.cur) : null; S.lowY = 99; S.over = false; S.result = null; S.demo = null; S.last = null; S.fallT = 0; S.lockT = 0; S.resets = 0; hideBan(); newPieceInfo();
 }
 function spawnNext() {
   const t = nextPiece();
@@ -429,7 +429,7 @@ function spawnNext() {
   if (!t) { S.cur = null; endOfQueue(); return; }
   S.cur = E.spawn(S.board, t);
   if (!S.cur) { S.over = true; showBan('Plateau plein', '<p>Plus de place pour la pièce suivante. Annule un coup ou recommence.</p>', [['Annuler', undo], ['Recommencer', setup, 1]]); return; }
-  S.fallT = 0; S.lockT = 0; S.resets = 0;
+  S.fallT = 0; S.lockT = 0; S.resets = 0; S.lowY = S.cur.y;
   newPieceInfo();
 }
 function newPieceInfo() { S.hist.length && 0; S.coach = null; S.coachKey = ''; computeCoach(); renderInfo(); }
@@ -466,6 +466,7 @@ function act(k) {
   if (p) {
     const wasG = E.grounded(S.board, S.cur);
     S.cur = p;
+    if (p.y < S.lowY) { S.lowY = p.y; S.resets = 0; } // règle officielle : 15 gestes au sol, recomptés à chaque nouvelle ligne atteinte
     if (k !== 'soft' && (wasG || E.grounded(S.board, p)) && S.resets < 15) { S.lockT = 0; S.resets++; }
   }
 }
@@ -480,15 +481,15 @@ function doHold() {
   const t = S.cur.t; S.holdUsed = true;
   if (S.hold) { S.cur = E.spawn(S.board, S.hold); S.hold = t; }
   else { S.hold = t; const n = nextPiece(); if (!n) { S.queue.splice(S.qi, 0); S.cur = null; endOfQueue(); return; } S.cur = E.spawn(S.board, n); }
-  S.holdUsed = true; S.fallT = 0; S.lockT = 0; S.resets = 0; newPieceInfo();
+  S.holdUsed = true; S.fallT = 0; S.lockT = 0; S.resets = 0; S.lowY = 99; newPieceInfo();
 }
-function lockPiece() {
+function lockPiece(auto) {
   const before = snapshot();
   const p = S.cur;
   const rate = rateMove(p);
   const r = E.place(S.board, p, S.st);
   S.hist.push(before); S.redo = [];
-  S.last = { p, corners: p.t === 'T' ? E.tCorners(S.board, p) : null, r, t: performance.now() };
+  S.last = { p, corners: p.t === 'T' ? E.tCorners(S.board, p) : null, r, t: performance.now(), auto: !!auto, couldSpin: auto && p.t === 'T' && !r.spin && [1, -1].some(d => { const q = E.rotate(S.board, p, d); return q && E.grounded(S.board, q) && E.tspinKind(S.board, q) === 'full'; }) };
   S.board = r.board; S.st = { b2b: r.b2b, combo: r.combo };
   S.lines += r.n; S.att += r.att; if (r.spin === 'full' && r.n) S.ts++;
   S.events.push({ name: r.name, spin: r.spin, n: r.n, att: r.att, b2bBonus: r.b2bBonus, combo: r.combo, pc: r.pc });
@@ -552,7 +553,7 @@ function checkGoal() {
     const e = S.events[S.events.length - 1], want = S.drillInfo.best;
     const good = e.spin === 'full' && e.n >= want.n;
     S.drillStreak = good ? (S.drillStreak || 0) + 1 : 0;
-    setTimeout(() => showBan(good ? 'Trouvé !' : (e.spin ? 'Presque' : 'Raté'), good ? `<p>${e.name} ! Série : <b>${S.drillStreak}</b>.</p>` : `<p>Il y avait un <b>${want.name}</b>. ${e.spin ? 'Tu as fait un ' + e.name + '.' : 'Ta pose n\'était pas un T-spin.'} Annule et regarde avec « Montre-moi » ou le Radar.</p>`, [['Annuler', undo], ['Suivant ▶', setup, 1]]), 300);
+    setTimeout(() => showBan(good ? 'Trouvé !' : (e.spin ? 'Presque' : 'Raté'), good ? `<p>${e.name} ! Série : <b>${S.drillStreak}</b>.</p>` : `<p>Il y avait un <b>${want.name}</b>. ${e.spin ? 'Tu as fait un ' + e.name + '.' : 'Ta pose n\'était pas un T-spin. ' + whyMiss()} Annule et regarde avec « Montre-moi » ou le Radar.</p>`, [['Annuler', undo], ['Suivant ▶', setup, 1]]), 300);
     S.cur = null; return true;
   }
   if (S.mode === 'ojama' && !S.board.some(r => r.includes('X'))) {
@@ -562,7 +563,7 @@ function checkGoal() {
   return false;
 }
 function endOfQueue() {
-  if (inLesson() && !S.result) showBan('Pas encore', `<p>Plus de pièces et l'objectif n'est pas atteint : ${goalText(lesson().goal).toLowerCase()}.</p><p>Annule le dernier coup, ou regarde la solution avec « Montre-moi ».</p>`, [['Annuler', undo], ['Recommencer', setup, 1]]);
+  if (inLesson() && !S.result) showBan('Pas encore', `<p>Plus de pièces et l'objectif n'est pas atteint : ${goalText(lesson().goal).toLowerCase()}.${whyMiss() ? ' ' + whyMiss() : ''}</p><p>Annule le dernier coup, ou regarde la solution avec « Montre-moi ».</p>`, [['Annuler', undo], ['Recommencer', setup, 1]]);
 }
 function goLesson(d) { S.li = Math.max(0, Math.min(BLOC_LESSONS.length - 1, S.li + d)); store.set('li', S.li); S.mode = 'lecon'; setup(); }
 
@@ -719,11 +720,11 @@ function loop(t) {
       const g = SPEEDS[S.spd].g, soft = S.keys.soft ? 25 : 0, gg = Math.max(g, soft);
       if (!E.grounded(S.board, S.cur)) {
         S.lockT = 0;
-        if (gg > 0) { S.fallT += dt * gg / 1000; while (S.fallT >= 1) { S.fallT--; const p = E.move(S.board, S.cur, 0, -1); if (!p) break; S.cur = p; } }
+        if (gg > 0) { S.fallT += dt * gg / 1000; while (S.fallT >= 1) { S.fallT--; const p = E.move(S.board, S.cur, 0, -1); if (!p) break; S.cur = p; if (p.y < S.lowY) { S.lowY = p.y; S.resets = 0; } } }
       } else {
         // posée au fond : elle se verrouille seule après 0,5 s sans geste, comme en vraie partie (à toutes les vitesses)
         S.fallT = 0; S.lockT += dt;
-        if (S.lockT >= LOCK_MS) lockPiece();
+        if (S.lockT >= LOCK_MS) lockPiece(true);
       }
     }
   }
@@ -868,6 +869,13 @@ function openWhy() {
   }
   h += '<h3 style="color:#6b2fd6;margin-top:10px">La règle du T-spin</h3><p>1. Le dernier geste est une <b>rotation</b> (pas un déplacement). 2. Au moins <b>3 des 4 coins</b> autour du centre du T sont pleins (le mur et le sol comptent). 3. Si les <b>2 coins côté pointe</b> sont pleins : vrai T-spin. Sinon : Mini (sauf avec le grand décalage du TST, qui compte toujours).</p>';
   $('whyB').innerHTML = h; $('shWhy').hidden = false;
+}
+// pourquoi la dernière pose du T n'a pas compté
+function whyMiss() {
+  const L = S.last; if (!L || L.p.t !== 'T') return '';
+  if (L.couldSpin) return 'Le T s\'est posé tout seul avant ta rotation : une fois au sol, tu as 0,5 s pour tourner (chaque geste relance ce délai).';
+  if (L.p.last !== 'rot') return 'Ton dernier geste était un déplacement ou la descente, pas une rotation : c\'est la rotation qui doit caler le T.';
+  return explainLast();
 }
 function explainLast() {
   const { p, r, corners } = S.last;
