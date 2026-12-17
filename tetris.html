@@ -373,17 +373,20 @@ if(typeof module!=="undefined")module.exports={BLOC_LESSONS,BLOC_CHAPTERS};
 {
 const E = BlocEngine;
 const $ = id => document.getElementById(id);
-const COL = { I: '#4fe0b5', O: '#ffcf3f', T: '#ff5fa8', S: '#8ee04f', Z: '#ff6b5b', J: '#8a6bff', L: '#ffa24a', X: '#8c97b8' };
+// couleurs officielles des pièces (Puyo Puyo Tetris / Tetris Guideline) : I cyan, O jaune, T violet, S vert, Z rouge, J bleu, L orange
+const COL = { I: '#2fd3f2', O: '#ffd23a', T: '#b04ce6', S: '#5ccf3c', Z: '#f2433a', J: '#2f63ee', L: '#ff962e', X: '#8c97b8' };
 const LSK = 'blocsdojo.';
 const store = { get(k, d) { try { const v = localStorage.getItem(LSK + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(LSK + k, JSON.stringify(v)); } catch (e) {} } };
-const LOCK_MS = 500, CLEAR_MS = 300; // délai de pose au sol (remis à zéro à chaque geste, 15 fois max), durée de l'effacement des lignes
+// valeurs officielles de Puyo Puyo Tetris (60 images/s) : pose au sol 30 images = 0,5 s, 15 gestes max ;
+// effacement 30 images + 5 (1 ligne), 10 (2 ou 3), 15 (4) ; Perfect Clear 1 image
+const LOCK_MS = 500, CLEAR_FR = [0, 35, 40, 40, 45];
 const SPEEDS = [{ g: 0, n: 'Figé' }, { g: 0.25, n: 'Très lent' }, { g: 0.5, n: 'Lent' }, { g: 1, n: 'Normal −' }, { g: 2, n: 'Normal' }, { g: 5, n: 'Rapide' }, { g: 20, n: 'Très rapide' }];
 const LEVEL = ['Débutant', 'Intermédiaire', 'Avancé'];
 let done = new Set(store.get('done', []));
 const S = {
   mode: 'lecon', li: store.get('li', 0), board: E.emptyBoard(), cur: null, hold: null, holdUsed: false, queue: [], qi: 0,
   st: { b2b: false, combo: -1 }, lines: 0, att: 0, ts: 0, events: [], hist: [], redo: [], paused: false, over: false, result: null,
-  spd: store.get('spd', 0), das: store.get('das', 160), arr: store.get('arr', 40), fallT: 0, lockT: 0, resets: 0, keys: {}, dasT: {}, rand: E.rng(Date.now() % 1e9),
+  spd: store.get('spd', 0), das: store.get('das', 150), arr: store.get('arr', 40), fallT: 0, lockT: 0, resets: 0, keys: {}, dasT: {}, rand: E.rng(Date.now() % 1e9),
   see: store.get('see', true), radar: store.get('radar', false), corners: store.get('corners', true), demo: null, last: null, fxT: 0, coach: null, rateTxt: ''
 };
 
@@ -488,7 +491,7 @@ function lockPiece() {
   S.rateTxt = rate;
   if (r.topOut) { S.over = true; S.cur = null; showBan('Plateau plein', '<p>La pièce est restée au-dessus du plateau.</p>', [['Annuler', undo], ['Recommencer', setup, 1]]); return; }
   // lignes pleines : elles brillent puis disparaissent avant la pièce suivante
-  if (r.n) { S.cur = null; S.clearing = { locked: r.locked, lines: r.lines, t: performance.now() }; return; }
+  if (r.n) { S.cur = null; S.clearing = { locked: r.locked, lines: r.lines, t: performance.now(), ms: r.pc ? 17 : CLEAR_FR[r.n] * 1000 / 60 }; return; }
   if (checkGoal()) return;
   spawnNext();
 }
@@ -702,7 +705,7 @@ let lastT = performance.now();
 function loop(t) {
   const dt = Math.min(100, t - lastT); lastT = t;
   pollPad();
-  if (S.clearing && t - S.clearing.t >= CLEAR_MS) finishClear();
+  if (S.clearing && t - S.clearing.t >= S.clearing.ms) finishClear();
   if (!S.paused && S.cur && !S.over) {
     if (S.demo) stepDemo(dt);
     else {
@@ -760,7 +763,7 @@ function draw(t) {
   for (let y = 0; y < 22; y++) for (let x = 0; x < 10; x++) { const v = bd[y][x]; if (v) block(g, x * CELL, Y(y), CELL, COL[v] || COL.X); }
   if (C) {
     // lignes effacées : éclair blanc qui se resserre vers le centre
-    const k = Math.min(1, (t - C.t) / CLEAR_MS), w = 10 * CELL * (1 - k * k);
+    const k = Math.min(1, (t - C.t) / C.ms), w = 10 * CELL * (1 - k * k);
     for (const y of C.lines) {
       g.fillStyle = `rgba(255,255,255,${0.95 - 0.5 * k})`; g.fillRect(5 * CELL - w / 2, Y(y) + 1, w, CELL - 2);
       g.fillStyle = `rgba(255,236,140,${0.5 * (1 - k)})`; g.fillRect(0, Y(y) - 2, 10 * CELL, CELL + 4);
