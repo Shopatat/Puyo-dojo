@@ -50,7 +50,7 @@ main{display:grid;grid-template-columns:58px auto 64px;gap:8px;padding:12px 10px
 #cv{display:block;border-radius:8px;background:radial-gradient(120% 70% at 50% 30%,#4b62a3 0%,#33467f 55%,#25335f 100%);box-shadow:0 0 0 3px #16408f}
 .tag{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);background:var(--sun);color:var(--navy);border:3px solid #fff;border-radius:12px;padding:4px 14px;font:800 20px "Baloo 2";pointer-events:none;box-shadow:0 4px 0 rgba(20,28,107,.45)}
 #fx{position:absolute;left:0;right:0;top:20%;text-align:center;pointer-events:none;font:800 24px/1.05 "Baloo 2";color:#fff;text-shadow:0 3px 0 var(--navy),2px 0 0 var(--navy),-2px 0 0 var(--navy),0 -2px 0 var(--navy);opacity:0;transition:opacity .2s}
-#fx.show{opacity:1}#fx small{display:block;font-size:15px;color:var(--sun)}
+#fx.show{opacity:1;animation:fxpop .45s cubic-bezier(.2,1.6,.4,1)}#fx.spin{color:var(--sun);font-size:30px}#fx.spin small{color:#fff}@keyframes fxpop{0%{transform:scale(.4)}100%{transform:scale(1)}}#fx small{display:block;font-size:15px;color:var(--sun)}
 #tipbox{background:linear-gradient(180deg,#ff7ab3,#e0367f);border:3px solid #fff;border-radius:12px;padding:6px 7px;box-shadow:0 4px 0 rgba(20,28,107,.45);font-size:12.5px;line-height:1.3}
 #tipbox h3{color:#fff;font-size:12px;text-transform:uppercase;opacity:.9}
 #tipT{font-weight:700;margin:3px 0 5px}
@@ -376,6 +376,7 @@ const $ = id => document.getElementById(id);
 const COL = { I: '#4fe0b5', O: '#ffcf3f', T: '#ff5fa8', S: '#8ee04f', Z: '#ff6b5b', J: '#8a6bff', L: '#ffa24a', X: '#8c97b8' };
 const LSK = 'blocsdojo.';
 const store = { get(k, d) { try { const v = localStorage.getItem(LSK + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(LSK + k, JSON.stringify(v)); } catch (e) {} } };
+const LOCK_FIGE = 1500, CLEAR_MS = 380; // délai de pose en « Figé », durée de l'effacement des lignes
 const SPEEDS = [{ g: 0, n: 'Figé' }, { g: 0.25, n: 'Très lent' }, { g: 0.5, n: 'Lent' }, { g: 1, n: 'Normal −' }, { g: 2, n: 'Normal' }, { g: 5, n: 'Rapide' }, { g: 20, n: 'Très rapide' }];
 const LEVEL = ['Débutant', 'Intermédiaire', 'Avancé'];
 let done = new Set(store.get('done', []));
@@ -400,7 +401,7 @@ function preview(n) {
 
 /* ---------- mise en place ---------- */
 function setup() {
-  S.hist = []; S.redo = []; S.st = { b2b: false, combo: -1 }; S.lines = 0; S.att = 0; S.ts = 0; S.events = []; S.over = false; S.result = null; S.hold = null; S.holdUsed = false; S.demo = null; S.last = null; S.rateTxt = '';
+  S.clearing = null; S.hist = []; S.redo = []; S.st = { b2b: false, combo: -1 }; S.lines = 0; S.att = 0; S.ts = 0; S.events = []; S.over = false; S.result = null; S.hold = null; S.holdUsed = false; S.demo = null; S.last = null; S.rateTxt = '';
   S.qi = 0; hideBan(); $('fx').classList.remove('show');
   S.hideHelp = S.mode === 'drill';
   if (inLesson()) { const L = lesson(); S.board = E.parseBoard(L.board); S.queue = L.queue.split(''); }
@@ -411,7 +412,7 @@ function setup() {
 }
 function snapshot() { return { board: E.clone(S.board), queue: S.queue.slice(), qi: S.qi, hold: S.hold, holdUsed: S.holdUsed, st: { ...S.st }, lines: S.lines, att: S.att, ts: S.ts, events: S.events.slice(), cur: S.cur && S.cur.t }; }
 function restore(s) {
-  S.board = E.clone(s.board); S.queue = s.queue.slice(); S.qi = s.qi; S.hold = s.hold; S.holdUsed = s.holdUsed; S.st = { ...s.st }; S.lines = s.lines; S.att = s.att; S.ts = s.ts; S.events = s.events.slice();
+  S.clearing = null; S.board = E.clone(s.board); S.queue = s.queue.slice(); S.qi = s.qi; S.hold = s.hold; S.holdUsed = s.holdUsed; S.st = { ...s.st }; S.lines = s.lines; S.att = s.att; S.ts = s.ts; S.events = s.events.slice();
   S.cur = s.cur ? E.spawn(S.board, s.cur) : null; S.over = false; S.result = null; S.demo = null; S.last = null; S.fallT = 0; S.lockT = 0; S.resets = 0; hideBan(); newPieceInfo();
 }
 function spawnNext() {
@@ -486,6 +487,13 @@ function lockPiece() {
   showFx(r);
   S.rateTxt = rate;
   if (r.topOut) { S.over = true; S.cur = null; showBan('Plateau plein', '<p>La pièce est restée au-dessus du plateau.</p>', [['Annuler', undo], ['Recommencer', setup, 1]]); return; }
+  // lignes pleines : elles brillent puis disparaissent avant la pièce suivante
+  if (r.n) { S.cur = null; S.clearing = { locked: r.locked, lines: r.lines, t: performance.now() }; return; }
+  if (checkGoal()) return;
+  spawnNext();
+}
+function finishClear() {
+  S.clearing = null;
   if (checkGoal()) return;
   spawnNext();
 }
@@ -694,6 +702,7 @@ let lastT = performance.now();
 function loop(t) {
   const dt = Math.min(100, t - lastT); lastT = t;
   pollPad();
+  if (S.clearing && t - S.clearing.t >= CLEAR_MS) finishClear();
   if (!S.paused && S.cur && !S.over) {
     if (S.demo) stepDemo(dt);
     else {
@@ -703,9 +712,10 @@ function loop(t) {
       if (!E.grounded(S.board, S.cur)) {
         S.lockT = 0;
         if (gg > 0) { S.fallT += dt * gg / 1000; while (S.fallT >= 1) { S.fallT--; const p = E.move(S.board, S.cur, 0, -1); if (!p) break; S.cur = p; } }
-      } else if (g > 0) {
+      } else {
+        // posée au fond : elle se verrouille seule après un court délai, comme en vraie partie (en « Figé » aussi)
         S.fallT = 0; S.lockT += dt;
-        if (S.lockT >= Math.max(500, 1000 / g)) lockPiece();
+        if (S.lockT >= (g > 0 ? Math.max(500, 1000 / g) : LOCK_FIGE)) lockPiece();
       }
     }
   }
@@ -746,9 +756,18 @@ function draw(t) {
   g.strokeStyle = 'rgba(255,255,255,.06)'; g.lineWidth = 1;
   for (let x = 1; x < 10; x++) { g.beginPath(); g.moveTo(x * CELL, 0); g.lineTo(x * CELL, ROWS * CELL); g.stroke(); }
   g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, 0, 10 * CELL, (ROWS - 20) * CELL);
-  for (let y = 0; y < 22; y++) for (let x = 0; x < 10; x++) { const v = S.board[y][x]; if (v) block(g, x * CELL, Y(y), CELL, COL[v] || COL.X); }
+  const C = S.clearing, bd = C ? C.locked : S.board;
+  for (let y = 0; y < 22; y++) for (let x = 0; x < 10; x++) { const v = bd[y][x]; if (v) block(g, x * CELL, Y(y), CELL, COL[v] || COL.X); }
+  if (C) {
+    // lignes effacées : éclair blanc qui se resserre vers le centre
+    const k = Math.min(1, (t - C.t) / CLEAR_MS), w = 10 * CELL * (1 - k * k);
+    for (const y of C.lines) {
+      g.fillStyle = `rgba(255,255,255,${0.95 - 0.5 * k})`; g.fillRect(5 * CELL - w / 2, Y(y) + 1, w, CELL - 2);
+      g.fillStyle = `rgba(255,236,140,${0.5 * (1 - k)})`; g.fillRect(0, Y(y) - 2, 10 * CELL, CELL + 4);
+    }
+  }
   // Radar T : tous les T-spins possibles avec un T
-  if (S.radar && !(S.mode === 'drill' && S.hideHelp)) {
+  if (S.radar && !C && !(S.mode === 'drill' && S.hideHelp)) {
     const key = S.board.map(r => r.join('')).join('');
     if (!S.radarCache || S.radarCache.k !== key) {
       const all = E.findTSpins(S.board).filter(o => o.n > 0 || o.spin === 'full'), seen = new Set(), list = [];
@@ -780,7 +799,7 @@ function draw(t) {
     if (S.cur.t === 'T' && S.corners) drawCorners(g, E.tCorners(S.board, S.cur), S.cur, false);
   }
   // le T qui vient d'être posé : ses coins, pendant 2,5 s
-  if (S.last && S.last.corners && t - S.last.t < 2500 && S.last.r.spin) drawCorners(g, S.last.corners, S.last.p, true);
+  if (S.last && S.last.corners && t - S.last.t < 2500 && S.last.r.spin && (!S.last.r.n || S.clearing)) drawCorners(g, S.last.corners, S.last.p, true);
   g.restore();
 }
 function drawCorners(g, cs, p, after) {
@@ -852,12 +871,13 @@ function explainLast() {
   return `Rotation en dernier et ${on} coins pleins, mais un seul coin côté pointe : c'est un Mini, il n'envoie presque rien.`;
 }
 let sayT = 0;
-function say(s) { const f = $('fx'); f.innerHTML = `<small>${s}</small>`; f.classList.add('show'); clearTimeout(sayT); sayT = setTimeout(() => f.classList.remove('show'), 1400); }
+function say(s) { const f = $('fx'); f.classList.remove('spin'); f.innerHTML = `<small>${s}</small>`; f.classList.add('show'); clearTimeout(sayT); sayT = setTimeout(() => f.classList.remove('show'), 1400); }
 function flashKey(k) { say(k + ' rotation'); }
 function showFx(r) {
   if (!r.n && !r.spin) { renderInfo(); return; }
   const f = $('fx');
   f.innerHTML = `${r.pc ? 'PERFECT CLEAR !' : r.name || ''}${r.b2bBonus ? '<small>Back-to-Back +1</small>' : ''}${r.combo > 0 ? `<small>Combo ${r.combo}</small>` : ''}${r.att ? `<small>+${r.att} ligne${r.att > 1 ? 's' : ''} envoyée${r.att > 1 ? 's' : ''}</small>` : ''}`;
+  f.classList.toggle('spin', !!r.spin); f.classList.remove('show'); void f.offsetWidth;
   f.classList.add('show'); clearTimeout(sayT); sayT = setTimeout(() => f.classList.remove('show'), 1800);
   renderInfo();
 }
@@ -987,7 +1007,7 @@ function openSettings() {
   const sp = SPEEDS.map((s, i) => `<option value="${i}"${i === S.spd ? ' selected' : ''}>${s.n}${s.g ? ` (${s.g} case${s.g > 1 ? 's' : ''}/s)` : ' : la pièce attend'}</option>`).join('');
   $('setB').innerHTML = `
   <label>Vitesse de chute <select id="oSpd">${sp}</select></label>
-  <p class="en">« Figé » : la pièce ne tombe pas toute seule, elle se pose quand tu la lâches. Idéal pour réfléchir.</p>
+  <p class="en">« Figé » : la pièce ne tombe pas toute seule. Une fois au fond, elle se pose seule au bout d'1,5 s sans toucher, ou tout de suite avec « lâcher ».</p>
   <label>Coins du T affichés <input type="checkbox" id="oCor"${S.corners ? ' checked' : ''}></label>
   <label>Conseil en fantôme rose <input type="checkbox" id="oSee"${S.see ? ' checked' : ''}></label>
   <label>Radar T (tous les T-spins possibles) <input type="checkbox" id="oRad"${S.radar ? ' checked' : ''}></label>
