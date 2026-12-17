@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2a4fe0">
+<title>Puyo Dojo · mode Tetris</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Puyo Dojo">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap">
+<style>
+/* Mode Tetris de Puyo Dojo : mêmes couleurs « arcade » que le mode Puyo, visuels originaux (blocs bonbon). */
+:root{color-scheme:light;--sky1:#2a4fe0;--sky2:#6b2fd6;--sky3:#d23a96;--pan1:#3d8dff;--pan2:#1e4fd0;--navy:#141c6b;--sun:#ffd23f;--pink:#ff4f8b;--ok:#1fbf6a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+body{font:15px/1.45 Nunito,system-ui,sans-serif;color:#fff;overflow:hidden;-webkit-user-select:none;user-select:none;
+  background:radial-gradient(rgba(255,255,255,.09) 1.4px,transparent 1.6px) 0 0/16px 16px,repeating-conic-gradient(from 0deg at 50% 35%,rgba(255,255,255,.06) 0 7deg,transparent 7deg 20deg),linear-gradient(165deg,var(--sky1) 0%,var(--sky2) 55%,var(--sky3) 100%) fixed}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;margin:0;line-height:1.05}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{background:linear-gradient(180deg,#fff,#dde8ff);border:3px solid #fff;color:var(--sky1);border-radius:12px;padding:6px 12px;font-weight:800;box-shadow:0 4px 0 rgba(20,28,107,.45);touch-action:manipulation}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(20,28,107,.45)}
+.btn.pri,.btn[aria-pressed=true]{background:linear-gradient(180deg,#ffe27a,var(--sun));color:var(--navy)}
+.btn:disabled{opacity:.45}
+#app{height:100dvh;display:grid;grid-template-columns:100%;grid-template-rows:auto auto auto 1fr auto auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{display:flex;align-items:center;gap:8px;padding:8px 10px;background:linear-gradient(90deg,var(--sky1),var(--sky2));border-bottom:3px solid #fff}
+header .btn{padding:4px 10px;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.7);color:#fff;box-shadow:none}
+header .btn[aria-pressed=true]{background:var(--sun);color:var(--navy)}
+#title{flex:1;font:800 17px/1.1 "Baloo 2",sans-serif;background:none;border:0;text-align:left;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
+#title small{display:block;font:600 11px Nunito;opacity:.85}
+#goalbar{margin:8px 10px 0;background:#fff;color:var(--navy);border:3px solid var(--sun);border-radius:12px;padding:6px 10px;font-weight:700;font-size:14px;box-shadow:0 3px 0 rgba(20,28,107,.4);display:flex;gap:8px;align-items:center}
+#goalbar .gt{flex:1}
+#goalbar .chip{background:var(--sky1);color:#fff;border-radius:8px;padding:1px 7px;font-size:12px;white-space:nowrap}
+#goalbar .chip.on{background:var(--pink)}
+#right{display:contents}header{grid-row:1}#goalbar{grid-row:2}#tipbox{grid-row:3}main{grid-row:4}#acts{grid-row:5}#pad{grid-row:6}
+#tipbox{margin:6px 10px 0}#tipbox .tipin{display:flex;gap:8px;align-items:center}#tipbox .tipin>div:first-child{flex:1}
+main{display:grid;grid-template-columns:58px auto 64px;gap:8px;padding:12px 10px 8px;min-height:0;align-items:start;justify-content:center}
+.col{display:flex;flex-direction:column;gap:8px;min-height:0}
+.box{background:linear-gradient(180deg,var(--pan1),var(--pan2));border:3px solid #fff;border-radius:12px;box-shadow:0 4px 0 rgba(20,28,107,.45);padding:5px 6px}
+.box h3{color:var(--sun);font-size:10.5px;text-transform:uppercase;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.box canvas{display:block;width:100%}
+.stat{font-size:11px;line-height:1.25;overflow:hidden;white-space:nowrap}.stat b{font-size:17px;color:var(--sun);display:block;font-family:"Baloo 2"}
+#field{position:relative;isolation:isolate;align-self:start}
+#field::before{content:"";position:absolute;inset:-9px;border-radius:16px;z-index:-1;background:radial-gradient(rgba(255,255,255,.38) 1.1px,transparent 1.4px) 0 0/6px 6px,linear-gradient(180deg,#7fdcff,#3aa6f0 45%,#1f6fd6);box-shadow:0 0 0 3px #fff,0 0 0 5px rgba(20,28,107,.55),0 12px 28px rgba(10,10,60,.5)}
+#cv{display:block;border-radius:8px;background:radial-gradient(120% 70% at 50% 30%,#4b62a3 0%,#33467f 55%,#25335f 100%);box-shadow:0 0 0 3px #16408f}
+.tag{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);background:var(--sun);color:var(--navy);border:3px solid #fff;border-radius:12px;padding:4px 14px;font:800 20px "Baloo 2";pointer-events:none;box-shadow:0 4px 0 rgba(20,28,107,.45)}
+#fx{position:absolute;left:0;right:0;top:20%;text-align:center;pointer-events:none;font:800 24px/1.05 "Baloo 2";color:#fff;text-shadow:0 3px 0 var(--navy),2px 0 0 var(--navy),-2px 0 0 var(--navy),0 -2px 0 var(--navy);opacity:0;transition:opacity .2s}
+#fx.show{opacity:1}#fx small{display:block;font-size:15px;color:var(--sun)}
+#tipbox{background:linear-gradient(180deg,#ff7ab3,#e0367f);border:3px solid #fff;border-radius:12px;padding:6px 7px;box-shadow:0 4px 0 rgba(20,28,107,.45);font-size:12.5px;line-height:1.3}
+#tipbox h3{color:#fff;font-size:12px;text-transform:uppercase;opacity:.9}
+#tipT{font-weight:700;margin:3px 0 5px}
+#tipbox .row{display:flex;gap:4px;flex-wrap:wrap}
+#tipbox .btn{padding:2px 7px;font-size:12px;border-width:2px;box-shadow:0 2px 0 rgba(20,28,107,.45)}
+#rate{font-weight:800;color:var(--sun);font-size:12px;text-transform:none;margin-left:4px}
+#acts{display:flex;gap:6px;justify-content:center;padding:0 10px 6px;flex-wrap:wrap}
+#acts .btn{padding:4px 9px;font-size:13px}
+@media (max-width:460px){#acts .lb{display:none}#acts{flex-wrap:nowrap}}
+#pad{display:grid;grid-template-columns:repeat(4,1fr) 12px repeat(3,1fr);gap:6px;padding:4px 10px 10px}
+#pad button{height:52px;border-radius:14px;font:800 20px "Baloo 2";background:linear-gradient(180deg,#fff,#dde8ff);border:3px solid #fff;color:var(--sky2);box-shadow:0 4px 0 rgba(20,28,107,.45);touch-action:none}
+#pad button small{display:block;font:700 9px Nunito;margin-top:-4px}
+#pad button.on{transform:translateY(3px);box-shadow:0 1px 0 rgba(20,28,107,.45)}
+#pad .sp{visibility:hidden}
+#side{display:none}
+/* Bannière de résultat */
+#ban{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:#0006;padding:16px}
+#ban.show{display:flex}
+#ban .in{background:#fff;color:var(--navy);border:4px solid var(--sun);box-shadow:0 0 0 4px var(--sky1),0 14px 30px rgba(0,0,0,.45);border-radius:18px;padding:16px;max-width:440px;width:100%}
+#ban h2{color:var(--sky2);font-size:26px}
+#ban p{margin:8px 0}
+#ban .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+/* feuilles : leçon, réglages, pourquoi */
+.sheet{position:fixed;inset:0;z-index:25;display:flex;align-items:flex-end;justify-content:center;background:#0007}
+.sheet[hidden]{display:none}
+.sheet .in{background:#fff;color:#14202a;border-radius:18px 18px 0 0;width:min(620px,100%);max-height:86dvh;overflow:auto;padding:14px 16px calc(16px + env(safe-area-inset-bottom));-webkit-user-select:text;user-select:text}
+.sheet h2{color:var(--sky2);font-size:22px}
+.sheet .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.sheet .btn{border-color:#c9d6ff}
+.sheet label{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #e3e8eb;font-weight:700}
+.sheet select,.sheet input[type=range]{font:inherit}
+.sheet .en{color:#5b6b75;font-size:13px}
+.kbd{display:inline-block;background:#eef2ff;border:1px solid #c9d6ff;border-radius:6px;padding:0 5px;font-size:12px;font-weight:800;color:var(--sky1)}
+/* accueil */
+#home{position:fixed;inset:0;z-index:30;overflow:auto;-webkit-overflow-scrolling:touch;background:radial-gradient(circle at 20% 10%,rgba(255,255,255,.14) 0 2px,transparent 3px) 0 0/26px 26px,linear-gradient(160deg,#2346e8 0%,#5b2fd6 55%,#c2369b 100%);padding:calc(env(safe-area-inset-top) + 14px) max(14px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 24px) max(14px,env(safe-area-inset-left))}
+#home[hidden]{display:none}
+.hin{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.hbrand h1{font-size:34px;text-shadow:0 3px 0 var(--navy),2px 0 0 var(--navy),-2px 0 0 var(--navy),0 -2px 0 var(--navy)}
+.hbrand h1 span{color:var(--sun)}
+.hbrand p{margin:2px 0 0;opacity:.9}
+.mode{display:flex;background:rgba(255,255,255,.18);border:2px solid #fff;border-radius:14px;padding:3px;gap:3px;align-self:flex-start}
+.mode a,.mode span{padding:6px 16px;border-radius:10px;font-weight:800;color:#fff;text-decoration:none}
+.mode span{background:#fff;color:var(--sky1)}
+.hcard{display:block;width:100%;text-align:left;background:linear-gradient(180deg,#fff,#eef2ff);color:var(--navy);border:3px solid #fff;border-radius:16px;padding:12px 14px;box-shadow:0 5px 0 rgba(20,28,107,.45)}
+.hcard h2{font-size:20px;color:var(--sky2)}
+.hcard p{margin:4px 0 0;font-size:14px;color:#33416b}
+.hcard.go{background:linear-gradient(180deg,#ffe27a,var(--sun))}
+.hsec{font:800 14px "Baloo 2";text-transform:uppercase;letter-spacing:.05em;color:var(--sun);margin-top:4px}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.hl{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.hl button{display:flex;gap:8px;align-items:center;text-align:left;background:#fff;color:var(--navy);border:2px solid #fff;border-radius:12px;padding:8px 10px;font-weight:800}
+.hl button .en{font-weight:600;font-size:12px;color:#5b6b75;margin-left:auto;text-align:right}
+.hl button.done .dot{background:var(--ok);color:#fff}
+.dot{width:22px;height:22px;flex:none;border-radius:50%;background:#e3e8f7;display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+details.hchap{background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.6);border-radius:14px;padding:8px 10px}
+details.hchap summary{font:800 17px "Baloo 2";cursor:pointer}
+.hfoot{display:flex;gap:8px;flex-wrap:wrap}
+:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+/* paysage téléphone + iPad paysage : leçon à gauche, plateau au centre, infos à droite, croix et boutons de part et d'autre */
+@media (max-height:500px) and (orientation:landscape),(pointer:coarse) and (orientation:landscape) and (min-width:900px) and (max-width:1400px){
+  #app{grid-template-columns:1fr auto 1fr;grid-template-rows:auto 1fr;column-gap:8px}
+  header{grid-column:1/-1}
+  #goalbar{display:none}
+  main{grid-column:2;grid-row:2;padding:6px 0}
+  #side{display:flex;grid-column:1;grid-row:2;flex-direction:column;gap:6px;padding:6px 0 6px 8px;min-height:0;overflow:auto}
+  #side .lt{background:#fff;color:var(--navy);border:3px solid var(--sun);border-radius:12px;padding:6px 9px;font-size:13px}
+  #side .lt b{color:var(--sky2)}
+  #right{display:flex;flex-direction:column;gap:8px;grid-column:3;grid-row:2;padding:6px 8px 0 0;min-height:0;overflow:auto}
+  #tipbox{margin:0}#tipbox .tipin{display:block}
+  #acts{flex-direction:column;align-items:stretch;padding:0}
+  main{grid-template-columns:62px auto 70px}
+  #pad{grid-column:1/-1;grid-row:2;align-self:end;display:grid;grid-template-columns:repeat(4,48px) 1fr repeat(3,48px);pointer-events:none;padding:0 8px 8px}
+  #pad button{pointer-events:auto;height:46px}
+}
+@media (min-width:900px) and (min-height:640px) and (pointer:fine){
+  #app{grid-template-columns:300px auto 1fr;grid-template-rows:auto auto 1fr;max-width:1200px;margin:0 auto}
+  header{grid-column:1/-1}
+  #goalbar{grid-column:2/4}
+  main{grid-row:3}
+  #side{display:flex;grid-column:1;grid-row:2/4;flex-direction:column;gap:8px;padding:8px 0 8px 10px;overflow:auto}
+  #side .lt{background:#fff;color:var(--navy);border:3px solid var(--sun);border-radius:12px;padding:10px 12px;font-size:14px}
+  #side .lt b{color:var(--sky2)}
+  #right{display:flex;flex-direction:column;gap:8px;grid-column:3;grid-row:3;padding:8px 10px 0 0;max-width:280px}
+  #tipbox{margin:0}#tipbox .tipin{display:block}
+  #acts{flex-direction:column;align-items:stretch;padding:0}
+  main{grid-column:2;grid-template-columns:74px auto 84px}
+  #pad{display:none}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <button class="btn" id="bHome" aria-label="Accueil">⌂</button>
+    <button id="title"><small id="sub">Mode Tetris</small><span id="ttl">—</span></button>
+    <button class="btn" id="bPause" aria-label="Pause">⏸</button>
+    <button class="btn" id="bSet" aria-label="Réglages">⚙</button>
+  </header>
+  <div id="goalbar"><span class="gt" id="goal">—</span><span class="chip" id="cB2B">B2B</span><span class="chip" id="cCombo">Combo 0</span></div>
+  <div id="side"><div class="lt" id="sideLesson"></div></div>
+  <main>
+    <div class="col">
+      <div class="box"><h3>Réserve</h3><canvas id="hold" width="80" height="50"></canvas></div>
+      <div class="box stat">Lignes<b id="sLines">0</b>Envoyées<b id="sAtt">0</b>T-spins<b id="sTs">0</b></div>
+      <div class="box stat">Vitesse<b id="sSpd">—</b></div>
+    </div>
+    <div id="field"><canvas id="cv" width="200" height="410"></canvas><div id="fx"></div><div class="tag" id="ptag" hidden>PAUSE</div></div>
+    <div class="col">
+      <div class="box"><h3>Suivantes</h3><canvas id="next" width="80" height="230"></canvas></div>
+    </div>
+  </main>
+  <div id="right">
+    <div id="tipbox"><div class="tipin"><div><h3>Conseil <span id="rate"></span></h3><div id="tipT">—</div></div><div class="row"><button class="btn" id="tSee" aria-pressed="true">Voir</button><button class="btn" id="tWhy">Pourquoi ?</button></div></div></div>
+  <div id="acts">
+    <button class="btn" id="aUndo">↶<span class="lb"> Annuler</span></button>
+    <button class="btn" id="aRedo">↷<span class="lb"> Refaire</span></button>
+    <button class="btn" id="aDemo">▶ Montre-moi</button>
+    <button class="btn" id="aRadar" aria-pressed="false">📡 Radar T</button>
+    <button class="btn" id="aReset">⟲<span class="lb"> Recommencer</span></button>
+  </div>
+  </div>
+  <div id="pad">
+    <button data-k="left">◀</button><button data-k="soft">▼</button><button data-k="right">▶</button><button data-k="hard">⤓<small>lâcher</small></button>
+    <span class="sp"></span>
+    <button data-k="ccw">↺</button><button data-k="cw">↻</button><button data-k="hold">⇄<small>réserve</small></button>
+  </div>
+</div>
+<div id="ban"><div class="in"><h2 id="banT"></h2><div id="banB"></div><div class="row" id="banR"></div></div></div>
+<div class="sheet" id="shLesson" hidden><div class="in"><div class="hd"><h2 id="lsT">Leçon</h2><button class="btn pri" data-close>Jouer</button></div><div id="lsB"></div></div></div>
+<div class="sheet" id="shWhy" hidden><div class="in"><div class="hd"><h2>Pourquoi ?</h2><button class="btn pri" data-close>OK</button></div><div id="whyB"></div></div></div>
+<div class="sheet" id="shSet" hidden><div class="in"><div class="hd"><h2>Réglages</h2><button class="btn pri" data-close>Fermer</button></div><div id="setB"></div></div></div>
+<div class="sheet" id="shPad" hidden><div class="in"><div class="hd"><h2>Boutons de la manette</h2><button class="btn pri" data-close>Fermer</button></div><p>Touche « Changer » puis appuie sur le bouton de ta manette. La croix sert toujours à bouger (haut = lâcher).</p><div id="padB"></div><button class="btn" id="padDef">Par défaut</button></div></div>
+<div id="home" hidden></div>
+<script>
+(function(){var no=function(e){e.preventDefault()};['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,no,{passive:false})});document.addEventListener('dblclick',no,{passive:false});document.addEventListener('touchmove',function(e){if(e.touches.length>1)e.preventDefault()},{passive:false});})();
+</script>
+<script>
+/* BlocEngine : moteur de jeu à blocs façon « Tetris moderne » (règles des jeux récents, dont Puyo Puyo Tetris).
+   Pur, sans DOM : testable dans node.
+   Plateau : 10 colonnes, y = 0 en bas. Lignes 0-19 visibles, 20-39 au-dessus (zone d'apparition).
+   Rotation SRS (avec les « kicks » officiels), sac de 7, réserve (hold), T-spin par la règle des 3 coins. */
+var BlocEngine = (function () {
+  const W = 10, H = 40, VIS = 20;
+  const NAMES = 'IJLOSTZ';
+  const BASE = {
+    I: ['....', 'IIII', '....', '....'],
+    J: ['J..', 'JJJ', '...'],
+    L: ['..L', 'LLL', '...'],
+    O: ['OO', 'OO'],
+    S: ['.SS', 'SS.', '...'],
+    T: ['.T.', 'TTT', '...'],
+    Z: ['ZZ.', '.ZZ', '...']
+  };
+  // cellules [dx, dy] relatives au coin haut-gauche de la boîte (dy vers le bas), pour chaque rotation 0,R,2,L
+  const SHAPES = {};
+  for (const n of NAMES) {
+    let m = BASE[n].map(r => r.split(''));
+    SHAPES[n] = [];
+    for (let r = 0; r < 4; r++) {
+      const cells = [];
+      m.forEach((row, i) => row.forEach((c, j) => { if (c !== '.') cells.push([j, i]); }));
+      SHAPES[n].push(cells);
+      if (n !== 'O') m = m[0].map((_, j) => m.map(row => row[j]).reverse()); // rotation horaire de la matrice
+    }
+  }
+  const SIZE = { I: 4, O: 2, J: 3, L: 3, S: 3, T: 3, Z: 3 };
+  // kicks SRS (x vers la droite, y vers le HAUT), clé = "de>vers"
+  const K = {
+    '0>1': [[0, 0], [-1, 0], [-1, 1], [0, -2], [-1, -2]], '1>0': [[0, 0], [1, 0], [1, -1], [0, 2], [1, 2]],
+    '1>2': [[0, 0], [1, 0], [1, -1], [0, 2], [1, 2]], '2>1': [[0, 0], [-1, 0], [-1, 1], [0, -2], [-1, -2]],
+    '2>3': [[0, 0], [1, 0], [1, 1], [0, -2], [1, -2]], '3>2': [[0, 0], [-1, 0], [-1, -1], [0, 2], [-1, 2]],
+    '3>0': [[0, 0], [-1, 0], [-1, -1], [0, 2], [-1, 2]], '0>3': [[0, 0], [1, 0], [1, 1], [0, -2], [1, -2]]
+  };
+  const KI = {
+    '0>1': [[0, 0], [-2, 0], [1, 0], [-2, -1], [1, 2]], '1>0': [[0, 0], [2, 0], [-1, 0], [2, 1], [-1, -2]],
+    '1>2': [[0, 0], [-1, 0], [2, 0], [-1, 2], [2, -1]], '2>1': [[0, 0], [1, 0], [-2, 0], [1, -2], [-2, 1]],
+    '2>3': [[0, 0], [2, 0], [-1, 0], [2, 1], [-1, -2]], '3>2': [[0, 0], [-2, 0], [1, 0], [-2, -1], [1, 2]],
+    '3>0': [[0, 0], [1, 0], [-2, 0], [1, -2], [-2, 1]], '0>3': [[0, 0], [-1, 0], [2, 0], [-1, 2], [2, -1]]
+  };
+
+  function emptyBoard() { const b = []; for (let y = 0; y < H; y++) b.push(new Array(W).fill(0)); return b; }
+  function clone(b) { return b.map(r => r.slice()); }
+  // lignes écrites de haut en bas, la dernière = y 0. '.' vide, 'X' Ojama (gris), lettres = pièces
+  function parseBoard(rows) {
+    const b = emptyBoard(), n = rows.length;
+    rows.forEach((s, i) => { const y = n - 1 - i; for (let x = 0; x < W; x++) { const c = s[x] || '.'; b[y][x] = c === '.' ? 0 : c; } });
+    return b;
+  }
+  function boardToRows(b) {
+    let top = -1; for (let y = 0; y < H; y++) if (b[y].some(v => v)) top = y;
+    const out = []; for (let y = top; y >= 0; y--) out.push(b[y].map(v => v || '.').join(''));
+    return out;
+  }
+  function cellsOf(p) { return SHAPES[p.t][p.r].map(([dx, dy]) => [p.x + dx, p.y - dy]); }
+  function fits(b, t, r, x, y) {
+    for (const [dx, dy] of SHAPES[t][r]) {
+      const cx = x + dx, cy = y - dy;
+      if (cx < 0 || cx >= W || cy < 0 || cy >= H || b[cy][cx]) return false;
+    }
+    return true;
+  }
+  function spawn(b, t) {
+    // boîte posée pour que la pièce occupe les lignes 20-21, puis elle descend d'une ligne si possible
+    const p = { t, r: 0, x: t === 'O' ? 4 : 3, y: t === 'O' ? 21 : 21, last: 'spawn', kick: 0 };
+    if (!fits(b, t, 0, p.x, p.y)) return null;
+    if (fits(b, t, 0, p.x, p.y - 1)) p.y--;
+    return p;
+  }
+  function move(b, p, dx, dy) {
+    if (!fits(b, p.t, p.r, p.x + dx, p.y + dy)) return null;
+    return { ...p, x: p.x + dx, y: p.y + dy, last: 'move', kick: 0 };
+  }
+  function rotate(b, p, dir) { // dir +1 horaire, -1 anti-horaire
+    if (p.t === 'O') return null;
+    const to = (p.r + dir + 4) % 4, tbl = (p.t === 'I' ? KI : K)[p.r + '>' + to];
+    for (let i = 0; i < tbl.length; i++) {
+      const [kx, ky] = tbl[i];
+      if (fits(b, p.t, to, p.x + kx, p.y + ky)) return { ...p, r: to, x: p.x + kx, y: p.y + ky, last: 'rot', kick: i };
+    }
+    return null;
+  }
+  function dropY(b, p) { let y = p.y; while (fits(b, p.t, p.r, p.x, y - 1)) y--; return y; }
+  function grounded(b, p) { return !fits(b, p.t, p.r, p.x, p.y - 1); }
+  function occ(b, x, y) { return x < 0 || x >= W || y < 0 || !!(b[y] && b[y][x]); }
+  // T-spin, règle des 3 coins. 'full', 'mini' ou null. Le dernier mouvement doit être une rotation.
+  function tspinKind(b, p) {
+    if (p.t !== 'T' || p.last !== 'rot') return null;
+    const cx = p.x + 1, cy = p.y - 1;
+    const tl = occ(b, cx - 1, cy + 1), tr = occ(b, cx + 1, cy + 1), bl = occ(b, cx - 1, cy - 1), br = occ(b, cx + 1, cy - 1);
+    if (tl + tr + bl + br < 3) return null;
+    const front = [[tl, tr], [tr, br], [bl, br], [tl, bl]][p.r];
+    if (front[0] && front[1]) return 'full';
+    return p.kick === 4 ? 'full' : 'mini';
+  }
+  // coins du T pour l'affichage : [{x,y,on,front}]
+  function tCorners(b, p) {
+    const cx = p.x + 1, cy = p.y - 1;
+    const pos = [[cx - 1, cy + 1], [cx + 1, cy + 1], [cx + 1, cy - 1], [cx - 1, cy - 1]]; // hg, hd, bd, bg
+    const frontIdx = [[0, 1], [1, 2], [2, 3], [0, 3]][p.r];
+    return pos.map(([x, y], i) => ({ x, y, on: occ(b, x, y), front: frontIdx.includes(i) }));
+  }
+  function lock(b, p) { const nb = clone(b); for (const [x, y] of cellsOf(p)) nb[y][x] = p.t; return nb; }
+  function clearLines(b) {
+    const keep = b.filter(r => r.some(v => !v)), lines = [];
+    b.forEach((r, y) => { if (r.every(v => v)) lines.push(y); });
+    while (keep.length < H) keep.push(new Array(W).fill(0));
+    return { board: keep, lines };
+  }
+  function isEmpty(b) { return b.every(r => r.every(v => !v)); }
+  const COMBO = [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 4, 5];
+  // pose la pièce : renvoie le nouveau plateau et le bilan du coup
+  function place(b, p, st) {
+    st = st || { b2b: false, combo: -1 };
+    const spin = tspinKind(b, p);
+    const locked = lock(b, p);
+    const lockedAbove = cellsOf(p).every(([, y]) => y >= VIS);
+    const { board, lines } = clearLines(locked);
+    const n = lines.length, pc = n > 0 && isEmpty(board);
+    let name = '', att = 0, hard = false;
+    if (spin === 'full') { name = ['T-spin', 'T-spin Single', 'T-spin Double', 'T-spin Triple'][n]; att = [0, 2, 4, 6][n]; hard = n > 0; }
+    else if (spin === 'mini') { name = n ? 'T-spin Mini ' + ['', 'Single', 'Double'][n] : 'T-spin Mini'; att = [0, 0, 1][n] || 0; hard = n > 0; }
+    else if (n) { name = ['', 'Single', 'Double', 'Triple', 'Tetris'][n]; att = [0, 0, 1, 2, 4][n]; hard = n === 4; }
+    let b2b = st.b2b, b2bBonus = 0, combo = st.combo;
+    if (n) {
+      if (hard && st.b2b) { b2bBonus = 1; att += 1; }
+      b2b = hard ? true : false;
+      combo = st.combo + 1; att += COMBO[Math.min(combo, COMBO.length - 1)];
+    } else combo = -1;
+    if (pc) att += 10;
+    return { board, lines, n, spin, name, att, pc, b2b, b2bBonus, combo, hard, locked, topOut: lockedAbove };
+  }
+  function rng(seed) { let s = (seed >>> 0) || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+  function bag(rand) { const a = NAMES.split(''); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+  /* --- Recherche : toutes les positions finales atteignables d'une pièce (avec le chemin de touches) --- */
+  function reach(b, t, startP) {
+    const p0 = startP || spawn(b, t); if (!p0) return [];
+    const key = p => p.x + ',' + p.y + ',' + p.r + ',' + (p.last === 'rot' ? (p.kick === 4 ? 2 : 1) : 0);
+    const seen = new Map(), q = [p0]; seen.set(key(p0), { p: p0, prev: null, k: null });
+    const finals = new Map();
+    while (q.length) {
+      const p = q.shift(), node = seen.get(key(p));
+      const nexts = [[move(b, p, -1, 0), 'left'], [move(b, p, 1, 0), 'right'], [move(b, p, 0, -1), 'down'], [rotate(b, p, 1), 'cw'], [rotate(b, p, -1), 'ccw']];
+      for (const [np, k] of nexts) {
+        if (!np) continue; const kk = key(np); if (seen.has(kk)) continue;
+        seen.set(kk, { p: np, prev: key(p), k }); q.push(np);
+      }
+      if (grounded(b, p)) {
+        const spin = tspinKind(b, p);
+        const cells = cellsOf(p).map(c => c.join(',')).sort().join(';');
+        const fk = cells + '|' + (spin || '');
+        if (!finals.has(fk)) finals.set(fk, { p, spin, path: pathTo(seen, key(p)) });
+      }
+    }
+    return [...finals.values()];
+  }
+  function pathTo(seen, k) { const out = []; let n = seen.get(k); while (n && n.k) { out.push(n.k); n = seen.get(n.prev); } return out.reverse(); }
+  // simplifie : une suite de 'down' en fin de chemin = chute rapide
+  // tous les T-spins possibles avec un T sur ce plateau, triés du plus fort au moins fort
+  function findTSpins(b) {
+    const out = [];
+    for (const f of reach(b, 'T')) {
+      if (!f.spin) continue;
+      const r = place(b, f.p);
+      out.push({ p: f.p, spin: f.spin, n: r.n, name: r.name || 'T-spin', att: r.att, path: f.path });
+    }
+    const val = o => (o.spin === 'full' ? 10 : 0) + o.n * 3 + o.att;
+    out.sort((a, b2) => val(b2) - val(a));
+    return out;
+  }
+  return { W, H, VIS, NAMES, SHAPES, SIZE, emptyBoard, clone, parseBoard, boardToRows, cellsOf, fits, spawn, move, rotate, dropY, grounded, tspinKind, tCorners, lock, clearLines, place, isEmpty, rng, bag, reach, findTSpins, occ };
+})();
+if (typeof module !== 'undefined') module.exports = BlocEngine;
+
+/* généré par tools/build_lessons.js : ne pas éditer, voir lessons_src.js */
+var BLOC_CHAPTERS=["T-spin : les bases","T-spin : aller plus loin","Les autres techniques"];
+var BLOC_LESSONS=[{"id":"tsd1","ch":0,"title":"Ton premier T-spin Double","en":"T-Spin Double (TSD)","board":["XXX.......","XX...XXXXX","XXX.XXXXXX","XXXXXXXXX.","XXXXXXXXX."],"queue":"T","goal":{"spin":"full","lines":2},"intro":"Un T-spin, c'est faire entrer le T dans un trou en forme de T **en le tournant au dernier moment**. Le trou est fermé par un « toit » : impossible d'y descendre tout droit. Le jeu récompense ce geste : un T-spin Double (TSD) envoie 4 lignes à l'adversaire, autant qu'un Tetris, avec seulement 2 lignes effacées.","steps":[{"tip":"Décale le T d'un cran à gauche, mets-le debout (rotation), descends-le au fond, puis tourne encore : il se couche sous le toit.","why":"Le trou fait 3 cases de large sur la 2e ligne et 1 case sur la 1re : exactement la forme du T pointe en bas. Le bloc en haut à gauche (le toit) empêche de le poser à plat. Le T descend debout, puis la rotation le fait pivoter et glisser dessous. Comme le dernier geste est une rotation et que 3 coins autour du centre du T sont pleins, c'est un T-spin."}],"end":"Bravo ! Retiens la forme du trou : une case au fond, trois cases au-dessus, et un toit sur un côté. C'est le « slot » de TSD, la forme que les joueurs construisent sans arrêt.","sol":[{"t":"T","r":2,"x":2,"y":4,"path":"left down down down down down down down down down down down down down down cw down down cw"}]},{"id":"coins","ch":0,"title":"La règle des 3 coins","en":"3-corner rule","board":["XXX.......","XX...XXXXX","XXX.XXXXXX","XXXXXXXXX."],"queue":"T","goal":{"spin":"full","lines":2},"corners":true,"intro":"Comment le jeu sait-il que c'est un T-spin ? Il regarde les **4 coins** autour du centre du T (les ronds affichés autour du T). Il faut deux choses : **le dernier geste est une rotation**, et **au moins 3 coins sont pleins** (un mur ou le sol comptent comme pleins). Si les 2 coins du côté de la pointe sont pleins, c'est un vrai T-spin ; sinon, c'est un « Mini » qui ne vaut presque rien.","steps":[{"tip":"Regarde les ronds autour du T : verts = coin plein. Fais tourner le T au fond du trou.","why":"Au fond du trou, pointe en bas : les 2 coins du bas (côté pointe) sont pleins, et le toit remplit un des coins du haut. 3 coins sur 4, pointe bien calée : vrai T-spin Double. Si tu descendais le T puis le décalais sans rotation, ce ne serait qu'un Double ordinaire (1 ligne envoyée)."}],"end":"La règle : rotation en dernier + 3 coins pleins. Les 2 coins devant la pointe décident entre vrai T-spin et Mini. Le Radar T (bouton 📡) te montre ces coins partout sur le plateau.","sol":[{"t":"T","r":2,"x":2,"y":3,"path":"left down down down down down down down down down down down down down down down cw down down cw"}]},{"id":"tss","ch":0,"title":"Le T-spin Single","en":"T-Spin Single (TSS)","board":[".......XXX","XXXXX...X.","XXXXXX.XXX","XXXXXXXXX."],"queue":"T","goal":{"spin":"full","lines":1},"intro":"Même trou, mais la 2e ligne a un autre trou tout à droite : elle ne peut pas se compléter. Le T-spin n'efface alors qu'une ligne : c'est un **T-spin Single** (TSS), qui envoie quand même 2 lignes, deux fois plus qu'un Double normal.","steps":[{"tip":"Le toit est à droite cette fois : descends le T, mets-le debout, décale-le d'un cran à droite, puis tourne : il se couche sous le toit.","why":"Le toit est en haut à droite du trou. Le T arrive debout, puis la rotation le fait basculer pointe en bas sous le toit. La ligne du fond se complète, celle du dessus non (il reste un trou à droite)."}],"end":"Un TSS sert souvent à nettoyer une ligne tout en gardant ton bonus Back-to-Back (on le voit plus loin).","sol":[{"t":"T","r":2,"x":5,"y":3,"path":"down down down down down down down down down down down down down down down down ccw right down ccw"}]},{"id":"mini","ch":0,"title":"Mini ou vrai T-spin ?","en":"T-Spin Mini","board":[".XXXXXXXXX","XX.XXXXXXX","XX.XXXXXXX"],"queue":"T","goal":{"spin":"mini","lines":1},"corners":true,"intro":"Contre le mur, un T qui tourne peut aussi faire un T-spin… **Mini**. 3 coins sont pleins (le mur compte), mais un des 2 coins devant la pointe est vide. Il n'envoie rien. Le but ici : le faire une fois pour voir la différence avec un vrai.","steps":[{"tip":"Colle le T tout à gauche, descends-le, puis tourne vers la droite au contact du mur.","why":"Le T se met debout contre le mur, pointe vers la droite dans l'encoche. Les coins côté mur sont « pleins » (le mur compte), un coin devant la pointe est plein, l'autre est vide : 3 coins, mais pointe pas calée, donc Mini. La ligne du haut s'efface quand même."}],"end":"Un Mini, c'est 0 ligne envoyée : ce n'est pas ce qu'on cherche. Le bon réflexe : un T-spin rapporte quand la pointe du T est enfermée des deux côtés.","sol":[{"t":"T","r":1,"x":-1,"y":4,"path":"left left left down down down down down down down down down down down down down down down down cw"}]},{"id":"toit","ch":0,"title":"Poser le toit","en":"Overhang","board":["XX........","XX...XXXXX","XXX.XXXXXX","XXXXXXXXX."],"queue":"OT","goal":{"spin":"full","lines":2},"intro":"Le trou du T est là, mais **sans toit** : le T tomberait à plat, sans tourner, et ce serait un Double ordinaire. À toi de poser le toit avec le O.","steps":[{"tip":"Pose le O juste à droite du trou, à cheval au-dessus du bord : il fait le toit.","why":"Le O posé à droite couvre la case au-dessus du coin droit du trou. Le trou reste ouvert à gauche pour que le T descende, mais il ne peut plus tomber à plat : il faudra tourner. Ce bloc qui dépasse au-dessus d'un vide, c'est un « overhang »."},{"tip":"Descends le T debout contre le O, puis tourne pour qu'il glisse sous le toit.","why":"Le T descend debout dans la partie ouverte, puis la rotation le couche pointe en bas sous le O. Rotation en dernier, 3 coins pleins, pointe calée : TSD."}],"end":"Tu as fabriqué ton propre slot. Un toit peut se faire avec presque toutes les pièces (O, J, L, S, I…), le Radar T te dira lesquelles marchent.","sol":[{"t":"O","r":0,"x":4,"y":4,"path":"down down down down down down down down down down down down down down down down"},{"t":"T","r":2,"x":2,"y":3,"path":"down down down down down down down down down down down down down down cw left down down cw"}]},{"id":"creuser","ch":0,"title":"Construire un slot de TSD","en":"Building a TSD","board":["XX........","XXX...XX..","XXXX.XXX.."],"queue":"OJT","goal":{"spin":"full","lines":2},"intro":"Cette fois, il faut tout préparer : boucher le côté droit pour que les 2 lignes puissent se compléter, poser un toit, et garder le T pour la fin.","steps":[{"tip":"Le O va dans le coin en bas à droite : il complète les 2 lignes sauf le trou du T.","why":"Les 2 lignes du bas ont un vide de 2 cases à droite. Le O le bouche exactement. Après lui, il ne manque plus que les cases du T : la forme du slot est prête, il manque juste le toit."},{"tip":"Pose le J à plat, crochet levé à gauche, juste au-dessus du bord droit du trou : ce crochet fait le toit.","why":"Le J couché s'appuie sur les blocs de droite, et son crochet levé se retrouve au-dessus du coin droit du trou. C'est le toit : le T ne pourra plus tomber à plat."},{"tip":"Le T descend debout à gauche du toit, puis tourne : TSD.","why":"Même geste que dans les leçons d'avant : le T glisse sous le J en tournant au dernier moment."}],"end":"C'est la vraie compétence : voir 2-3 pièces à l'avance pour fabriquer le slot, et garder le T (avec la réserve si besoin) pour le finir.","sol":[{"t":"O","r":0,"x":8,"y":1,"path":"right right right right down down down down down down down down down down down down down down down down down down down"},{"t":"J","r":0,"x":5,"y":3,"path":"right right down down down down down down down down down down down down down down down down down"},{"t":"T","r":2,"x":3,"y":2,"path":"down down down down down down down down down down down down down down down ccw down down down ccw"}]},{"id":"tst","ch":1,"title":"Le T-spin Triple","en":"T-Spin Triple (TST)","board":["XXXX......","XXX.......","XXX.XXXXXX","XXX..XXXXX","XXX.XXXXXX","XXXXXXXX.X"],"queue":"T","goal":{"spin":"full","lines":3},"intro":"Le TST efface 3 lignes et envoie 6 lignes : le plus gros T-spin. Le T entre dans un puits vertical de 3 cases avec une encoche sur le côté, grâce à un **« kick »** : quand la rotation est bloquée, le jeu essaie de décaler la pièce, ici de 2 cases vers le bas.","steps":[{"tip":"Descends le T à plat (pointe en haut) un cran à droite, glisse-le à gauche sous le toit, puis tourne dans le sens horaire : il plonge dans le puits.","why":"Le T arrive à plat par la droite, se glisse sous le bloc du haut (le toit du TST) et se place au-dessus du puits. Rotation horaire : la position normale est bloquée, alors le jeu teste ses décalages de secours et le 5e (1 case à gauche, 2 en bas) fait plonger le T debout dans le puits, pointe dans l'encoche. Ce kick-là compte toujours comme un vrai T-spin."}],"end":"Le TST dépend d'un kick précis de la rotation (SRS). Rejoue-le au ralenti avec « Montre-moi » pour voir le T plonger.","sol":[{"t":"T","r":1,"x":2,"y":3,"path":"right down down down down down down down down down down down down down down down left cw"}]},{"id":"dt","ch":1,"title":"Double puis Triple","en":"TSD → TST (DT)","board":["XXXX......","XXX....XXX","XXXXX...XX","XXXXXX.XXX","XXX.XXXXXX","XXX..XXXXX","XXX.XXXXXX"],"queue":"TT","goal":{"spins":2,"minLines":2},"intro":"Les setups des pros empilent les T-spins : un TSD en haut, qui en s'effaçant laisse tomber le toit d'un TST en dessous. C'est l'idée du célèbre « DT Cannon » (Double + Triple = 10 lignes, plus le Back-to-Back).","steps":[{"tip":"D'abord le TSD en haut : le T se couche pointe en bas sous le toit de droite.","why":"Le trou du haut a la forme du TSD, avec un toit à droite. Après les 2 lignes effacées, le haut redescend et ferme le puits du TST en dessous."},{"tip":"Puis le TST : glisse le T sous le toit, tourne dans le sens horaire, il plonge.","why":"Le TSD a fait tomber le toit au bon endroit. Le puits de 3 avec l'encoche est prêt : même kick que dans la leçon TST."}],"end":"Deux T-spins d'affilée = Back-to-Back : +1 ligne bonus sur le second. C'est comme ça qu'on envoie beaucoup avec peu de pièces.","sol":[{"t":"T","r":2,"x":5,"y":5,"path":"right right down down down down down down down down down down down down down ccw down down ccw"},{"t":"T","r":1,"x":2,"y":2,"path":"right down down down down down down down down down down down down down down down down left cw"}]},{"id":"tetris","ch":2,"title":"Le puits et le Tetris","en":"Tetris (4 lignes)","board":["XXX.XX....","XXXXXXXXX.","XXXXXXXXX.","XXXXXXXXX.","XXXXXXXXX."],"queue":"I","goal":{"lines":4},"intro":"La base du jeu moderne : garder une colonne vide (le **puits**) et la remplir d'un coup avec la barre I pour effacer 4 lignes. Ça envoie 4 lignes.","steps":[{"tip":"Tourne la barre debout et lâche-la dans le puits, tout à droite.","why":"Les 4 lignes sont pleines sauf la colonne de droite. La barre debout fait 4 cases de haut : elle complète les 4 lignes d'un coup."}],"end":"Garde ton puits propre et ne mets rien dedans avant le I. En match, alterne Tetris et T-spins pour garder le Back-to-Back.","sol":[{"t":"I","r":1,"x":7,"y":3,"path":"right right right down down down down down down down down down down down down down down down cw down down"}]},{"id":"b2b","ch":2,"title":"Back-to-Back","en":"Back-to-Back (B2B)","board":["XXX.......","XX...XXXXX","XXX.XXXXXX","XXXXXXXXX.","XXXXXXXXX.","XXXXXXXXX.","XXXXXXXXX."],"queue":"TI","goal":{"b2b":1},"intro":"Les « gros » coups (Tetris et T-spins qui effacent des lignes) rapportent **+1 ligne** s'ils s'enchaînent sans coup « faible » entre eux (Single, Double, Triple ordinaires). C'est le **Back-to-Back**. Ici : un TSD, puis un Tetris.","steps":[{"tip":"D'abord le TSD : il efface les 2 lignes qui bouchent le haut du puits.","why":"Les 2 lignes du slot ont leur case de droite pleine : elles ferment le puits. Le TSD les efface et ouvre le puits."},{"tip":"Puis la barre debout dans le puits : Tetris en Back-to-Back.","why":"Le TSD a lancé la série Back-to-Back. Le Tetris qui suit garde la série : 4 lignes + 1 de bonus."}],"end":"Un Double ordinaire au milieu aurait cassé la série. Les bons joueurs ne font presque que des Tetris et des T-spins.","sol":[{"t":"T","r":2,"x":2,"y":6,"path":"left down down down down down down down down down down down down cw down down cw"},{"t":"I","r":1,"x":7,"y":3,"path":"right right right down down down down down down down down down down down down down down down cw down down"}]},{"id":"combo","ch":2,"title":"Le combo (REN)","en":"Combo / REN","board":["XXXXXX....","XXXXXX....","XXXXXX....","XXXXXX....","XXXXXXX...","XXXX.XXXXX"],"queue":"LJLJT","goal":{"combo":4},"intro":"Effacer une ligne avec **chaque pièce, sans interruption**, c'est un **combo** (les joueurs disent aussi REN). Chaque pièce de plus ajoute des lignes envoyées. Ici, une colonne de 3 cases à droite : chaque pièce complète exactement une ligne.","steps":[{"tip":"Le L à plat, crochet à droite : il complète la ligne du bas.","why":"La ligne du bas manque 3 cases : le L à plat les remplit, son crochet dépasse au-dessus pour préparer la suivante."},{"tip":"Le J à plat, crochet à gauche : encore une ligne.","why":"Le crochet du L a laissé 3 cases libres côte à côte : le J les remplit et laisse son crochet à gauche."},{"tip":"Encore un L : combo 3.","why":"Même schéma, on alterne L et J."},{"tip":"Encore un J : combo 4.","why":"Le combo continue tant que chaque pièce efface une ligne."},{"tip":"Le T pointe en haut finit la série.","why":"3 cases libres côte à côte : le T à plat les remplit. 5 lignes d'affilée !"}],"end":"En match, le combo sert à renvoyer vite beaucoup de lignes quand ton plateau est haut. Les pros montent parfois un puits de 4 colonnes exprès (« 4-wide »).","sol":[{"t":"L","r":0,"x":7,"y":2,"path":"right right right right down down down down down down down down down down down down down down down down down down"},{"t":"J","r":0,"x":6,"y":2,"path":"right right right down down down down down down down down down down down down down down down down down down"},{"t":"L","r":0,"x":7,"y":2,"path":"right right right right down down down down down down down down down down down down down down down down down down"},{"t":"J","r":0,"x":6,"y":2,"path":"right right right down down down down down down down down down down down down down down down down down down"},{"t":"T","r":0,"x":7,"y":2,"path":"right right right right down down down down down down down down down down down down down down down down down down"}]},{"id":"pc","ch":2,"title":"Le Perfect Clear","en":"Perfect Clear (PC)","board":["XXX.....XX","XXXX....XX","XXXX...XXX"],"queue":"LOJ","goal":{"pc":true},"intro":"Vider **tout le plateau** d'un coup, c'est un **Perfect Clear** (l'équivalent du « zenkeshi » de Puyo). C'est le coup qui envoie le plus. Il faut que les pièces remplissent exactement le vide.","steps":[{"tip":"Le L debout dans la 1re colonne du vide, crochet en haut à gauche.","why":"Le vide fait 5, puis 4, puis 3 cases de large (de haut en bas). Le L debout remplit sa 1re colonne sur les 3 lignes, et son crochet bouche la case en haut à gauche."},{"tip":"Le O dans le coin du bas : une ligne s'efface.","why":"Le O complète la ligne du bas. Il en reste deux, avec un vide de 3 et 4 cases."},{"tip":"Le J couché, crochet vers le bas à droite, pour finir : plateau vide !","why":"Le J couché, crochet en bas, remplit exactement les 4 dernières cases : les 2 lignes s'effacent et il ne reste plus rien."}],"end":"Les pros apprennent des ouvertures entières pour faire un Perfect Clear dès le début (« PCO »). Il faut compter les cases : 4 cases par pièce, le vide doit être un multiple de 4.","sol":[{"t":"L","r":3,"x":3,"y":2,"path":"down down down down down down down down down down down down down down down down down ccw down"},{"t":"O","r":0,"x":5,"y":1,"path":"right down down down down down down down down down down down down down down down down down down down"},{"t":"J","r":2,"x":5,"y":2,"path":"right down down down down down down down down down down down down down down down down down ccw ccw down"}]},{"id":"ojama","ch":2,"title":"Creuser les lignes Ojama","en":"Downstacking / cheese","board":["X.........","XXXX..XX..","XXXX.XXXXX","X.XXXXXXXX","XXXXXXX.XX"],"queue":"SOLJZTIOJ","goal":{"clearX":true},"free":true,"intro":"Quand l'adversaire t'envoie des lignes, elles arrivent en gris avec un trou. Il faut **creuser** : ouvrir chaque trou et effacer ces lignes une par une. Le Radar et les conseils te montrent les poses qui découvrent les trous.","steps":[{"tip":"Efface les lignes grises : vise d'abord ce qui découvre le prochain trou.","why":"Une ligne grise ne s'efface que si son trou est rempli. Tant qu'un bloc couvre ce trou, il faut d'abord effacer ce qu'il y a au-dessus. Ne bouche pas les trous de côté par erreur !"}],"end":"Creuser vite et proprement, c'est ce qui te permet de survivre aux attaques."}];
+if(typeof module!=="undefined")module.exports={BLOC_LESSONS,BLOC_CHAPTERS};
+
+{
+const E = BlocEngine;
+const $ = id => document.getElementById(id);
+const COL = { I: '#4fe0b5', O: '#ffcf3f', T: '#ff5fa8', S: '#8ee04f', Z: '#ff6b5b', J: '#8a6bff', L: '#ffa24a', X: '#8c97b8' };
+const LSK = 'blocsdojo.';
+const store = { get(k, d) { try { const v = localStorage.getItem(LSK + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(LSK + k, JSON.stringify(v)); } catch (e) {} } };
+const SPEEDS = [{ g: 0, n: 'Figé' }, { g: 0.25, n: 'Très lent' }, { g: 0.5, n: 'Lent' }, { g: 1, n: 'Normal −' }, { g: 2, n: 'Normal' }, { g: 5, n: 'Rapide' }, { g: 20, n: 'Très rapide' }];
+const LEVEL = ['Débutant', 'Intermédiaire', 'Avancé'];
+let done = new Set(store.get('done', []));
+const S = {
+  mode: 'lecon', li: store.get('li', 0), board: E.emptyBoard(), cur: null, hold: null, holdUsed: false, queue: [], qi: 0,
+  st: { b2b: false, combo: -1 }, lines: 0, att: 0, ts: 0, events: [], hist: [], redo: [], paused: false, over: false, result: null,
+  spd: store.get('spd', 0), das: store.get('das', 160), arr: store.get('arr', 40), fallT: 0, lockT: 0, resets: 0, keys: {}, dasT: {}, rand: E.rng(Date.now() % 1e9),
+  see: store.get('see', true), radar: store.get('radar', false), corners: store.get('corners', true), demo: null, last: null, fxT: 0, coach: null, rateTxt: ''
+};
+
+function lesson() { return BLOC_LESSONS[Math.min(S.li, BLOC_LESSONS.length - 1)]; }
+function inLesson() { return S.mode === 'lecon'; }
+function nextPiece() {
+  if (inLesson()) return S.queue[S.qi++] || null;
+  while (S.queue.length < S.qi + 7) S.queue.push(...E.bag(S.rand));
+  return S.queue[S.qi++];
+}
+function preview(n) {
+  if (!inLesson()) while (S.queue.length < S.qi + n) S.queue.push(...E.bag(S.rand));
+  return S.queue.slice(S.qi, S.qi + n);
+}
+
+/* ---------- mise en place ---------- */
+function setup() {
+  S.hist = []; S.redo = []; S.st = { b2b: false, combo: -1 }; S.lines = 0; S.att = 0; S.ts = 0; S.events = []; S.over = false; S.result = null; S.hold = null; S.holdUsed = false; S.demo = null; S.last = null; S.rateTxt = '';
+  S.qi = 0; hideBan(); $('fx').classList.remove('show');
+  S.hideHelp = S.mode === 'drill';
+  if (inLesson()) { const L = lesson(); S.board = E.parseBoard(L.board); S.queue = L.queue.split(''); }
+  else if (S.mode === 'drill') { const d = makeDrill(); S.board = d.board; S.queue = ['T']; S.drillInfo = d; }
+  else { S.board = E.emptyBoard(); S.queue = []; if (S.mode === 'ojama') S.board = cheese(6); }
+  spawnNext();
+  renderInfo();
+}
+function snapshot() { return { board: E.clone(S.board), queue: S.queue.slice(), qi: S.qi, hold: S.hold, holdUsed: S.holdUsed, st: { ...S.st }, lines: S.lines, att: S.att, ts: S.ts, events: S.events.slice(), cur: S.cur && S.cur.t }; }
+function restore(s) {
+  S.board = E.clone(s.board); S.queue = s.queue.slice(); S.qi = s.qi; S.hold = s.hold; S.holdUsed = s.holdUsed; S.st = { ...s.st }; S.lines = s.lines; S.att = s.att; S.ts = s.ts; S.events = s.events.slice();
+  S.cur = s.cur ? E.spawn(S.board, s.cur) : null; S.over = false; S.result = null; S.demo = null; S.last = null; S.fallT = 0; S.lockT = 0; S.resets = 0; hideBan(); newPieceInfo();
+}
+function spawnNext() {
+  const t = nextPiece();
+  S.holdUsed = false;
+  if (!t) { S.cur = null; endOfQueue(); return; }
+  S.cur = E.spawn(S.board, t);
+  if (!S.cur) { S.over = true; showBan('Plateau plein', '<p>Plus de place pour la pièce suivante. Annule un coup ou recommence.</p>', [['Annuler', undo], ['Recommencer', setup, 1]]); return; }
+  S.fallT = 0; S.lockT = 0; S.resets = 0;
+  newPieceInfo();
+}
+function newPieceInfo() { S.hist.length && 0; S.coach = null; S.coachKey = ''; computeCoach(); renderInfo(); }
+
+/* ---------- actions ---------- */
+function act(k) {
+  if (k === 'pause') { S.paused = !S.paused; $('ptag').hidden = !S.paused; $('bPause').setAttribute('aria-pressed', S.paused); return; }
+  if (k === 'undo') return undo();
+  if (k === 'redo') return redoMove();
+  if (k === 'reset') return setup();
+  if ((k === 'radar' || k === 'see' || k === 'demo' || k === 'why') && S.hideHelp) {
+    S.hideHelp = false;
+    if (k === 'see') { S.see = true; renderInfo(); return; }
+    if (k === 'radar') { S.radar = true; S.radarCache = null; renderInfo(); return; }
+  }
+  if (k === 'radar') { S.radar = !S.radar; store.set('radar', S.radar); $('aRadar').setAttribute('aria-pressed', S.radar); S.radarCache = null; return; }
+  if (k === 'see') { S.see = !S.see; store.set('see', S.see); $('tSee').setAttribute('aria-pressed', S.see); return; }
+  if (k === 'why') return openWhy();
+  if (k === 'demo') return startDemo();
+  if (k === 'slower') return setSpeed(S.spd - 1);
+  if (k === 'faster') return setSpeed(S.spd + 1);
+  if (k === 'home') return openHome();
+  if (k === 'lesson') return openLesson();
+  if ($('ban').classList.contains('show')) { if (k === 'cw' || k === 'hard') { const b = $('banR').querySelector('.pri') || $('banR').querySelector('button'); if (b) b.click(); } return; }
+  if (!S.cur || S.over || S.paused || S.demo) return;
+  let p = null;
+  if (k === 'left') p = E.move(S.board, S.cur, -1, 0);
+  else if (k === 'right') p = E.move(S.board, S.cur, 1, 0);
+  else if (k === 'soft') { p = E.move(S.board, S.cur, 0, -1); if (p) S.fallT = 0; }
+  else if (k === 'cw') { p = E.rotate(S.board, S.cur, 1); }
+  else if (k === 'ccw') { p = E.rotate(S.board, S.cur, -1); }
+  else if (k === 'hard') return hardDrop();
+  else if (k === 'hold') return doHold();
+  if (p) {
+    const wasG = E.grounded(S.board, S.cur);
+    S.cur = p;
+    if (k !== 'soft' && (wasG || E.grounded(S.board, p)) && S.resets < 15) { S.lockT = 0; S.resets++; }
+  }
+}
+function hardDrop() {
+  const y = E.dropY(S.board, S.cur);
+  if (y !== S.cur.y) S.cur = { ...S.cur, y, last: 'move', kick: 0 };
+  lockPiece();
+}
+function doHold() {
+  if (S.holdUsed) { say('Une seule réserve par pièce'); return; }
+  S.hist.push(snapshot()); S.redo = [];
+  const t = S.cur.t; S.holdUsed = true;
+  if (S.hold) { S.cur = E.spawn(S.board, S.hold); S.hold = t; }
+  else { S.hold = t; const n = nextPiece(); if (!n) { S.queue.splice(S.qi, 0); S.cur = null; endOfQueue(); return; } S.cur = E.spawn(S.board, n); }
+  S.holdUsed = true; S.fallT = 0; S.lockT = 0; S.resets = 0; newPieceInfo();
+}
+function lockPiece() {
+  const before = snapshot();
+  const p = S.cur;
+  const rate = rateMove(p);
+  const r = E.place(S.board, p, S.st);
+  S.hist.push(before); S.redo = [];
+  S.last = { p, corners: p.t === 'T' ? E.tCorners(S.board, p) : null, r, t: performance.now() };
+  S.board = r.board; S.st = { b2b: r.b2b, combo: r.combo };
+  S.lines += r.n; S.att += r.att; if (r.spin === 'full' && r.n) S.ts++;
+  S.events.push({ name: r.name, spin: r.spin, n: r.n, att: r.att, b2bBonus: r.b2bBonus, combo: r.combo, pc: r.pc });
+  showFx(r);
+  S.rateTxt = rate;
+  if (r.topOut) { S.over = true; S.cur = null; showBan('Plateau plein', '<p>La pièce est restée au-dessus du plateau.</p>', [['Annuler', undo], ['Recommencer', setup, 1]]); return; }
+  if (checkGoal()) return;
+  spawnNext();
+}
+function undo() {
+  if (S.demo) S.demo = null;
+  const s = S.hist.pop(); if (!s) { say('Rien à annuler'); return; }
+  S.redo.push(snapshot()); restore(s);
+}
+function redoMove() { const s = S.redo.pop(); if (!s) { say('Rien à refaire'); return; } S.hist.push(snapshot()); restore(s); }
+function setSpeed(i) { S.spd = Math.max(0, Math.min(SPEEDS.length - 1, i)); store.set('spd', S.spd); say('Vitesse : ' + SPEEDS[S.spd].n); renderInfo(); }
+
+/* ---------- objectifs ---------- */
+function goalText(g) {
+  if (!g) return '';
+  if (g.spin === 'full') return 'Fais un ' + ['T-spin', 'T-spin Single', 'T-spin Double', 'T-spin Triple'][g.lines];
+  if (g.spin === 'mini') return 'Fais un T-spin Mini';
+  if (g.spins) return `Fais ${g.spins} T-spins (Double ou Triple)`;
+  if (g.lines === 4) return 'Fais un Tetris (4 lignes)';
+  if (g.b2b) return 'Enchaîne 2 gros coups : Back-to-Back';
+  if (g.combo) return `Combo de ${g.combo + 1} pièces d'affilée`;
+  if (g.pc) return 'Vide tout le plateau (Perfect Clear)';
+  if (g.clearX) return 'Efface toutes les lignes grises';
+  return '';
+}
+function goalOk(g) {
+  const ev = S.events;
+  if (g.spin) return ev.some(e => e.spin === g.spin && e.n === g.lines);
+  if (g.spins) return ev.filter(e => e.spin === 'full' && e.n >= g.minLines).length >= g.spins;
+  if (g.lines) return ev.some(e => e.n === g.lines);
+  if (g.b2b) return ev.some(e => e.b2bBonus > 0);
+  if (g.combo) return ev.some(e => e.combo >= g.combo);
+  if (g.pc) return ev.some(e => e.pc);
+  if (g.clearX) return !S.board.some(r => r.includes('X'));
+  return false;
+}
+function checkGoal() {
+  if (inLesson()) {
+    const L = lesson();
+    if (goalOk(L.goal)) {
+      done.add(L.id); store.set('done', [...done]);
+      S.result = 'ok';
+      const nx = S.li + 1 < BLOC_LESSONS.length;
+      setTimeout(() => showBan('Réussi !', `<p>${md(L.end)}</p>`, [['Rejouer', setup], ...(nx ? [['Leçon suivante ▶', () => goLesson(1), 1]] : [['Accueil', openHome, 1]])]), 700);
+      return true;
+    }
+  }
+  if (S.mode === 'drill') {
+    const e = S.events[S.events.length - 1], want = S.drillInfo.best;
+    const good = e.spin === 'full' && e.n >= want.n;
+    S.drillStreak = good ? (S.drillStreak || 0) + 1 : 0;
+    setTimeout(() => showBan(good ? 'Trouvé !' : (e.spin ? 'Presque' : 'Raté'), good ? `<p>${e.name} ! Série : <b>${S.drillStreak}</b>.</p>` : `<p>Il y avait un <b>${want.name}</b>. ${e.spin ? 'Tu as fait un ' + e.name + '.' : 'Ta pose n\'était pas un T-spin.'} Annule et regarde avec « Montre-moi » ou le Radar.</p>`, [['Annuler', undo], ['Suivant ▶', setup, 1]]), 500);
+    S.cur = null; return true;
+  }
+  if (S.mode === 'ojama' && !S.board.some(r => r.includes('X'))) {
+    setTimeout(() => showBan('Tout creusé !', `<p>Toutes les lignes grises sont effacées en ${S.hist.length} pièces.</p>`, [['Encore', setup, 1], ['Accueil', openHome]]), 500);
+    S.cur = null; return true;
+  }
+  return false;
+}
+function endOfQueue() {
+  if (inLesson() && !S.result) showBan('Pas encore', `<p>Plus de pièces et l'objectif n'est pas atteint : ${goalText(lesson().goal).toLowerCase()}.</p><p>Annule le dernier coup, ou regarde la solution avec « Montre-moi ».</p>`, [['Annuler', undo], ['Recommencer', setup, 1]]);
+}
+function goLesson(d) { S.li = Math.max(0, Math.min(BLOC_LESSONS.length - 1, S.li + d)); store.set('li', S.li); S.mode = 'lecon'; setup(); }
+
+/* ---------- exercices générés ---------- */
+function cheese(n) {
+  const b = E.emptyBoard(); let last = -1;
+  for (let y = 0; y < n; y++) { let h; do h = Math.floor(S.rand() * 10); while (h === last); last = h; for (let x = 0; x < 10; x++) b[y][x] = x === h ? 0 : 'X'; }
+  return b;
+}
+function makeDrill() {
+  // un plateau en désordre avec au moins un vrai T-spin caché dedans
+  for (let k = 0; k < 400; k++) {
+    const kind = S.rand() < 0.55 ? 'tsd' : S.rand() < 0.6 ? 'tst' : 'tss';
+    const rows = [];
+    const g = 1 + Math.floor(S.rand() * 3); let gh = Math.floor(S.rand() * 10);
+    for (let i = 0; i < g; i++) { const r = Array(10).fill('X'); r[gh] = '.'; rows.push(r); if (S.rand() < 0.4) gh = Math.floor(S.rand() * 10); }
+    const mir = S.rand() < 0.5, c = 1 + Math.floor(S.rand() * 7);
+    let shape;
+    if (kind === 'tst') shape = [[0], [0, 1], [0], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter(x => x > 0 && x < 7)];
+    let tpl;
+    if (kind === 'tsd' || kind === 'tss') {
+      const r0 = Array(10).fill('X'); r0[c] = '.';
+      const r1 = Array(10).fill('X'); r1[c - 1] = r1[c] = r1[c + 1] = '.';
+      if (kind === 'tss') { let o; do o = Math.floor(S.rand() * 10); while (Math.abs(o - c) <= 1); r1[o] = '.'; }
+      const r2 = Array(10).fill('.'); r2[c + (S.rand() < 0.5 ? -1 : 1)] = 'X';
+      for (let x = 0; x < 10; x++) if (Math.abs(x - c) > 2 && S.rand() < 0.55) r2[x] = 'X';
+      tpl = [r0, r1, r2];
+    } else {
+      const cc = Math.min(c, 6);
+      const r0 = Array(10).fill('X'); r0[cc] = '.';
+      const r1 = Array(10).fill('X'); r1[cc] = r1[cc + 1] = '.';
+      const r2 = Array(10).fill('X'); r2[cc] = '.';
+      const r3 = Array(10).fill('.'); for (let x = 0; x < cc; x++) r3[x] = 'X';
+      const r4 = Array(10).fill('.'); for (let x = 0; x <= cc; x++) r4[x] = 'X';
+      tpl = [r0, r1, r2, r3, r4];
+    }
+    const all = rows.concat(tpl).map(r => (mir ? r.slice().reverse() : r).join(''));
+    const b = E.parseBoard(all.slice().reverse());
+    const ts = E.findTSpins(b).filter(t => t.spin === 'full' && t.n >= 1);
+    if (!ts.length) continue;
+    return { board: b, best: ts[0] };
+  }
+  return { board: E.parseBoard(['XXX.......', 'XX...XXXXX', 'XXX.XXXXXX']), best: { n: 2, name: 'T-spin Double' } };
+}
+
+/* ---------- coach : où poser, et pourquoi ---------- */
+function holesOf(b) { let n = 0; for (let x = 0; x < 10; x++) { let s = false; for (let y = 25; y >= 0; y--) { if (b[y][x]) s = true; else if (s) n++; } } return n; }
+function heights(b) { const h = []; for (let x = 0; x < 10; x++) { let y = 25; while (y >= 0 && !b[y][x]) y--; h.push(y + 1); } return h; }
+function evalBoard(b) {
+  const h = heights(b), holes = holesOf(b);
+  let bump = 0; for (let x = 0; x < 9; x++) bump += Math.abs(h[x] - h[x + 1]);
+  const maxH = Math.max(...h);
+  return -holes * 10 - bump * 0.8 - maxH * 0.4 - (maxH > 12 ? (maxH - 12) * 5 : 0);
+}
+function slotBonus(b) {
+  // un slot de TSD/TST tout prêt vaut un bonus ; les cases sous le toit ne comptent pas comme des trous
+  const ts = E.findTSpins(b).filter(t => t.spin === 'full' && t.n >= 1);
+  if (!ts.length) return { v: 0 };
+  const o = ts[0]; if (o.n < 2) return { v: 2, ts: o };
+  return { v: (o.n === 3 ? 16 : 13) + (evalBoard(E.lock(b, o.p)) - evalBoard(b)) * 0.6, ts: o };
+}
+function computeCoach() {
+  if (!S.cur) { S.coach = null; return; }
+  const key = S.cur.t + '|' + S.board.map(r => r.join('')).join('');
+  if (key === S.coachKey) return; S.coachKey = key;
+  // dans une leçon : le plan de la solution, si le plateau correspond encore
+  const L = inLesson() ? lesson() : null;
+  if (L && L.sol) {
+    const i = S.hist.filter(h => true).length;
+    const step = planStep();
+    if (step) { S.coach = { p: step.sol, path: step.sol.path.split(' '), tip: step.step.tip, why: step.step.why, plan: true }; return; }
+  }
+  const t = S.cur.t, opts = [];
+  const finals = E.reach(S.board, t);
+  const hadSlot = slotBonus(S.board);
+  for (const f of finals) {
+    const r = E.place(S.board, f.p, S.st);
+    let v = evalBoard(r.board) + r.att * 3;
+    if (r.spin === 'full' && r.n) v += 10 + r.n * 4;
+    if (r.n && !r.hard && S.st.b2b) v -= 2;
+    opts.push({ f, r, v, sb: { v: 0 } });
+  }
+  opts.sort((a, b) => b.v - a.v);
+  if (t !== 'T') { for (const o of opts.slice(0, 12)) { o.sb = slotBonus(o.r.board); o.v += o.sb.v; } opts.sort((a, b) => b.v - a.v); }
+  S.coachOpts = opts;
+  const best = opts[0]; if (!best) { S.coach = null; return; }
+  let tip, why;
+  const r = best.r;
+  if (r.spin === 'full' && r.n) { tip = `${r.name} possible ! Le fantôme montre où.`; why = `Le T peut entrer en tournant au dernier moment : 3 coins pleins autour de son centre et la pointe calée des deux côtés. ${r.name} = ${r.att} ligne${r.att > 1 ? 's' : ''} envoyée${r.att > 1 ? 's' : ''}.` + (best.f.path.includes('cw') || best.f.path.includes('ccw') ? ' « Montre-moi » joue le geste au ralenti.' : ''); }
+  else if (t === 'T' && hadSlot.v > 2) { tip = `Garde le T pour le ${hadSlot.ts.name}… ici c'est le meilleur coup.`; why = 'Le slot est là, le fantôme montre comment y entrer.'; }
+  else if (best.sb.v > 2 && best.sb.ts && !(hadSlot.v > 2)) { tip = `Pose ${art(t)} ici : ça ouvre un ${best.sb.ts.name} pour un prochain T.`; why = `Cette pose crée un trou en forme de T avec un toit. Quand un T arrive (regarde les suivantes, ou la réserve), il pourra y entrer en tournant : ${best.sb.ts.name}.`; }
+  else if (best.sb.v > 2 && hadSlot.v > 2) { tip = `Pose ${art(t)} sans boucher le slot du T.`; why = `Un ${hadSlot.ts.name} est prêt : laisse ce trou tranquille et garde ton T pour lui (réserve si besoin). Le fantôme montre une pose qui le préserve.`; }
+  else if (r.n === 4) { tip = 'Tetris ! Lâche la barre dans le puits.'; why = 'Les 4 lignes sont pleines sauf le puits : la barre debout les efface toutes.'; }
+  else if (r.n) { tip = `Cette pose efface ${r.n} ligne${r.n > 1 ? 's' : ''}.`; why = 'Effacer garde le plateau bas. ' + (S.st.combo >= 0 ? 'Et ça prolonge le combo.' : ''); }
+  else { tip = `Pose ${art(t)} à plat, sans faire de trou.`; why = 'Aucun T-spin ne se prépare tout de suite. Le meilleur coup garde la surface plate et sans trou couvert : plus la surface est régulière, plus il sera facile de fabriquer un slot de T ensuite.'; }
+  S.coach = { p: best.f.p, path: best.f.path, tip, why, plan: false };
+}
+function art(t) { return { I: 'la barre I', O: 'le O', T: 'le T', S: 'le S', Z: 'le Z', J: 'le J', L: 'le L' }[t]; }
+function planStep() {
+  // rejoue la solution depuis le départ ; si le plateau actuel correspond à l'étape i, renvoie l'étape
+  const L = lesson(); let b = E.parseBoard(L.board), st = { b2b: false, combo: -1 };
+  const cur = S.board.map(r => r.join('')).join('');
+  for (let i = 0; i < L.sol.length; i++) {
+    if (b.map(r => r.join('')).join('') === cur) { const s = L.sol[i]; if (s.t !== S.cur.t) return null; return { sol: s, step: L.steps[i] || L.steps[0], i }; }
+    const f = E.reach(b, L.sol[i].t).find(f => f.p.x === L.sol[i].x && f.p.y === L.sol[i].y && f.p.r === L.sol[i].r);
+    if (!f) return null; const r = E.place(b, f.p, st); b = r.board; st = { b2b: r.b2b, combo: r.combo };
+  }
+  return null;
+}
+function rateMove(p) {
+  if (!S.coachOpts || !S.coach || S.coach.plan) { if (S.coach && S.coach.plan) return (p.x === S.coach.p.x && p.y === S.coach.p.y && p.r === S.coach.p.r) ? 'Comme prévu : 10/10' : 'Autre pose que le plan'; return ''; }
+  const cells = E.cellsOf(p).map(c => c.join()).sort().join(';');
+  const opts = S.coachOpts, i = opts.findIndex(o => E.cellsOf(o.f.p).map(c => c.join()).sort().join(';') === cells && (!!o.r.spin) === !!E.tspinKind(S.board, p));
+  if (i < 0) return '';
+  const best = opts[0].v, worst = opts[opts.length - 1].v;
+  const lin = worst === best ? 1 : (opts[i].v - worst) / (best - worst);
+  const n = Math.max(1, Math.min(10, Math.round(i === 0 ? 10 : 1 + 8.5 * lin)));
+  return `Ta pose : ${n}/10`;
+}
+
+/* ---------- démonstration : le jeu joue le geste au ralenti ---------- */
+function startDemo() {
+  if (!S.cur) return;
+  computeCoach();
+  const c = S.coach; if (!c) { say('Pas de conseil ici'); return; }
+  if (c.p.t !== S.cur.t) { say('Le plan prévoit une autre pièce : utilise la réserve'); return; }
+  S.cur = E.spawn(S.board, S.cur.t);
+  S.demo = { path: c.path.slice(), t: 0, i: 0 };
+  say('Regarde le geste…');
+}
+function stepDemo(dt) {
+  const d = S.demo; d.t += dt;
+  const k = d.path[d.i];
+  const wait = k === undefined ? 600 : (k === 'down' ? 45 : 380);
+  if (d.t < wait) return;
+  d.t = 0;
+  if (k === undefined) { S.demo = null; lockPiece(); return; }
+  const p = k === 'left' ? E.move(S.board, S.cur, -1, 0) : k === 'right' ? E.move(S.board, S.cur, 1, 0) : k === 'down' ? E.move(S.board, S.cur, 0, -1) : E.rotate(S.board, S.cur, k === 'cw' ? 1 : -1);
+  if (p) S.cur = p; d.i++;
+  if (k === 'cw' || k === 'ccw') flashKey(k === 'cw' ? '↻' : '↺');
+}
+
+/* ---------- boucle ---------- */
+let lastT = performance.now();
+function loop(t) {
+  const dt = Math.min(100, t - lastT); lastT = t;
+  pollPad();
+  if (!S.paused && S.cur && !S.over) {
+    if (S.demo) stepDemo(dt);
+    else {
+      // répétition automatique gauche/droite (DAS / ARR)
+      for (const k of ['left', 'right']) if (S.keys[k]) { S.dasT[k] = (S.dasT[k] || 0) + dt; while (S.dasT[k] >= S.das) { act(k); S.dasT[k] -= S.arr; } }
+      const g = SPEEDS[S.spd].g, soft = S.keys.soft ? 25 : 0, gg = Math.max(g, soft);
+      if (!E.grounded(S.board, S.cur)) {
+        S.lockT = 0;
+        if (gg > 0) { S.fallT += dt * gg / 1000; while (S.fallT >= 1) { S.fallT--; const p = E.move(S.board, S.cur, 0, -1); if (!p) break; S.cur = p; } }
+      } else if (g > 0) {
+        S.fallT = 0; S.lockT += dt;
+        if (S.lockT >= Math.max(500, 1000 / g)) lockPiece();
+      }
+    }
+  }
+  draw(t);
+  requestAnimationFrame(loop);
+}
+
+/* ---------- dessin ---------- */
+const cv = $('cv'), cx = cv.getContext('2d');
+let CELL = 20;
+function block(g, x, y, s, col, alpha) {
+  g.globalAlpha = alpha === undefined ? 1 : alpha;
+  const r = s * 0.22, m = s * 0.05;
+  const grd = g.createLinearGradient(0, y, 0, y + s);
+  grd.addColorStop(0, shade(col, 0.25)); grd.addColorStop(1, shade(col, -0.15));
+  g.fillStyle = shade(col, -0.45); rr(g, x + m, y + m, s - 2 * m, s - 2 * m, r); g.fill();
+  g.fillStyle = grd; rr(g, x + m + 1.5, y + m + 1.5, s - 2 * m - 3, s - 2 * m - 3.5, r * 0.8); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.55)'; rr(g, x + s * 0.2, y + s * 0.16, s * 0.34, s * 0.14, s * 0.07); g.fill();
+  g.globalAlpha = 1;
+}
+function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function shade(hex, a) {
+  const n = parseInt(hex.slice(1), 16); let r = n >> 16, gg = (n >> 8) & 255, b = n & 255;
+  const f = v => Math.round(a > 0 ? v + (255 - v) * a : v * (1 + a));
+  return `rgb(${f(r)},${f(gg)},${f(b)})`;
+}
+const ROWS = 20.6; // on voit un bout de la zone d'apparition
+function Y(y) { return (ROWS - 1 - y) * CELL; }
+function outline(g, cells, col, dash, w) {
+  g.save(); g.strokeStyle = col; g.lineWidth = w || 2.5; if (dash) g.setLineDash(dash);
+  for (const [x, y] of cells) { rr(g, x * CELL + 2, Y(y) + 2, CELL - 4, CELL - 4, CELL * 0.2); g.stroke(); }
+  g.restore();
+}
+function draw(t) {
+  const g = cx; g.clearRect(0, 0, cv.width, cv.height);
+  g.save(); g.scale(dpr, dpr);
+  // grille très discrète
+  g.strokeStyle = 'rgba(255,255,255,.06)'; g.lineWidth = 1;
+  for (let x = 1; x < 10; x++) { g.beginPath(); g.moveTo(x * CELL, 0); g.lineTo(x * CELL, ROWS * CELL); g.stroke(); }
+  g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, 0, 10 * CELL, (ROWS - 20) * CELL);
+  for (let y = 0; y < 22; y++) for (let x = 0; x < 10; x++) { const v = S.board[y][x]; if (v) block(g, x * CELL, Y(y), CELL, COL[v] || COL.X); }
+  // Radar T : tous les T-spins possibles avec un T
+  if (S.radar && !(S.mode === 'drill' && S.hideHelp)) {
+    const key = S.board.map(r => r.join('')).join('');
+    if (!S.radarCache || S.radarCache.k !== key) {
+      const all = E.findTSpins(S.board).filter(o => o.n > 0 || o.spin === 'full'), seen = new Set(), list = [];
+      for (const o of all) { const k = E.cellsOf(o.p).map(c => c.join()).sort().join(';'); if (seen.has(k)) continue; seen.add(k); list.push(o); }
+      S.radarCache = { k: key, list: list.slice(0, 6) };
+    }
+    for (const o of S.radarCache.list) {
+      const cells = E.cellsOf(o.p), col = o.spin === 'full' ? '#ffe14d' : '#b9c6ff';
+      g.fillStyle = o.spin === 'full' ? 'rgba(255,225,77,.22)' : 'rgba(185,198,255,.15)';
+      for (const [x, y] of cells) g.fillRect(x * CELL + 1, Y(y) + 1, CELL - 2, CELL - 2);
+      outline(g, cells, col, [4, 3], 2);
+      const c = E.cellsOf({ ...o.p }).reduce((a, [x, y]) => [a[0] + x / 4, a[1] + y / 4], [0, 0]);
+      g.font = `800 ${Math.round(CELL * 0.5)}px Nunito`; g.textAlign = 'center'; g.fillStyle = '#fff'; g.strokeStyle = '#141c6b'; g.lineWidth = 3;
+      const lb = o.spin === 'full' ? ['TS0', 'TSS', 'TSD', 'TST'][o.n] : 'Mini';
+      g.strokeText(lb, (c[0] + 0.5) * CELL, Y(c[1]) + CELL * 0.7); g.fillText(lb, (c[0] + 0.5) * CELL, Y(c[1]) + CELL * 0.7);
+    }
+  }
+  // conseil : pose suggérée (fantôme rose)
+  if (S.see && !S.hideHelp && S.coach && S.cur && !S.demo && S.coach.p.t === S.cur.t) {
+    const cells = E.cellsOf(S.coach.p);
+    g.fillStyle = 'rgba(255,95,168,.28)'; for (const [x, y] of cells) g.fillRect(x * CELL + 2, Y(y) + 2, CELL - 4, CELL - 4);
+    outline(g, cells, '#ff8cc4', [5, 3], 2.5);
+  }
+  if (S.cur) {
+    // ombre (où la pièce tombe)
+    const gy = E.dropY(S.board, S.cur);
+    outline(g, E.cellsOf({ ...S.cur, y: gy }), 'rgba(255,255,255,.55)', null, 2);
+    for (const [x, y] of E.cellsOf(S.cur)) if (y < 22) block(g, x * CELL, Y(y), CELL, COL[S.cur.t]);
+    if (S.cur.t === 'T' && S.corners) drawCorners(g, E.tCorners(S.board, S.cur), S.cur, false);
+  }
+  // le T qui vient d'être posé : ses coins, pendant 2,5 s
+  if (S.last && S.last.corners && t - S.last.t < 2500 && S.last.r.spin) drawCorners(g, S.last.corners, S.last.p, true);
+  g.restore();
+}
+function drawCorners(g, cs, p, after) {
+  const spin = E.tspinKind(S.board, p);
+  for (const c of cs) {
+    const x = (c.x + 0.5) * CELL, y = Y(c.y) + CELL / 2, rad = CELL * 0.2;
+    g.beginPath(); g.arc(x, y, rad, 0, 7);
+    g.fillStyle = c.on ? (c.front ? '#29e07a' : '#a6f5c8') : 'rgba(255,255,255,.15)';
+    g.fill(); g.lineWidth = 2; g.strokeStyle = c.front ? '#fff' : 'rgba(255,255,255,.6)'; g.stroke();
+  }
+}
+function drawMini(canvas, list, big) {
+  const g = canvas.getContext('2d'); const w = canvas.width, h = canvas.height; g.clearRect(0, 0, w, h);
+  const s = Math.min(w / 4.6, 18 * dpr), slot = s * 3;
+  list.forEach((t, i) => {
+    if (!t) return;
+    const cells = E.SHAPES[t][0]; const xs = cells.map(c => c[0]), ys = cells.map(c => c[1]);
+    const cw = Math.max(...xs) - Math.min(...xs) + 1, ch = Math.max(...ys) - Math.min(...ys) + 1;
+    const ss = i === 0 ? s : s * 0.85, ox = (w - cw * ss) / 2 - Math.min(...xs) * ss, oy = i * slot + (slot - ch * ss) / 2 - Math.min(...ys) * ss + 2;
+    for (const [dx, dy] of cells) block(g, ox + dx * ss, oy + dy * ss, ss, S.holdUsed && canvas.id === 'hold' ? '#9aa3bd' : COL[t]);
+  });
+}
+
+/* ---------- textes ---------- */
+function md(s) { return String(s || '').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); }
+function renderInfo() {
+  const L = lesson();
+  $('ttl').textContent = inLesson() ? `${S.li + 1}. ${L.title}` : { libre: 'Partie libre', drill: 'Trouve le T-spin', ojama: 'Creuse les Ojama' }[S.mode];
+  $('sub').textContent = inLesson() ? `Mode Tetris · ${L.en}` : 'Mode Tetris · entraînement';
+  $('goal').textContent = inLesson() ? goalText(L.goal) : S.mode === 'drill' ? 'Un T-spin est caché : trouve-le et fais-le' + (S.drillStreak ? ` (série ${S.drillStreak})` : '') : S.mode === 'ojama' ? 'Efface toutes les lignes grises' : 'Fais des T-spins, des Tetris, des combos…';
+  $('cB2B').classList.toggle('on', S.st.b2b); $('cCombo').textContent = 'Combo ' + Math.max(0, S.st.combo);
+  $('cCombo').classList.toggle('on', S.st.combo > 0);
+  $('sLines').textContent = S.lines; $('sAtt').textContent = S.att; $('sTs').textContent = S.ts; $('sSpd').textContent = SPEEDS[S.spd].n;
+  $('tipT').textContent = S.hideHelp ? 'Cherche le trou en forme de T avec un toit. Bloqué ? « Voir », le Radar ou « Montre-moi ».' : S.coach ? S.coach.tip : (S.cur ? '—' : '');
+  $('rate').textContent = S.rateTxt || '';
+  $('tSee').setAttribute('aria-pressed', S.see); $('aRadar').setAttribute('aria-pressed', S.radar);
+  $('aUndo').disabled = !S.hist.length; $('aRedo').disabled = !S.redo.length;
+  $('sideLesson').innerHTML = inLesson() ? `<b>${L.title}</b> <span style="opacity:.7">(${L.en})</span><p style="margin:6px 0">${md(L.intro)}</p>` + (S.coach && S.coach.plan ? `<p style="margin:6px 0"><b>Pourquoi ce coup :</b> ${md(S.coach.why)}</p>` : '') : `<b>${$('ttl').textContent}</b><p style="margin:6px 0">${S.coach ? md(S.coach.why) : ''}</p>`;
+  drawMini($('next'), preview(5));
+  drawMini($('hold'), [S.hold]);
+}
+function openLesson() {
+  const L = lesson();
+  $('lsT').textContent = inLesson() ? L.title : $('ttl').textContent;
+  $('lsB').innerHTML = inLesson() ? `<p class="en">${L.en} · objectif : <b>${goalText(L.goal)}</b></p><p>${md(L.intro)}</p>` + L.steps.map((s, i) => `<p><b>${L.steps.length > 1 ? 'Pièce ' + (i + 1) + ' : ' : ''}</b>${md(s.tip)}</p>`).join('') : helpText();
+  $('shLesson').hidden = false;
+}
+function helpText() {
+  return '<p>Le <b>Radar T</b> 📡 montre toutes les places où un T ferait un T-spin (jaune = vrai, bleu = Mini). Le <b>Conseil</b> propose une pose (fantôme rose) et explique pourquoi. Les petits ronds autour du T montrent ses 4 coins : verts = plein, bordure blanche = côté pointe.</p>';
+}
+function openWhy() {
+  computeCoach();
+  const c = S.coach;
+  let h = c ? `<p><b>${md(c.tip)}</b></p><p>${md(c.why)}</p>` : '<p>Pas de pièce en jeu.</p>';
+  if (S.last && S.last.r.name) {
+    const r = S.last.r;
+    h += `<h3 style="color:#6b2fd6;margin-top:10px">Ton dernier coup : ${r.name || 'pose'}</h3><p>${explainLast()}</p>`;
+  }
+  h += '<h3 style="color:#6b2fd6;margin-top:10px">La règle du T-spin</h3><p>1. Le dernier geste est une <b>rotation</b> (pas un déplacement). 2. Au moins <b>3 des 4 coins</b> autour du centre du T sont pleins (le mur et le sol comptent). 3. Si les <b>2 coins côté pointe</b> sont pleins : vrai T-spin. Sinon : Mini (sauf avec le grand décalage du TST, qui compte toujours).</p>';
+  $('whyB').innerHTML = h; $('shWhy').hidden = false;
+}
+function explainLast() {
+  const { p, r, corners } = S.last;
+  if (p.t !== 'T') return r.n ? `${r.n} ligne${r.n > 1 ? 's' : ''} effacée${r.n > 1 ? 's' : ''}, ${r.att} envoyée${r.att > 1 ? 's' : ''}.` : 'Pose sans ligne.';
+  const on = corners.filter(c => c.on).length, fr = corners.filter(c => c.front && c.on).length;
+  if (p.last !== 'rot') return `Le T a été posé sans tourner en dernier : pas de T-spin, même si ${on} coins sont pleins.`;
+  if (on < 3) return `Seulement ${on} coin${on > 1 ? 's' : ''} plein${on > 1 ? 's' : ''} sur 4 : pas de T-spin.`;
+  if (r.spin === 'full') return `Rotation en dernier, ${on} coins pleins, ${fr === 2 ? 'les 2 coins côté pointe pleins' : 'grand décalage (kick) du TST'} : vrai T-spin. ${r.att} ligne${r.att > 1 ? 's' : ''} envoyée${r.att > 1 ? 's' : ''}${r.b2bBonus ? ' (dont +1 Back-to-Back)' : ''}.`;
+  return `Rotation en dernier et ${on} coins pleins, mais un seul coin côté pointe : c'est un Mini, il n'envoie presque rien.`;
+}
+let sayT = 0;
+function say(s) { const f = $('fx'); f.innerHTML = `<small>${s}</small>`; f.classList.add('show'); clearTimeout(sayT); sayT = setTimeout(() => f.classList.remove('show'), 1400); }
+function flashKey(k) { say(k + ' rotation'); }
+function showFx(r) {
+  if (!r.n && !r.spin) { renderInfo(); return; }
+  const f = $('fx');
+  f.innerHTML = `${r.pc ? 'PERFECT CLEAR !' : r.name || ''}${r.b2bBonus ? '<small>Back-to-Back +1</small>' : ''}${r.combo > 0 ? `<small>Combo ${r.combo}</small>` : ''}${r.att ? `<small>+${r.att} ligne${r.att > 1 ? 's' : ''} envoyée${r.att > 1 ? 's' : ''}</small>` : ''}`;
+  f.classList.add('show'); clearTimeout(sayT); sayT = setTimeout(() => f.classList.remove('show'), 1800);
+  renderInfo();
+}
+function showBan(t, body, btns) {
+  $('banT').textContent = t; $('banB').innerHTML = body; const R = $('banR'); R.innerHTML = '';
+  for (const [lbl, fn, pri] of btns) { const b = document.createElement('button'); b.className = 'btn' + (pri ? ' pri' : ''); b.textContent = lbl; b.onclick = () => { hideBan(); fn(); }; R.appendChild(b); }
+  $('ban').classList.add('show');
+}
+function hideBan() { $('ban').classList.remove('show'); }
+
+/* ---------- taille ---------- */
+let dpr = 1;
+function layout() {
+  dpr = Math.min(3, window.devicePixelRatio || 1);
+  const main = document.querySelector('main'), app = $('app');
+  const land = matchMedia('(max-height:500px) and (orientation:landscape),(pointer:coarse) and (orientation:landscape) and (min-width:900px) and (max-width:1400px)').matches;
+  const desk = matchMedia('(min-width:900px) and (min-height:640px) and (pointer:fine)').matches;
+  // hauteur dispo pour le plateau
+  const parts = land ? [$('app').querySelector('header')] : desk ? [$('app').querySelector('header'), $('goalbar')] : [$('app').querySelector('header'), $('goalbar'), $('tipbox'), $('acts'), $('pad')];
+  const used = parts.reduce((a, e) => a + e.offsetHeight, 0) + (land || desk ? 0 : 20);
+  let H = innerHeight - used - 34 - (parseFloat(getComputedStyle(app).paddingTop) || 0) - (parseFloat(getComputedStyle(app).paddingBottom) || 0);
+  let Wd = innerWidth - (land ? 2 * 170 + 150 : desk ? 300 + 300 + 180 : 58 + 64 + 56);
+  if (desk) H = Math.min(H, 720);
+  CELL = Math.max(12, Math.floor(Math.min(H / ROWS, Wd / 10)));
+  cv.style.width = CELL * 10 + 'px'; cv.style.height = Math.round(CELL * ROWS) + 'px';
+  cv.width = Math.round(CELL * 10 * dpr); cv.height = Math.round(CELL * ROWS * dpr);
+  for (const id of ['next', 'hold']) { const c = $(id); const w = c.clientWidth || 70; c.width = Math.round(w * dpr); c.height = Math.round((id === 'next' ? w * 0.65 * 5 : w * 0.65) * dpr); c.style.height = (id === 'next' ? w * 0.65 * 5 : w * 0.65) + 'px'; }
+  renderInfo();
+}
+addEventListener('resize', () => requestAnimationFrame(layout));
+addEventListener('orientationchange', () => setTimeout(layout, 200));
+
+/* ---------- entrées : clavier ---------- */
+const KEYS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowDown: 'soft', Space: 'hard', ArrowUp: 'cw', KeyX: 'cw', KeyZ: 'ccw', KeyW: 'ccw', ControlLeft: 'ccw', KeyC: 'hold', ShiftLeft: 'hold', ShiftRight: 'hold', KeyP: 'pause', Escape: 'pause', Backspace: 'undo', KeyU: 'undo', KeyY: 'redo', KeyR: 'radar', KeyV: 'see', KeyM: 'demo', KeyH: 'why', Minus: 'slower', Equal: 'faster', NumpadSubtract: 'slower', NumpadAdd: 'faster', KeyN: 'reset' };
+function press(k, on) {
+  if (on) { if (S.keys[k]) return; S.keys[k] = true; S.dasT[k] = 0; act(k); renderInfoSoon(); }
+  else { S.keys[k] = false; S.dasT[k] = 0; }
+}
+let riT = 0; function renderInfoSoon() { cancelAnimationFrame(riT); riT = requestAnimationFrame(renderInfo); }
+addEventListener('keydown', e => { if (!$('shSet').hidden && e.code !== 'Escape') return; const k = KEYS[e.code]; if (!k) return; e.preventDefault(); if (sheetOpen() && k !== 'pause') return; press(k, true); });
+addEventListener('keyup', e => { const k = KEYS[e.code]; if (k) press(k, false); });
+function sheetOpen() { return [...document.querySelectorAll('.sheet')].some(s => !s.hidden) || !$('home').hidden; }
+
+/* ---------- entrées : tactile ---------- */
+document.querySelectorAll('#pad button').forEach(b => {
+  const k = b.dataset.k;
+  b.addEventListener('pointerdown', e => { e.preventDefault(); b.classList.add('on'); press(k, true); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => b.addEventListener(t, () => { b.classList.remove('on'); press(k, false); }));
+});
+$('aUndo').onclick = undo; $('aRedo').onclick = redoMove; $('aDemo').onclick = startDemo; $('aRadar').onclick = () => act('radar'); $('aReset').onclick = setup;
+$('tSee').onclick = () => act('see'); $('tWhy').onclick = openWhy; $('title').onclick = openLesson;
+$('bPause').onclick = () => act('pause'); $('bHome').onclick = openHome; $('bSet').onclick = openSettings;
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => { b.closest('.sheet').hidden = true; S.listen = null; });
+
+/* ---------- entrées : manette (lecture par position, comme le mode Puyo) ----------
+   0 bas, 1 droite, 2 gauche, 3 haut. Sur Switch/8BitDo : B tourne à gauche, A à droite, comme dans le jeu. */
+const PAD_DPAD = { 14: 'left', 15: 'right', 13: 'soft', 12: 'hard' };
+const PAD_DEF = { 0: 'ccw', 1: 'cw', 2: 'see', 3: 'why', 4: 'hold', 5: 'radar', 6: 'undo', 7: 'redo', 8: 'reset', 9: 'pause', 10: 'slower', 11: 'faster', 16: 'home' };
+const ACTIONS = [['ccw', 'Tourner anti-horaire'], ['cw', 'Tourner horaire'], ['hold', 'Réserve'], ['see', 'Conseil : voir'], ['why', 'Pourquoi ?'], ['radar', 'Radar T'], ['demo', 'Montre-moi'], ['undo', 'Annuler'], ['redo', 'Refaire'], ['reset', 'Recommencer'], ['pause', 'Pause'], ['slower', 'Ralentir'], ['faster', 'Accélérer'], ['lesson', 'Fiche de la leçon'], ['home', 'Accueil']];
+let PADUSER = store.get('padmap', null) || { ...PAD_DEF };
+let PADMAP = {};
+function buildPadMap() { PADMAP = { ...PAD_DPAD }; for (const [i, k] of Object.entries(PADUSER)) if (k && !PAD_DPAD[i]) PADMAP[i] = k; }
+buildPadMap();
+const BTNLAB = { ps: ['✕', '○', '□', '△', 'L1', 'R1', 'L2', 'R2', 'Create', 'Options', 'L3', 'R3', '↑', '↓', '←', '→', 'PS'], nin: ['B', 'A', 'Y', 'X', 'L', 'R', 'ZL', 'ZR', '−', '+', 'L3', 'R3', '↑', '↓', '←', '→', 'Home'], xb: ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu', 'LS', 'RS', '↑', '↓', '←', '→', 'Xbox'] };
+let btnStyle = 'nin';
+function padKind(id) {
+  if (/8bitdo|2dc8|nintendo|057e|switch|joy-?con|pro controller/i.test(id)) return 'nin';
+  if (/xbox|xinput|045e|microsoft/i.test(id)) return 'xb';
+  if (/dualsense|dualshock|054c|playstation|sony/i.test(id)) return 'ps';
+  return null;
+}
+function lab(i) { return (BTNLAB[btnStyle] || BTNLAB.nin)[i] || 'bouton ' + i; }
+let padPrev = {}, padSeen = '';
+function pollPad() {
+  let pads = []; try { pads = navigator.getGamepads ? [...navigator.getGamepads()] : []; } catch (e) {}
+  pads = pads.filter(p => p && p.connected !== false && p.buttons && p.buttons.length);
+  if (!pads.length) return;
+  const gp = pads.find(p => p.buttons.some(b => b && b.pressed)) || pads[0];
+  if (gp.id !== padSeen) { padSeen = gp.id; const pref = store.get('btn', 'auto'); btnStyle = pref === 'auto' ? (padKind(gp.id) || 'ps') : pref; }
+  const raw = []; pads.forEach(p => p.buttons.forEach((b, j) => { if (b && (b.pressed || b.value > 0.5)) raw[j] = true; }));
+  if (S.listen) {
+    const i = raw.findIndex((v, j) => v && !PAD_DPAD[j]);
+    if (i >= 0 && !padPrev['raw' + i]) { for (const k of Object.keys(PADUSER)) if (PADUSER[k] === S.listen) delete PADUSER[k]; PADUSER[i] = S.listen; S.listen = null; store.set('padmap', PADUSER); buildPadMap(); renderPadMap(); }
+    for (let j = 0; j < 20; j++) padPrev['raw' + j] = !!raw[j];
+    return;
+  }
+  for (let j = 0; j < 20; j++) padPrev['raw' + j] = !!raw[j];
+  const on = {};
+  pads.forEach(p => {
+    const ax = p.axes[0] || 0, ay = p.axes[1] || 0;
+    if (ax < -0.6) on.left = true; if (ax > 0.6) on.right = true; if (ay > 0.6) on.soft = true; if (ay < -0.85) on.hard = true;
+    if (p.mapping !== 'standard' && p.axes[9] !== undefined && p.axes[9] >= -1.05 && p.axes[9] <= 1.05) {
+      const i = Math.round((p.axes[9] + 1) * 7 / 2);
+      if (i === 0) on.hard = true; if (i >= 1 && i <= 3) on.right = true; if (i >= 3 && i <= 5) on.soft = true; if (i >= 5 && i <= 7) on.left = true;
+    }
+  });
+  for (const [i, k] of Object.entries(PADMAP)) if (raw[i]) on[k] = true;
+  const keys = new Set([...Object.values(PADMAP), 'left', 'right', 'soft', 'hard']);
+  for (const k of keys) {
+    const v = !!on[k];
+    if (v !== !!padPrev[k]) {
+      if (v && !$('home').hidden) homePad(k);
+      else if (v && sheetOpen()) { if (k === 'cw' || k === 'ccw' || k === 'why' || k === 'pause') document.querySelectorAll('.sheet').forEach(s => s.hidden = true); }
+      else press(k, v);
+    }
+    padPrev[k] = v;
+  }
+}
+function homePad(k) {
+  const items = [...$('home').querySelectorAll('button,a,summary')].filter(e => e.offsetParent);
+  let i = items.indexOf(document.activeElement);
+  if (k === 'soft' || k === 'right') i = Math.min(items.length - 1, i + 1);
+  else if (k === 'hard' || k === 'left') i = Math.max(0, i - 1);
+  else if (k === 'cw') { if (document.activeElement && items.includes(document.activeElement)) document.activeElement.click(); return; }
+  else if (k === 'ccw' || k === 'home') { if (S.started) closeHome(); return; }
+  else return;
+  if (items[i]) { items[i].focus(); items[i].scrollIntoView({ block: 'nearest' }); }
+}
+function renderPadMap() {
+  $('padB').innerHTML = ACTIONS.map(([k, n]) => `<label><span>${n}</span><span><span class="kbd">${Object.entries(PADMAP).filter(([i, a]) => a === k && !PAD_DPAD[i]).map(([i]) => lab(+i)).join(' ') || '—'}</span> <button class="btn" data-pm="${k}">${S.listen === k ? 'Appuie…' : 'Changer'}</button></span></label>`).join('');
+}
+$('padB').addEventListener('click', e => { const b = e.target.closest('[data-pm]'); if (b) { S.listen = b.dataset.pm; renderPadMap(); } });
+$('padDef').onclick = () => { PADUSER = { ...PAD_DEF }; store.set('padmap', PADUSER); buildPadMap(); renderPadMap(); };
+
+/* ---------- réglages ---------- */
+function openSettings() {
+  const sp = SPEEDS.map((s, i) => `<option value="${i}"${i === S.spd ? ' selected' : ''}>${s.n}${s.g ? ` (${s.g} case${s.g > 1 ? 's' : ''}/s)` : ' : la pièce attend'}</option>`).join('');
+  $('setB').innerHTML = `
+  <label>Vitesse de chute <select id="oSpd">${sp}</select></label>
+  <p class="en">« Figé » : la pièce ne tombe pas toute seule, elle se pose quand tu la lâches. Idéal pour réfléchir.</p>
+  <label>Coins du T affichés <input type="checkbox" id="oCor"${S.corners ? ' checked' : ''}></label>
+  <label>Conseil en fantôme rose <input type="checkbox" id="oSee"${S.see ? ' checked' : ''}></label>
+  <label>Radar T (tous les T-spins possibles) <input type="checkbox" id="oRad"${S.radar ? ' checked' : ''}></label>
+  <label>Délai avant répétition (DAS) <span><input type="range" id="oDas" min="60" max="300" step="10" value="${S.das}"> <b id="vDas">${S.das} ms</b></span></label>
+  <label>Vitesse de répétition (ARR) <span><input type="range" id="oArr" min="0" max="120" step="10" value="${S.arr}"> <b id="vArr">${S.arr} ms</b></span></label>
+  <label>Étiquettes des boutons <select id="oBtn"><option value="auto">Auto</option><option value="nin">Switch / 8BitDo</option><option value="ps">PlayStation</option><option value="xb">Xbox</option></select></label>
+  <label>Manette <button class="btn" id="oPad">Assigner les boutons</button></label>
+  <h3 style="color:#6b2fd6;margin-top:12px">Commandes</h3>
+  <p class="en"><b>Manette</b> : croix ← → bouger, ↓ descendre, ↑ lâcher ; B/✕ tourne à gauche, A/○ à droite ; L réserve ; R radar ; Y/□ voir le conseil ; X/△ pourquoi ; ZL annuler, ZR refaire ; L3/R3 ralentir/accélérer ; + pause.</p>
+  <p class="en"><b>Clavier</b> : <span class="kbd">← →</span> bouger, <span class="kbd">↓</span> descendre, <span class="kbd">Espace</span> lâcher, <span class="kbd">↑</span>/<span class="kbd">X</span> horaire, <span class="kbd">Z</span> anti-horaire, <span class="kbd">C</span> réserve, <span class="kbd">R</span> radar, <span class="kbd">M</span> montre-moi, <span class="kbd">⌫</span> annuler, <span class="kbd">P</span> pause, <span class="kbd">−</span>/<span class="kbd">+</span> vitesse.</p>
+  <p class="en">Règles des jeux de blocs modernes, comme dans Puyo Puyo Tetris : rotation SRS avec ses décalages (kicks), sac de 7 pièces, réserve, T-spins par la règle des 3 coins. Pas de rotation à 180°.</p>`;
+  $('oBtn').value = store.get('btn', 'auto');
+  $('oSpd').onchange = e => setSpeed(+e.target.value);
+  $('oCor').onchange = e => { S.corners = e.target.checked; store.set('corners', S.corners); };
+  $('oSee').onchange = e => { S.see = e.target.checked; store.set('see', S.see); renderInfo(); };
+  $('oRad').onchange = e => { S.radar = e.target.checked; store.set('radar', S.radar); renderInfo(); };
+  $('oDas').oninput = e => { S.das = +e.target.value; store.set('das', S.das); $('vDas').textContent = S.das + ' ms'; };
+  $('oArr').oninput = e => { S.arr = +e.target.value; store.set('arr', S.arr); $('vArr').textContent = S.arr + ' ms'; };
+  $('oBtn').onchange = e => { store.set('btn', e.target.value); padSeen = ''; };
+  $('oPad').onclick = () => { $('shSet').hidden = true; renderPadMap(); $('shPad').hidden = false; };
+  $('shSet').hidden = false;
+}
+
+/* ---------- accueil ---------- */
+function renderHome() {
+  const n = BLOC_LESSONS.length, d = BLOC_LESSONS.filter(L => done.has(L.id)).length;
+  let nx = BLOC_LESSONS.findIndex(L => !done.has(L.id)); if (nx < 0) nx = 0;
+  let h = `<div class="hin"><div class="mode" role="tablist"><a href="index.html" id="toPuyo">Puyo</a><span aria-current="page">Tetris</span></div>
+  <div class="hbrand"><h1>Puyo Dojo <span>Tetris</span></h1><p>T-spins, Tetris, combos, Perfect Clear : les techniques expliquées, au ralenti.</p></div>
+  ${S.started ? '<button class="btn" id="hBack">Retour au jeu</button>' : ''}
+  <button class="hcard go" data-i="${nx}"><h2>${d ? 'Continuer' : 'Commencer'} : ${nx + 1}. ${BLOC_LESSONS[nx].title}</h2><p>${BLOC_CHAPTERS[BLOC_LESSONS[nx].ch]} · ${d} leçon${d > 1 ? 's' : ''} réussie${d > 1 ? 's' : ''} sur ${n}</p></button>
+  <div class="hsec">S'entraîner</div><div class="hgrid">
+  <button class="hcard" data-m="drill"><h2>🔎 Trouve le T-spin</h2><p>Un plateau en désordre avec un T-spin caché. Repère-le et fais-le. Le Radar et « Montre-moi » t'aident si tu bloques.</p></button>
+  <button class="hcard" data-m="libre"><h2>🎮 Partie libre</h2><p>Sac de 7 pièces. Le coach te dit où poser pour préparer un T-spin, et note chaque pose sur 10.</p></button>
+  <button class="hcard" data-m="ojama"><h2>⛏️ Creuse les Ojama</h2><p>6 lignes grises avec un trou chacune : creuse le plus vite et le plus proprement possible.</p></button></div>
+  <div class="hsec">Parcours</div>`;
+  BLOC_CHAPTERS.forEach((c, ci) => {
+    const ls = BLOC_LESSONS.map((L, i) => ({ L, i })).filter(o => o.L.ch === ci), dc = ls.filter(o => done.has(o.L.id)).length;
+    h += `<details class="hchap"${ls.some(o => o.i === nx) || ci === 2 ? ' open' : ''}><summary>${c} · ${LEVEL[ci]} · ${dc}/${ls.length} ✓</summary><div class="hl">${ls.map(o => `<button data-i="${o.i}" class="${done.has(o.L.id) ? 'done' : ''}"><span class="dot">${done.has(o.L.id) ? '✓' : ''}</span>${o.i + 1}. ${o.L.title}<span class="en">${o.L.en}</span></button>`).join('')}</div></details>`;
+  });
+  h += `<div class="hfoot"><button class="btn" id="hSet">⚙ Réglages et manette</button></div></div>`;
+  $('home').innerHTML = h;
+}
+function openHome() { document.querySelectorAll('.sheet').forEach(s => s.hidden = true); renderHome(); $('home').hidden = false; S.paused = true; setTimeout(() => { const f = $('home').querySelector('.hcard.go'); if (f) f.focus(); }, 50); }
+function closeHome() { $('home').hidden = true; S.started = true; S.paused = false; $('ptag').hidden = true; layout(); }
+$('home').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'hBack') return closeHome();
+  if (b.id === 'hSet') { closeHome(); openSettings(); return; }
+  if (b.dataset.i !== undefined) { S.li = +b.dataset.i; store.set('li', S.li); S.mode = 'lecon'; }
+  else if (b.dataset.m) S.mode = b.dataset.m;
+  else return;
+  closeHome(); setup();
+});
+
+window.__blocs = { S, act, setup, E, lockPiece };
+layout(); setup(); openHome();
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
