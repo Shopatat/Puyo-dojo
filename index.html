@@ -76,7 +76,7 @@ nav .done .dot{background:var(--ok);border-color:var(--ok);color:#fff}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 .btn:disabled{opacity:.4;cursor:default}
 .stage .btn{background:var(--cab2);border-color:#2a4652;color:#e8eef1}
-.pad{display:none;width:100%;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.pad{display:none;width:100%;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .pad .btn{font-size:20px;padding:6px 0}
 aside{border-left:1px solid var(--line);padding:22px 20px;overflow:auto}
 .chap{font-size:14px;color:var(--soft);font-weight:800}
@@ -160,7 +160,7 @@ body[data-mode=atelier] #goalbar .goal,body[data-guide] #goalbar .goal{display:n
 .side .box:nth-child(3) .pill{display:none}
 #nx{max-width:none;aspect-ratio:2/2.4}
 .big{font-size:24px}
-.pad{display:grid;grid-column:1/-1;grid-row:3;order:0;gap:6px;grid-template-columns:repeat(6,minmax(0,1fr))}
+.pad{display:grid;grid-column:1/-1;grid-row:3;order:0;gap:6px;grid-template-columns:repeat(5,minmax(0,1fr))}
 .pad .pl,.pad .pr{display:contents}
 .pad .btn{min-height:64px;font-size:22px;border-radius:14px}
 .sheet:not([hidden]){display:flex;position:fixed;inset:0;z-index:20;background:#0009;align-items:flex-end}
@@ -200,7 +200,7 @@ body[data-mode=atelier] #goalbar .goal,body[data-guide] #goalbar .goal{display:n
 .pad{display:contents}
 .pad .pl,.pad .pr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;grid-row:2}
 .pad .pl{grid-column:1}
-.pad .pr{grid-column:3}
+.pad .pr{grid-column:3;grid-template-columns:repeat(2,minmax(0,1fr))}
 .pad .btn{min-height:52px}
 #toast.show{top:calc(env(safe-area-inset-top,0px) + 10px);bottom:auto;left:30%;right:30%}
 .side .pbtns .btn{min-height:38px;padding:4px 8px}
@@ -434,7 +434,7 @@ nav button[aria-current=true],.chips button[aria-current=true]{background:var(--
     <div class="qacts" id="qacts"><button class="btn" id="qUndo">↶ Annuler</button><button class="btn" id="qReset">⟲ Refaire</button><button class="btn" id="qExplain">? Explique</button><button class="btn pri" id="qNext">Suivant ▶</button></div>
     <div class="pad" id="tpad">
       <div class="pl"><button class="btn" data-k="left" aria-label="Gauche">◀</button><button class="btn" data-k="right" aria-label="Droite">▶</button><button class="btn" data-k="down" aria-label="Descendre">▼</button></div>
-      <div class="pr"><button class="btn" data-k="ccw" aria-label="Tourner anti-horaire">↺</button><button class="btn" data-k="cw" aria-label="Tourner horaire">↻</button><button class="btn" data-k="place" aria-label="Poser">⤓</button></div>
+      <div class="pr"><button class="btn" data-k="ccw" aria-label="Tourner anti-horaire">↺</button><button class="btn" data-k="cw" aria-label="Tourner horaire">↻</button></div>
     </div>
   </main>
   <aside>
@@ -459,7 +459,6 @@ nav button[aria-current=true],.chips button[aria-current=true]{background:var(--
         <tr><td>X / <b class="gk" data-k="ccw"></b></td><td>Tourner anti-horaire</td></tr>
         <tr><td>C / <b class="gk" data-k="cw"></b></td><td>Tourner horaire</td></tr>
         <tr><td>▼</td><td>Descendre plus vite</td></tr>
-        <tr><td>▲</td><td>Poser d'un coup (entraînement)</td></tr>
         <tr><td>Espace / <b class="gk" data-k="pause"></b></td><td>Pause, plateau visible</td></tr>
         <tr><td>− / <b class="gk" data-k="slower"></b></td><td>Ralentir</td></tr>
         <tr><td>+ / <b class="gk" data-k="faster"></b></td><td>Accélérer</td></tr>
@@ -1191,7 +1190,7 @@ function undo() {
   const cur = snap(); const h = JSON.parse(S.hist.pop());
   (S.redo = S.redo || []).push(cur); restore(h); say('Coup annulé.');
 }
-function act(k) {
+function act(k, auto) {
   if (!$('home').hidden) return;
   if (S.guide) { if (k === 'left') guideStep(-1); else if (['right', 'cw', 'ccw', 'place', 'down'].includes(k)) guideStep(1); return; }
   if (S.paused) { if (k === 'left') stepFrame(-1); if (k === 'right') stepFrame(1); return; }
@@ -1202,7 +1201,7 @@ function act(k) {
   else if (k === 'cw') q = E.tryRotate(b, p, 1);
   else if (k === 'ccw') q = E.tryRotate(b, p, -1);
   else if (k === 'down') { q = E.tryDown(b, p); if (!q) { lock(); return; } S.score += 1; }
-  else if (k === 'place') { lock(); return; }
+  else if (k === 'place') { if (auto) lock(); return; } // pas de pose instantanée pour le joueur, comme dans le jeu officiel (seulement ▼)
   if (q && (k === 'cw' || k === 'ccw')) S.rotT = S.popAnim;
   if (q) { if (q.qt && !p.qt) say('Bloquée des deux côtés : appuie encore pour le demi-tour rapide.'); S.piece = q; S.lockT = 0; }
 }
@@ -1692,7 +1691,7 @@ function runMacro(dt) {
   if (m.wait) { if (S.phase === 'control') S.macro.shift(); return; }
   if (S.phase !== 'control' || !S.piece) return;
   if (m.move !== undefined) { if (S.piece.x === m.move) { S.macro.shift(); return; } act(S.piece.x < m.move ? 'right' : 'left'); return; }
-  S.macro.shift(); act(m.k);
+  S.macro.shift(); act(m.k, true);
 }
 function hint() {
   if (S.mode === 'libre') return;
@@ -2243,7 +2242,7 @@ document.querySelectorAll('#tpad button').forEach(b => {
    Sur une 8BitDo (disposition Nintendo) : B tourne à gauche, A à droite, comme dans le jeu sur Switch. */
 const PAD_DPAD = { 14: 'left', 15: 'right', 13: 'down', 12: 'place' };
 const PAD_DEF = { 0: 'ccw', 1: 'cw', 2: 'hint', 3: 'why', 4: 'slower', 5: 'faster', 6: 'undo', 7: 'redo', 8: 'reset', 9: 'pause', 10: 'read', 11: 'read', 16: 'home' };
-const ACTIONS = [['ccw', 'Tourner anti-horaire'], ['cw', 'Tourner horaire'], ['place', 'Poser d’un coup'], ['down', 'Descendre'], ['hint', 'Aide visuelle (Voir)'], ['why', 'Pourquoi ? / Explique-moi'], ['read', 'Lire la chaîne'],
+const ACTIONS = [['ccw', 'Tourner anti-horaire'], ['cw', 'Tourner horaire'], ['down', 'Descendre'], ['hint', 'Aide visuelle (Voir)'], ['why', 'Pourquoi ? / Explique-moi'], ['read', 'Lire la chaîne'],
   ['undo', 'Annuler le coup'], ['redo', 'Refaire le coup'], ['reset', 'Recommencer'], ['pause', 'Pause'], ['slower', 'Ralentir'], ['faster', 'Accélérer'], ['prev', 'Exercice précédent'], ['next', 'Exercice suivant'], ['home', 'Accueil']];
 let PADUSER = {}; try { PADUSER = JSON.parse(localStorage.getItem('puyodojo.padmap') || 'null') || { ...PAD_DEF }; } catch (e) { PADUSER = { ...PAD_DEF }; }
 let PADMAP = {};

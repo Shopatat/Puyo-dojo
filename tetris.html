@@ -376,7 +376,7 @@ const $ = id => document.getElementById(id);
 const COL = { I: '#4fe0b5', O: '#ffcf3f', T: '#ff5fa8', S: '#8ee04f', Z: '#ff6b5b', J: '#8a6bff', L: '#ffa24a', X: '#8c97b8' };
 const LSK = 'blocsdojo.';
 const store = { get(k, d) { try { const v = localStorage.getItem(LSK + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(LSK + k, JSON.stringify(v)); } catch (e) {} } };
-const LOCK_FIGE = 1500, CLEAR_MS = 380; // délai de pose en « Figé », durée de l'effacement des lignes
+const LOCK_MS = 500, CLEAR_MS = 300; // délai de pose au sol (remis à zéro à chaque geste, 15 fois max), durée de l'effacement des lignes
 const SPEEDS = [{ g: 0, n: 'Figé' }, { g: 0.25, n: 'Très lent' }, { g: 0.5, n: 'Lent' }, { g: 1, n: 'Normal −' }, { g: 2, n: 'Normal' }, { g: 5, n: 'Rapide' }, { g: 20, n: 'Très rapide' }];
 const LEVEL = ['Débutant', 'Intermédiaire', 'Avancé'];
 let done = new Set(store.get('done', []));
@@ -536,7 +536,7 @@ function checkGoal() {
       done.add(L.id); store.set('done', [...done]);
       S.result = 'ok';
       const nx = S.li + 1 < BLOC_LESSONS.length;
-      setTimeout(() => showBan('Réussi !', `<p>${md(L.end)}</p>`, [['Rejouer', setup], ...(nx ? [['Leçon suivante ▶', () => goLesson(1), 1]] : [['Accueil', openHome, 1]])]), 700);
+      setTimeout(() => showBan('Réussi !', `<p>${md(L.end)}</p>`, [['Rejouer', setup], ...(nx ? [['Leçon suivante ▶', () => goLesson(1), 1]] : [['Accueil', openHome, 1]])]), 350);
       return true;
     }
   }
@@ -544,11 +544,11 @@ function checkGoal() {
     const e = S.events[S.events.length - 1], want = S.drillInfo.best;
     const good = e.spin === 'full' && e.n >= want.n;
     S.drillStreak = good ? (S.drillStreak || 0) + 1 : 0;
-    setTimeout(() => showBan(good ? 'Trouvé !' : (e.spin ? 'Presque' : 'Raté'), good ? `<p>${e.name} ! Série : <b>${S.drillStreak}</b>.</p>` : `<p>Il y avait un <b>${want.name}</b>. ${e.spin ? 'Tu as fait un ' + e.name + '.' : 'Ta pose n\'était pas un T-spin.'} Annule et regarde avec « Montre-moi » ou le Radar.</p>`, [['Annuler', undo], ['Suivant ▶', setup, 1]]), 500);
+    setTimeout(() => showBan(good ? 'Trouvé !' : (e.spin ? 'Presque' : 'Raté'), good ? `<p>${e.name} ! Série : <b>${S.drillStreak}</b>.</p>` : `<p>Il y avait un <b>${want.name}</b>. ${e.spin ? 'Tu as fait un ' + e.name + '.' : 'Ta pose n\'était pas un T-spin.'} Annule et regarde avec « Montre-moi » ou le Radar.</p>`, [['Annuler', undo], ['Suivant ▶', setup, 1]]), 300);
     S.cur = null; return true;
   }
   if (S.mode === 'ojama' && !S.board.some(r => r.includes('X'))) {
-    setTimeout(() => showBan('Tout creusé !', `<p>Toutes les lignes grises sont effacées en ${S.hist.length} pièces.</p>`, [['Encore', setup, 1], ['Accueil', openHome]]), 500);
+    setTimeout(() => showBan('Tout creusé !', `<p>Toutes les lignes grises sont effacées en ${S.hist.length} pièces.</p>`, [['Encore', setup, 1], ['Accueil', openHome]]), 300);
     S.cur = null; return true;
   }
   return false;
@@ -713,9 +713,9 @@ function loop(t) {
         S.lockT = 0;
         if (gg > 0) { S.fallT += dt * gg / 1000; while (S.fallT >= 1) { S.fallT--; const p = E.move(S.board, S.cur, 0, -1); if (!p) break; S.cur = p; } }
       } else {
-        // posée au fond : elle se verrouille seule après un court délai, comme en vraie partie (en « Figé » aussi)
+        // posée au fond : elle se verrouille seule après 0,5 s sans geste, comme en vraie partie (à toutes les vitesses)
         S.fallT = 0; S.lockT += dt;
-        if (S.lockT >= (g > 0 ? Math.max(500, 1000 / g) : LOCK_FIGE)) lockPiece();
+        if (S.lockT >= LOCK_MS) lockPiece();
       }
     }
   }
@@ -1007,7 +1007,7 @@ function openSettings() {
   const sp = SPEEDS.map((s, i) => `<option value="${i}"${i === S.spd ? ' selected' : ''}>${s.n}${s.g ? ` (${s.g} case${s.g > 1 ? 's' : ''}/s)` : ' : la pièce attend'}</option>`).join('');
   $('setB').innerHTML = `
   <label>Vitesse de chute <select id="oSpd">${sp}</select></label>
-  <p class="en">« Figé » : la pièce ne tombe pas toute seule. Une fois au fond, elle se pose seule au bout d'1,5 s sans toucher, ou tout de suite avec « lâcher ».</p>
+  <p class="en">« Figé » : la pièce ne tombe pas toute seule. Une fois au fond, elle se pose seule au bout d'une demi-seconde sans geste (chaque rotation ou déplacement relance ce délai), ou tout de suite avec « lâcher ».</p>
   <label>Coins du T affichés <input type="checkbox" id="oCor"${S.corners ? ' checked' : ''}></label>
   <label>Conseil en fantôme rose <input type="checkbox" id="oSee"${S.see ? ' checked' : ''}></label>
   <label>Radar T (tous les T-spins possibles) <input type="checkbox" id="oRad"${S.radar ? ' checked' : ''}></label>
