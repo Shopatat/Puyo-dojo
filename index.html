@@ -641,17 +641,35 @@ function rng(seed) { let s = (seed >>> 0) || 1; return () => (s = s * 16807 % 21
 
 // Tirage officiel (règle Tsu) : 256 Puyos = 128 paires, 64 de chaque couleur, mélangés.
 // Les 2 premières paires n'utilisent que 3 couleurs. Après 128 paires, la série recommence.
+// Tirage officiel des paires (algorithme de Puyo Puyo!! 20th, repris dans Champions et Puyo Puyo Tetris 1-2) :
+// graine 16 bits (65 536 parties possibles), générateur LCG 0x5D588B65 / 0x269EC3,
+// 4 couleurs tirées au hasard parmi les 5 (rouge, vert, bleu, jaune, violet),
+// réserves de 256 puyos (128 paires, 64 puyos par couleur en 4 couleurs) mélangées en 3 passes
+// d'échanges entre rangées voisines (16, 32 puis 64 cases), les 2 premières paires en 3 couleurs.
+// La partie reboucle sur les mêmes 128 paires. Source : puyonexus « Puyo Puyo!! 20th Anniversary/Upcoming Pair Randomizer ».
+function officialPool(seed, colors = 4) {
+  let s = seed >>> 0;
+  const next = () => { s = (Math.imul(s, 0x5D588B65) + 0x269EC3) >>> 0; return s >>> 16; };
+  const idx = m => (next() * m) >>> 16;
+  const left = [1, 2, 3, 4, 5], cmap = [];
+  for (let m = 5; m >= 1; m--) cmap.push(left.splice(idx(m), 1)[0]);
+  const pools = [3, 4, 5].map(n => {
+    const a = []; for (let i = 0; i < 256; i++) a.push(i % n);
+    for (const L of [16, 32, 64]) { const rows = 256 / L;
+      for (let k = 0; k < rows - 1; k++) for (let t = 0; t < L / 2; t++) { const u = k * L + idx(L), d = (k + 1) * L + idx(L); const x = a[u]; a[u] = a[d]; a[d] = x; } }
+    return a;
+  });
+  for (let i = 0; i < 4; i++) { pools[1][i] = pools[0][i]; pools[2][i] = pools[0][i]; }
+  return pools[Math.min(5, Math.max(3, colors)) - 3].map(v => cmap[v]);
+}
 function makeDeck(R, colors = 4) {
-  const pool = n => { const a = []; for (let i = 0; i < 256; i++) a.push(1 + (i % n)); for (let i = 255; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const d = pool(colors), p3 = pool(3);
-  for (let i = 0; i < 4; i++) d[i] = p3[i];
-  const pm = [1, 2, 3, 4, 5].slice(0, Math.max(colors, 3)); for (let i = pm.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [pm[i], pm[j]] = [pm[j], pm[i]]; }
-  for (let i = 0; i < 256; i++) d[i] = pm[d[i] - 1];
+  const seed = Math.floor(R() * 65536) & 0xffff, d = officialPool(seed, colors);
   const pairs = []; for (let i = 0; i < 256; i += 2) pairs.push({ a: d[i], b: d[i + 1] });
+  pairs.seed = seed; pairs.colors = [...new Set(d)].sort();
   return pairs;
 }
 const PuyoEngine = { W, H, VIS, GARB, CH, OFF, TARGET, emptyBoard, cloneBoard, parseBoard, pairOf, spawn, fits, pieceCells,
-  tryMove, tryDown, tryRotate, hardPlace, landing, gravity, findGroups, resolve, isDead, countGarbage, isEmpty, placeAt, rng, makeDeck };
+  tryMove, tryDown, tryRotate, hardPlace, landing, gravity, findGroups, resolve, isDead, countGarbage, isEmpty, placeAt, rng, makeDeck, officialPool };
 if (typeof module !== 'undefined') module.exports = PuyoEngine;
 
 // Leçons. Plateaux écrits de haut en bas (dernière chaîne = ligne 1). Paires : "AB" = pivot A (en bas), satellite B (en haut).
@@ -1095,7 +1113,8 @@ const S = { ghostOn: GH, cgoal: CG, squash: {}, danger: false, parts: [], mode:'
 function lesson() { return LESSONS[S.li]; }
 function pattern() { return S.pi < 0 && S.dynPat ? S.dynPat : PATTERNS[Math.max(0, S.pi)] || PATTERNS[0]; }
 // tirage officiel : 128 paires équilibrées (64 Puyos de chaque couleur), puis on recommence
-function randPair() { if (!S.deck || S.di >= S.deck.length) { S.deck = E.makeDeck(S.rand); S.di = 0; } const p = S.deck[S.di++]; return { a: p.a, b: p.b }; }
+// comme dans le jeu : une seule suite de 128 paires par partie, qui reboucle
+function randPair() { if (!S.deck) { S.deck = E.makeDeck(S.rand); S.di = 0; } const p = S.deck[S.di++ % S.deck.length]; return { a: p.a, b: p.b }; }
 function ensureQueue() { if (S.mode !== 'lecon') while (S.queue.length < S.qi + 3) S.queue.push(randPair()); }
 
 function setup() {
@@ -1355,7 +1374,7 @@ function drawRateFx() {
 }
 
 /* ---------- coach : pourquoi ici et pas là ---------- */
-const CNAME = { 1: 'rouge', 2: 'vert', 3: 'bleu', 4: 'jaune' };
+const CNAME = { 1: 'rouge', 2: 'vert', 3: 'bleu', 4: 'jaune', 5: 'violet' };
 let coachKey = '';
 function deLetter(t, m) { return String(t || '').replace(/\b([A-E])\b/g, (_, l) => m[l] ? CNAME[m[l]] : 'cette couleur').replace(/★/g, '★'); }
 function judge(board, p) {
@@ -2388,7 +2407,7 @@ function navClick(e) {
 }
 $('nav').addEventListener('click', navClick); $('chips').addEventListener('click', navClick);
 // palette de l'éditeur (mode libre)
-$('pal').innerHTML = [1, 2, 3, 4, 9, 0].map(v => `<button data-v="${v}" aria-pressed="false" aria-label="${v ? 'Couleur' : 'Gomme'}" style="background:${v ? COL[v] : 'repeating-linear-gradient(45deg,#ccc 0 5px,#fff 5px 10px)'}"></button>`).join('');
+$('pal').innerHTML = [1, 2, 3, 4, 5, 9, 0].map(v => `<button data-v="${v}" aria-pressed="false" aria-label="${v ? 'Couleur' : 'Gomme'}" style="background:${v ? COL[v] : 'repeating-linear-gradient(45deg,#ccc 0 5px,#fff 5px 10px)'}"></button>`).join('');
 $('pal').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const v = +b.dataset.v;
   S.edit = S.edit === (v || -1) ? 0 : (v || -1);
