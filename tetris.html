@@ -51,7 +51,7 @@ main{display:grid;grid-template-columns:58px auto 64px;gap:8px;padding:12px 10px
 .tag{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);background:var(--sun);color:var(--navy);border:3px solid #fff;border-radius:12px;padding:4px 14px;font:800 20px "Baloo 2";pointer-events:none;box-shadow:0 4px 0 rgba(20,28,107,.45)}
 #fx{position:absolute;left:0;right:0;top:20%;text-align:center;pointer-events:none;font:800 24px/1.05 "Baloo 2";color:#fff;text-shadow:0 3px 0 var(--navy),2px 0 0 var(--navy),-2px 0 0 var(--navy),0 -2px 0 var(--navy);opacity:0;transition:opacity .2s}
 #fx.show{opacity:1}
-/* annonce du coup (T-spin, Tetris…) : en petit sous la vitesse, 2 s */
+/* annonce du coup (T-spin, Tetris…) : en petit sous la vitesse, 1,5 s */
 #fxs{font:800 14px/1.1 "Baloo 2";color:#fff;text-shadow:0 2px 0 var(--navy),1px 0 0 var(--navy),-1px 0 0 var(--navy),0 -1px 0 var(--navy);opacity:0;transition:opacity .25s;overflow-wrap:anywhere;padding:0 2px}
 #fxs.show{opacity:1;animation:fxpop .4s cubic-bezier(.2,1.6,.4,1)}#fxs.spin b{color:var(--sun)}#fxs small{display:block;font-size:11px;color:var(--sun);margin-top:2px}#fxs.spin small{color:#fff}
 @keyframes fxpop{0%{transform:scale(.5)}100%{transform:scale(1)}}#fx small{display:block;font-size:15px;color:var(--sun)}
@@ -887,7 +887,7 @@ function showFx(r) {
   const f = $('fxs');
   f.innerHTML = `<b>${r.pc ? 'PERFECT CLEAR !' : r.name || ''}</b>${r.b2bBonus ? '<small>Back-to-Back +1</small>' : ''}${r.combo > 0 ? `<small>Combo ${r.combo}</small>` : ''}${r.att ? `<small>+${r.att} ligne${r.att > 1 ? 's' : ''} envoyée${r.att > 1 ? 's' : ''}</small>` : ''}`;
   f.classList.toggle('spin', !!r.spin); f.classList.remove('show'); void f.offsetWidth;
-  f.classList.add('show'); clearTimeout(fxsT); fxsT = setTimeout(() => f.classList.remove('show'), 2000);
+  f.classList.add('show'); clearTimeout(fxsT); fxsT = setTimeout(() => f.classList.remove('show'), 1500);
   renderInfo();
 }
 function showBan(t, body, btns) {
