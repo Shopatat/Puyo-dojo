@@ -59,6 +59,10 @@ nav .done .dot{background:var(--ok);border-color:var(--ok);color:#fff}
 .banner h2{font-size:30px}
 .banner p{margin:4px 0 12px;font-size:15px}
 .banner.show{display:block}
+/* manette : élément choisi dans les menus */
+.padfocus{outline:4px solid var(--sun,#ffd23f)!important;outline-offset:2px;box-shadow:0 0 0 7px rgba(20,28,107,.55)!important}
+.banner.auto #banB{position:relative;overflow:hidden}.banner.auto #banB::after{content:'';position:absolute;left:0;right:0;bottom:0;height:4px;background:currentColor;opacity:.45;transform-origin:left;animation:autoBar var(--auto,2200ms) linear forwards}
+@keyframes autoBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .pausetag{position:absolute;top:10px;left:10px;background:var(--acc);color:#fff;font-weight:800;border-radius:8px;padding:2px 10px;font-size:14px;display:none}
 .pausetag.show{display:block}
 .side{display:flex;flex-direction:column;gap:14px;width:170px}
@@ -1170,8 +1174,15 @@ function renderPanel() {
 }
 let toastT = 0;
 function say(t) { $('msg').textContent = t; if (PH.matches && t && $('shLesson').hidden && !LS.matches) { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2600); } }
-function showBanner(t, p, b) { $('banT').textContent = t; $('banP').textContent = p; $('banB').textContent = b; $('ban').classList.add('show'); }
-function hideBanner() { $('ban').classList.remove('show'); }
+// auto : passe tout seul à la suite (leçon réussie), le bouton reste pour aller plus vite
+let banAuto = 0;
+function showBanner(t, p, b, auto) {
+  $('banT').textContent = t; $('banP').textContent = p; $('banB').textContent = b; $('ban').classList.add('show');
+  clearTimeout(banAuto); $('ban').classList.toggle('auto', !!auto);
+  if (auto) { $('banB').style.setProperty('--auto', AUTO_MS + 'ms'); banAuto = setTimeout(() => { if ($('ban').classList.contains('show')) $('banB').click(); }, AUTO_MS); }
+}
+const AUTO_MS = 2200;
+function hideBanner() { clearTimeout(banAuto); $('ban').classList.remove('show'); }
 
 /* ---------- actions ---------- */
 function snap() { return JSON.stringify({ b: S.board, qi: S.qi, score: S.score, sent: S.sent, rest: S.rest, flags: S.flags, map: S.map, q: S.queue }); }
@@ -1256,8 +1267,8 @@ function evaluate(dead) {
     if (dead) { fail('Perdu : la croix est occupée.'); return; }
     if (ok && S.status !== 'ok') { S.status = 'ok'; done.add(lesson().id); save(); renderNav(); renderPanel(); const Sc = lesson().schema && schemaOf(lesson());
       if (Sc) { const i = Sc.series.findIndex(o => o.id === lesson().id), nx = Sc.series[i + 1];
-        showBanner('Réussi !', `${S.flags.maxChain} maillons. Niveau ${i + 1} sur ${Sc.series.length} de « ${Sc.name} ».` + (nx ? ` Suivant : ${nx.n} maillons, la même forme avec une marche de plus.` : ' Série terminée : place au défi avec des paires au hasard !'), nx ? `${nx.n} maillons ▶` : 'Défi ▶'); return; }
-      showBanner('Réussi !', S.flags.maxChain > 1 ? `${S.flags.maxChain} maillons.` : 'Objectif atteint.', S.li < NL() - 1 ? 'Leçon suivante' : 'Vers l\'atelier'); return; }
+        showBanner('Réussi !', `${S.flags.maxChain} maillons. Niveau ${i + 1} sur ${Sc.series.length} de « ${Sc.name} ».` + (nx ? ` Suivant : ${nx.n} maillons, la même forme avec une marche de plus.` : ' Série terminée : place au défi avec des paires au hasard !'), nx ? `${nx.n} maillons ▶` : 'Défi ▶', 1); return; }
+      showBanner('Réussi !', S.flags.maxChain > 1 ? `${S.flags.maxChain} maillons.` : 'Objectif atteint.', S.li < NL() - 1 ? 'Leçon suivante' : 'Vers l\'atelier', 1); return; }
     if (!ok && S.qi >= S.queue.length) fail(g.type === 'chain' && f.maxChain ? `Chaîne de ${f.maxChain} seulement.` : 'Plus de paires.');
   } else {
     if (dead) { fail('Perdu : la croix est occupée.'); return; }
@@ -2182,10 +2193,25 @@ function overlayNav(k, on) {
   if (!on) return true;
   const items = [...ov.querySelectorAll('button:not([disabled]),a.btn,select,summary')].filter(e => e.offsetParent !== null && !e.closest('[hidden]'));
   if (!items.length) return true;
-  let i = items.indexOf(document.activeElement);
-  if (k === 'down' || k === 'right') i = Math.min(items.length - 1, i + 1);
-  else if (k === 'place' || k === 'left') i = Math.max(0, i < 0 ? 0 : i - 1);
-  else if (k === 'cw' || k === 'banner') { if (i >= 0) items[i].click(); else items[0].focus(); return true; }
+  // la croix ou le stick passent au bouton voisin dans la direction (comme dans un jeu), A valide, B revient
+  const cur = items.find(e => e.classList.contains('padfocus')) || (items.includes(document.activeElement) ? document.activeElement : null);
+  const dir = { left: [-1, 0], right: [1, 0], down: [0, 1], place: [0, -1] }[k];
+  if (dir) {
+    if (!cur) { padFocus(ov.querySelector('.hcard.go,.btn.pri') && items.includes(ov.querySelector('.hcard.go,.btn.pri')) ? ov.querySelector('.hcard.go,.btn.pri') : items[0]); return true; }
+    if (cur.tagName === 'SELECT' && dir[0]) { const n = cur.selectedIndex + dir[0]; if (n >= 0 && n < cur.options.length) { cur.selectedIndex = n; cur.dispatchEvent(new Event('change', { bubbles: true })); cur.dispatchEvent(new Event('input', { bubbles: true })); } return true; }
+    const a = cur.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
+    let best = null, bs = Infinity;
+    for (const e of items) {
+      if (e === cur) continue;
+      const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const along = (x - ax) * dir[0] + (y - ay) * dir[1], across = Math.abs((x - ax) * dir[1]) + Math.abs((y - ay) * dir[0]);
+      if (along <= 4) continue;
+      const sc = along + across * 2.5; if (sc < bs) { bs = sc; best = e; }
+    }
+    if (best) padFocus(best);
+    return true;
+  }
+  if (k === 'cw' || k === 'banner') { if (cur) cur.click(); else padFocus(items[0]); return true; }
   else if (k === 'ccw' || k === 'home') {
     if (ov.id === 'home') { if (S.started) closeHome(); }
     else if (ov.id === 'schemas') { const back = ov.querySelector('[data-sx]'); if (back) back.click(); }
@@ -2194,9 +2220,13 @@ function overlayNav(k, on) {
     return true;
   } else if (k === 'pause') { if (ov.id === 'home' && S.started) closeHome(); return true; }
   else return true;
-  if (i < 0) i = 0; items[i].focus({ preventScroll: false }); items[i].scrollIntoView({ block: 'nearest' });
   return true;
 }
+function padFocus(el) {
+  document.querySelectorAll('.padfocus').forEach(e => e.classList.remove('padfocus'));
+  el.classList.add('padfocus'); try { el.focus({ preventScroll: true }); } catch (e) {} el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+addEventListener('pointerdown', () => document.querySelectorAll('.padfocus').forEach(e => e.classList.remove('padfocus')), true);
 function press(k, on) {
   if (padSrc && overlayNav(k, on)) return;
   if (['left', 'right', 'down'].includes(k)) {
