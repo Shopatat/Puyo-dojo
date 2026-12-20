@@ -360,6 +360,11 @@ nav button[aria-current=true],.chips button[aria-current=true]{background:var(--
 .lexh{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.lexh b{font-size:16px}
 .lexen{font-weight:900;font-size:13px;background:#f1ebff;color:#5b2fd6;border-radius:6px;padding:0 6px}.lexjp{font-weight:800;font-size:13px;background:#ffe9f3;color:#c2369b;border-radius:6px;padding:0 6px}
 
+#review:not([hidden]){position:fixed;inset:0;z-index:33;overflow:auto;display:block;background:linear-gradient(160deg,#2346e8 0%,#5b2fd6 55%,#c2369b 100%);padding:calc(env(safe-area-inset-top,0px) + 16px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 24px) max(16px,env(safe-area-inset-left,0px));color:#fff}
+.hcard.rvc{display:flex;flex-direction:row;gap:12px;align-items:flex-start;margin-bottom:10px}.rvc canvas{flex:none;border-radius:6px;border:2px solid #9fd8ff}.rvc h2{font-size:16px}.rvc p{margin:4px 0;font-size:14px}.rvc.ok{opacity:.8}.rvc.bad{box-shadow:0 0 0 3px #ff6b6b}.rvn{background:#141c6b;color:#ffd23f;border-radius:8px;padding:0 6px;font-size:13px}.rvw{color:#4a3a8a}
+.banner #banR{margin-left:6px}
+.blg{font-size:12px;font-weight:800;display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+#review button:focus-visible{outline:4px solid var(--sun,#ffd23f);outline-offset:2px}
 #schemas:not([hidden]){position:fixed;inset:0;z-index:31;overflow:auto;display:block;background:linear-gradient(160deg,#2346e8 0%,#5b2fd6 55%,#c2369b 100%);padding:calc(env(safe-area-inset-top,0px) + 16px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 24px) max(16px,env(safe-area-inset-left,0px));color:#fff}
 .schmini{display:flex;align-items:flex-end;gap:10px;margin-top:8px;font-weight:800;font-size:13px;color:#5b2fd6}
 .schmini canvas,.schgal canvas,#schBig{border-radius:8px;border:2px solid #9fd8ff;display:block}
@@ -433,7 +438,7 @@ nav button[aria-current=true],.chips button[aria-current=true]{background:var(--
       <canvas id="cv" aria-label="Plateau de jeu"></canvas>
       <div class="pausetag" id="ptag">Pause</div>
       <div class="spdflash" id="spdFlash"></div>
-      <div class="banner" id="ban"><h2 id="banT">Réussi !</h2><p id="banP"></p><button class="btn pri" id="banB">Suivant</button></div>
+      <div class="banner" id="ban"><h2 id="banT">Réussi !</h2><p id="banP"></p><button class="btn pri" id="banB">Suivant</button><button class="btn" id="banR" hidden>📋 Revue</button></div>
     </div></div>
     <div class="side">
       <div class="box"><div class="hud"><span class="spdtag" id="spdTag"></span><span class="ratetag" id="rateTag" hidden></span></div><h3>Suivantes</h3><canvas id="nx"></canvas></div>
@@ -491,6 +496,7 @@ nav button[aria-current=true],.chips button[aria-current=true]{background:var(--
 <div id="padtest" hidden><div class="ptin"><h2>Test manette</h2><p>Appuie sur des boutons de ta manette. Ce que l’appli reçoit s’affiche ici.</p><pre id="ptout">…</pre><button class="btn pri" id="ptClose">Fermer</button></div></div>
 <div id="home" hidden></div>
 <div id="schemas" hidden></div>
+<div id="review" hidden></div>
 <div id="parkHide" hidden></div>
 <div class="sheet" id="shMenu" hidden><div class="shin"><div class="shhead"><h2>Réglages</h2><button class="btn" data-close>Fermer</button></div><div id="shMenuBody"></div></div></div>
 <div class="sheet" id="shLesson" hidden><div class="shin"><div class="shhead"><h2>Leçon</h2><button class="btn pri" data-close>Jouer</button></div><div id="shLessonBody"></div></div></div>
@@ -1360,7 +1366,7 @@ function setup() {
   else { S.board = E.emptyBoard(); S.queue = []; S.deck = null; }
   S.g = {}; S.gLast = null; S.optHint = null;
   if (S.mode === 'atelier') S.patternChain = chainOf(pattern());
-  ensureQueue(); S.piece = S.queue[0] ? E.spawn(S.queue[0]) : null;
+  ensureQueue(); if (S.mode === 'build') buildSetup(); S.piece = S.queue[0] ? E.spawn(S.queue[0]) : null;
   $('log').textContent = "Le détail de chaque maillon s'affiche ici.";
   hideBanner(); renderPanel(); renderNav();
 }
@@ -1384,10 +1390,10 @@ function renderPanel() {
   const g = $('goal'); g.className = 'goal' + (S.status === 'ok' ? ' ok' : S.status === 'ko' ? ' ko' : '');
   $('pal').hidden = !(S.mode === 'libre' || (S.mode === 'guide' && S.gEdit));
   $('bSol').hidden = S.mode !== 'lecon'; $('bExplain').hidden = !(S.mode === 'lecon' && GUIDES[lesson().id]); $('bHint').hidden = S.mode === 'libre';
-  $('bNext').hidden = S.mode === 'libre' || S.mode === 'chantier' || S.mode === 'guide';
+  $('bNext').hidden = S.mode === 'libre' || S.mode === 'chantier' || S.mode === 'guide' || S.mode === 'build';
   $('qExplain').hidden = $('bExplain').hidden; $('qNext').hidden = S.status !== 'ok' || S.mode === 'libre' || S.mode === 'guide';
   $('qNext').textContent = S.mode === 'lecon' ? 'Suivant ▶' : 'Encore ▶';
-  $('pTitle').textContent = S.mode === 'lecon' ? (lesson().schema ? lesson().title : `${S.li + 1}. ${lesson().title}`) : S.mode === 'chantier' ? `Chantier : ${S.cgoal} maillons` : S.mode === 'atelier' ? `Atelier : ${pattern().title}` : S.mode === 'guide' ? 'Libre guidé' : 'Bac à sable';
+  $('pTitle').textContent = S.mode === 'lecon' ? (lesson().schema ? lesson().title : `${S.li + 1}. ${lesson().title}`) : S.mode === 'chantier' ? `Chantier : ${S.cgoal} maillons` : S.mode === 'atelier' ? `Atelier : ${pattern().title}` : S.mode === 'guide' ? 'Libre guidé' : S.mode === 'build' ? `Construire : ${bSchema().name}` : 'Bac à sable';
   if (S.mode === 'chantier') {
     $('lesson').innerHTML = `<div class="chap">Chantier · partie normale</div><h2>Monte une longue chaîne</h2><p>Les paires tombent comme dans une vraie partie : <b>tirage officiel</b>, 128 paires avec autant de Puyos de chaque couleur (les 2 premières n'ont que 3 couleurs). Tu vois les 2 paires suivantes.</p><p>Tout l'art est là : <b>ranger</b> ce qui ne sert pas encore, sans boucher ta chaîne, en attendant les couleurs dont tu as besoin.</p><p>Le chiffre <b>« prête »</b> sous Chaîne te dit combien de maillons partiraient si tu déclenchais maintenant. Le <b>Conseil</b> te propose un coup et t'explique pourquoi. La silhouette du coup conseillé est affichée sur le plateau (Cacher pour l'enlever), avec l'étoile du déclencheur.</p><div class="cgoal" id="cgoal">${[5, 7, 10, 12].map(n => `<button data-cg="${n}" aria-pressed="${S.cgoal === n}">${n} maillons</button>`).join('')}</div>`;
     $('goalT').textContent = `Déclenche une chaîne de ${S.cgoal} maillons ou plus`;
@@ -1399,6 +1405,8 @@ function renderPanel() {
     const P = pattern();
     $('lesson').innerHTML = `<div class="chap">Atelier de schémas</div><h2>${P.title}</h2><p>${P.dyn ? 'Tu as appris cette forme pas à pas. Maintenant, vas-y avec de <b>vraies paires au hasard</b>.' : 'La forme à construire est dessinée en pointillés.'} Les couleurs sont libres : dès que tu poses une couleur dans un groupe de la forme, ce groupe prend sa couleur.</p><p>Le <b>coup conseillé</b> s’affiche en fantôme sur le plateau (« Cacher » pour l’enlever), avec le pourquoi dans Conseil. En haut à gauche, <b>« Ici : n/10 »</b> note la place où tu es pendant que tu déplaces la paire : 1 = ça te gêne, 10 = parfait. Chaque coup posé reçoit sa note.</p><p>Une couleur qui ne rentre pas ? Range-la hors de la forme, loin de la case ★.</p><p>${P.tip}</p>`;
     $('goalT').textContent = 'Remplis le schéma puis pose le déclencheur (case qui clignote)';
+  } else if (S.mode === 'build') {
+    $('lesson').innerHTML = buildLessonHTML(); $('goalT').textContent = `Construis ${bSchema().short || bSchema().name} (${S.b ? S.b.n : ''} maillons), puis déclenche`; bOptKey = '';
   } else if (S.mode === 'guide') {
     $('lesson').innerHTML = `<div class="chap">Libre guidé · vers la plus longue chaîne</div><h2>Joue libre, le guide te montre le chemin</h2><p>Les paires tombent comme en vraie partie (tirage officiel). À chaque paire, le guide cherche <b>la plus longue chaîne que ton plateau peut encore devenir</b>, quel que soit ce qu’il y a dessus, et la dessine : les Puyos qui manquent en transparence, avec le <b>numéro de leur maillon</b>, et le déclencheur ★.</p><p>Il garde le même plan tant que tu le suis. Si une paire n’y rentre pas, il la range sans gêner, ou il change de plan et te dit pourquoi. Le panneau dit aussi <b>à quelle forme ressemble ta base</b> (escalier, GTR, sandwich…) et par où passera la chaîne (virage, 2e étage).</p><p>Tu choisis l’aide : <b>libre</b> (rien sur le plateau), <b>plan</b> (le plan seul, à toi de trouver les coups) ou <b>plan + coup</b> (le coup conseillé en silhouette et son pourquoi).</p><div class="gtools"><button class="btn" data-ga="lvl">Aide : ${['libre', 'plan', 'plan + coup'][S.gLevel]}</button><button class="btn" data-ga="surprise">🎲 Plateau surprise</button><button class="btn" data-ga="edit">✎ ${S.gEdit ? 'Fini' : 'Poser des Puyos'}</button><button class="btn" data-ga="clear">Vider</button></div><p class="pill">Record en mode guidé : <b>${GREC}</b> maillons</p>`;
     $('goalT').textContent = 'La plus longue chaîne possible';
@@ -1413,6 +1421,7 @@ function say(t) { $('msg').textContent = t; if (PH.matches && t && $('shLesson')
 // auto : passe tout seul à la suite (leçon réussie), le bouton reste pour aller plus vite
 let banAuto = 0;
 function showBanner(t, p, b, auto) {
+  $('banR').hidden = true;
   $('banT').textContent = t; $('banP').textContent = p; $('banB').textContent = b; $('ban').classList.add('show');
   clearTimeout(banAuto); $('ban').classList.toggle('auto', !!auto);
   if (auto) { $('banB').style.setProperty('--auto', AUTO_MS + 'ms'); banAuto = setTimeout(() => { if ($('ban').classList.contains('show')) $('banB').click(); }, AUTO_MS); }
@@ -1457,8 +1466,10 @@ function lock() {
   held.down = false;
   let rt = null; try { rt = rateOf(p); } catch (e) {}
   S.lastRt = rt;
-  if (rt != null) { const lc = E.landing(S.board, p); const top = lc.reduce((a, c) => c.y > a.y ? c : a, lc[0]); S.rateFx = { n: rt, t: S.popAnim, x: top.x, y: top.y }; S.rates.push(rt); }
+  if (rt != null && S.mode === 'build' && S.b && S.b.aid >= 2) S.rates.push(rt);
+  else if (rt != null) { const lc = E.landing(S.board, p); const top = lc.reduce((a, c) => c.y > a.y ? c : a, lc[0]); S.rateFx = { n: rt, t: S.popAnim, x: top.x, y: top.y }; S.rates.push(rt); }
   if (S.mode === 'guide') try { guideMark(p); } catch (e) {}
+  if (S.mode === 'build') try { buildMark(p); } catch (e) { console.error(e); }
   pushHist();
   const raw = E.cloneBoard(S.board);
   E.pieceCells(p).forEach(([x, y], i) => { if (y < E.H) raw[x][y] = i ? p.b : p.a; });
@@ -1493,8 +1504,9 @@ function finishMove() {
   const dead = E.isDead(S.board);
   if (S.mode === 'chantier' && !dead) chantierFeedback(res);
   if (S.mode === 'guide' && !dead) guideFeedback(res);
+  if (S.mode === 'build' && !dead) try { buildFeedback(res); } catch (e) { console.error(e); }
   evaluate(dead);
-  if (S.lastRt != null && S.status !== 'ok' && S.status !== 'ko') { const n = S.lastRt, av = S.rates.reduce((a, b) => a + b, 0) / S.rates.length;
+  if (S.lastRt != null && S.status !== 'ok' && S.status !== 'ko' && !(S.mode === 'build' && S.b && S.b.aid >= 2)) { const n = S.lastRt, av = S.rates.reduce((a, b) => a + b, 0) / S.rates.length;
     say(`Note ${n}/10 (${RATEL[n]}) · moyenne ${av.toFixed(1).replace('.', ',')} sur ${S.rates.length} coup${S.rates.length > 1 ? 's' : ''}. ${$('msg').textContent}`); S.lastRt = null; }
   if (S.phase === 'control' && S.status !== 'ko') S.piece = S.queue[S.qi] ? E.spawn(S.queue[S.qi]) : null;
 }
@@ -1515,7 +1527,7 @@ function evaluate(dead) {
       showBanner('Bravo !', `Forme construite et lancée : ${S.flags.maxChain} maillons.` + av, 'Encore'); }
   }
 }
-function fail(t) { S.status = 'ko'; S.piece = null; S.phase = 'over'; renderPanel(); showBanner('Raté', t + (S.mode === 'lecon' && GUIDES[lesson().id] ? ' Essaie « Explique-moi pas à pas » pour comprendre chaque coup.' : ' Tu peux annuler ou recommencer.'), 'Recommencer'); }
+function fail(t) { if (S.mode === 'build' && S.b) { const P = bPrefs(S.b.sc); P.streak = 0; bSave(); } S.status = 'ko'; S.piece = null; S.phase = 'over'; renderPanel(); showBanner('Raté', t + (S.mode === 'lecon' && GUIDES[lesson().id] ? ' Essaie « Explique-moi pas à pas » pour comprendre chaque coup.' : S.mode === 'build' ? ' La revue montre chaque pose.' : ' Tu peux annuler ou recommencer.'), 'Recommencer'); if (S.mode === 'build') $('banR').hidden = false; }
 function save() { try { localStorage.setItem('puyodojo.done', JSON.stringify([...done])); localStorage.setItem('puyodojo.li', String(S.li)); } catch (e) {} saveCloud(); }
 /* progression sur le compte (page Claude) ou dans l'appareil (appli installée) */
 let cloud = null, cloudT = 0, touched = false;
@@ -1587,14 +1599,15 @@ function patternHint() {
 const RATEL = ['', 'Handicapant', 'Mauvais', 'Gênant', 'Bof', 'Moyen', 'Correct', 'Bien', 'Très bien', 'Excellent', 'Parfait'];
 let rateCache = { k: '', list: null };
 function rateList() {
-  if (S.mode !== 'atelier' && S.mode !== 'chantier' && S.mode !== 'guide') return null;
+  if (S.mode !== 'atelier' && S.mode !== 'chantier' && S.mode !== 'guide' && S.mode !== 'build') return null;
   const pair = S.queue[S.qi]; if (!pair || S.status === 'ok') return null;
   const k = S.mode + S.qi + JSON.stringify(S.board); if (rateCache.k === k) return rateCache.list;
   let list;
   if (S.mode === 'guide') { const r = guideRes(); if (!r || !r.rates) return null; const seen = {}; list = [];
     r.rates.forEach(o => { const p = { x: o.x, y: 11, rot: o.rot, a: pair.a, b: pair.b, qt: false }; if (!E.fits(S.board, p)) return; const sig = landSig(S.board, p); if (seen[sig] && seen[sig].v >= o.v) return; if (seen[sig]) list.splice(list.indexOf(seen[sig]), 1); const it = { x: o.x, rot: o.rot, v: o.v, sig }; seen[sig] = it; list.push(it); });
     rateCache = { k, list }; return list; }
-  if (S.mode === 'atelier') list = patScores(S.board, pair);
+  if (S.mode === 'build') { list = buildRates(); if (!list) return null; }
+  else if (S.mode === 'atelier') list = patScores(S.board, pair);
   else { const A = chantierAdvice(); if (!A) return null; const seen = {}; list = [];
     A.list.forEach(o => { const p = { x: o.x, y: 11, rot: o.rot, a: pair.a, b: pair.b, qt: false }; if (!E.fits(S.board, p)) return; const sig = landSig(S.board, p); if (seen[sig]) return; seen[sig] = 1; list.push({ x: o.x, rot: o.rot, v: Math.max(o.v, -1e7), sig }); }); }
   rateCache = { k, list }; return list;
@@ -1609,9 +1622,9 @@ function rateOf(p) {
 let rateKey = '';
 function updateRate() {
   const el = $('rateTag'); if (!el) return;
-  const p = S.phase === 'control' ? S.piece : null, k = p ? [S.mode, S.qi, p.x, p.y, p.rot].join() : 'none' + S.mode;
+  const p = S.phase === 'control' ? S.piece : null, k = (p ? [S.mode, S.qi, p.x, p.y, p.rot].join() : 'none' + S.mode) + (S.b ? S.b.aid : '');
   if (k === rateKey) return; rateKey = k;
-  const n = p ? rateOf(p) : null;
+  const n = p && !(S.mode === 'build' && S.b && S.b.aid >= 2) ? rateOf(p) : null;
   if (n == null) { el.hidden = true; return; }
   el.hidden = false; el.className = 'ratetag ' + (n >= 10 ? 'rTop' : n >= 7 ? 'rGood' : n >= 4 ? 'rMid' : 'rBad');
   el.innerHTML = `Ici : <b>${n}/10</b> <span>${RATEL[n]}</span>`;
@@ -1904,6 +1917,7 @@ function optList() {
 function renderOpts() {
   const el = $('opts'); if (!el) return;
   if (S.mode === 'guide') { renderGuidePanel(); return; }
+  if (S.mode === 'build') { renderBuildPanel(); return; }
   // pendant la chute et les éclatements, on garde le panneau tel quel (sinon le texte de la leçon clignote à sa place)
   if (!S.guide && S.mode !== 'libre' && S.status !== 'ok' && (S.phase === 'anim' || !S.piece) && !el.hidden) { el.classList.add('wait'); return; }
   el.classList.remove('wait');
@@ -1949,6 +1963,7 @@ function runMacro(dt) {
 }
 function hint() {
   if (S.mode === 'libre') return;
+  if (S.mode === 'build') { buildHint(); return; }
   if (S.mode === 'chantier' || S.mode === 'guide') { S.ghostOn = !S.ghostOn; try { localStorage.setItem('puyodojo.ghost', S.ghostOn ? '1' : '0'); } catch (e) {} S.hint = null; tipKey = ''; say(S.ghostOn ? 'Silhouette du coup conseillé et étoile du déclencheur affichées.' : 'Aide visuelle cachée.'); return; }
   S.ghostOn = !S.ghostOn; try { localStorage.setItem('puyodojo.ghost', S.ghostOn ? '1' : '0'); } catch (e) {} S.hint = null; tipKey = '';
   say(S.ghostOn ? 'Silhouette affichée : elle montre où poser chaque paire.' : 'Silhouette cachée : à toi de trouver.');
@@ -1977,6 +1992,10 @@ function updateTip() {
     if (S.gLevel >= 1 && r && r.plan && key.startsWith('g2')) txt = T ? T.tip : txt;
     S.hint = S.ghostOn && S.gLevel >= 2 && r && r.move && S.piece ? { x: r.move.x, y: 11, rot: r.move.rot, a: S.piece.a, b: S.piece.b, qt: false } : null;
   }
+  else if (S.mode === 'build') {
+    if (S.phase !== 'control') return;
+    const B = buildTip(); key = B.key; txt = B.txt; see = B.see; why = B.why; und = B.und; cur = B.cur; S.hint = B.hint;
+  }
   else if (S.mode === 'chantier') {
     if (S.phase !== 'control') return;
     const A = chantierAdvice();
@@ -2001,7 +2020,7 @@ function updateTip() {
     else { cur = P[S.qi]; key = 'p' + S.qi; txt = `Coup ${S.qi + 1}/${P.length} : ${cur.text}`; see = true; why = true; }
   }
   if (S.ghostOn && S.phase === 'control' && S.piece) {
-    if (S.mode === 'chantier' || S.mode === 'atelier' || S.mode === 'guide') {}
+    if (S.mode === 'chantier' || S.mode === 'atelier' || S.mode === 'guide' || S.mode === 'build') {}
     else if (cur) S.hint = Object.assign({}, cur.ghost, { a: S.piece.a, b: S.piece.b });
     else if (S.mode === 'lecon' && !cur) S.hint = null;
   }
@@ -2493,7 +2512,7 @@ function drawBoard(b, popSet, flash) {
   }
   for (let k = 0; k < 4; k++) items.forEach(([px, py, v, a, l, o]) => blobPass(cx, px, py, C, v, a, l, k, o));
 }
-function draw() { drawMain(); if (!S.guide) drawParts(); }
+function draw() { drawMain(); if (!S.guide) { try { drawBuildTags(); } catch (e) { console.error(e); } drawParts(); } }
 function drawMain() {
   const w = C * 6, h = OY + C * 12;
   cx.clearRect(0, 0, w, h + 2);
@@ -2507,6 +2526,7 @@ function drawMain() {
   cx.strokeStyle = '#e8343a'; cx.lineCap = 'round'; cx.lineWidth = C * 0.16; cx.beginPath(); cx.moveTo(kx - k, ky - k); cx.lineTo(kx + k, ky + k); cx.moveTo(kx + k, ky - k); cx.lineTo(kx - k, ky + k); cx.stroke();
   // schéma de l'atelier
   if (S.mode === 'atelier') drawPattern();
+  if (S.mode === 'build') try { drawBuild(); } catch (e) { console.error(e); }
   drawRateFx();
   // plateau ou animation
   if (S.guide) { drawGuide(); return; }
@@ -2856,6 +2876,7 @@ $('bPause').onclick = () => setPause(!S.paused);
 $('stPrev').onclick = () => stepFrame(-1); $('stNext').onclick = () => stepFrame(1);
 $('bUndo').onclick = undo; $('bReset').onclick = setup; $('bHint').onclick = hint; $('bSol').onclick = playSolution;
 $('bNext').onclick = () => { if (S.mode === 'atelier') setup(); else goLesson(1); };
+$('banR').onclick = () => { hideBanner(); openReview(); };
 $('banB').onclick = () => { hideBanner(); if (S.status === 'ok') { if (S.mode === 'lecon') { if (schemaNext()) return; if (S.li < NL() - 1) goLesson(1); else setMode('atelier'); } else setup(); } else setup(); };
 function goLesson(d) {
   touched = true;
@@ -2866,7 +2887,7 @@ function goLesson(d) {
 }
 function setMode(m) {
   if (m !== 'guide') S.gEdit = false; S.edit = 0;
-  S.mode = m; S.grav = m === 'libre'; $('grav').checked = S.grav; S.adv = null; S.advKey = '';
+  S.mode = m; S.grav = m === 'libre' || m === 'build'; $('grav').checked = S.grav; S.adv = null; S.advKey = '';
   setup(); say(''); introSheet();
 }
 function chainOf(P) { return P.chain || { escalier: 3, sandwich: 2, gtr: 4, escalier4: 4, escalier6: 6 }[P.id] || 2; }
@@ -3028,7 +3049,8 @@ function openSchemas(id) {
     <div class="schbig"><div class="film"><canvas id="schBig"></canvas><div class="filmc"><button class="btn" id="filmP" data-film="-1">◀</button><span id="filmN"></span><button class="btn pri" id="filmX" data-film="1">▶</button></div></div><div><p id="schCap"></p>
     <button class="hcard go" data-sl="${li}" data-g="1"><h2>Apprendre pas à pas</h2><p>Chaque pose expliquée, puis chaque maillon.</p></button>
     <button class="hcard" data-sl="${li}"><h2>Construire moi-même</h2><p>${cur.moves} paires à poser, conseils à droite si besoin.</p></button>
-    ${defiOk(cur) ? `<button class="hcard" data-defi="${cur.n}"><h2>🎲 Défi : paires au hasard</h2><p>La même forme avec de vraies paires. Conseil en fantôme et note de 1 à 10 sur chaque coup.</p></button>` : `<p class="small" style="opacity:.8">Cette forme est trop haute pour des paires au hasard : entraîne-toi en <b>Chantier</b> pour la longueur.</p>`}</div></div>
+    ${defiOk(cur) ? `<button class="hcard" data-defi="${cur.n}"><h2>🎲 Défi : paires au hasard</h2><p>La même forme avec de vraies paires. Conseil en fantôme et note de 1 à 10 sur chaque coup.</p></button>` : `<p class="small" style="opacity:.8">Cette forme est trop haute pour des paires au hasard : entraîne-toi en <b>Chantier</b> pour la longueur.</p>`}
+    ${(BUILD_LV[S.id] || []).includes(cur.n) ? `<button class="hcard go" data-build="${cur.n}"><h2>🏗 Construire en vraie partie</h2><p>Vrai tirage, vrai rythme. La pose conseillée en fantôme, avec son rôle : Chaîne, Réserve, Poubelle ou Éclater. L’aide diminue, la vitesse monte.</p></button>` : BUILD_LV[S.id] ? `<p class="small" style="opacity:.8">En vraie partie (🏗 Construire) : ${BUILD_LV[S.id].join(', ')} maillons pour l’instant.</p>` : ''}</div></div>
     <div class="hsec">La série complète</div><div class="schgal">${S.series.map(o => `<button class="schit${o.n === schN ? ' on' : ''}" data-sn="${o.n}"><canvas data-g="${o.n}"></canvas><b>${o.n} maillons</b></button>`).join('')}</div></div>`;
   el.hidden = false;
   filmI = 0; showFilm(cur); el._cur = cur;
@@ -3041,6 +3063,7 @@ $('schemas').addEventListener('click', e => {
   if (b.dataset.sx === 'list') { schSel = null; openSchemas(); return; }
   if (b.dataset.s) { schSel = b.dataset.s; schN = null; openSchemas(); return; }
   if (b.dataset.sn) { schN = +b.dataset.sn; openSchemas(); return; }
+  if (b.dataset.build) { touched = true; startBuild(schSel, +b.dataset.build); return; }
   if (b.dataset.defi) { touched = true; const Sc = SCHEMAS.find(q => q.id === schSel); startDefi(Sc, Sc.series.find(o => o.n === +b.dataset.defi)); return; }
   if (b.dataset.sl) { touched = true; S.li = +b.dataset.sl; $('schemas').hidden = true; closeHome(); setMode('lecon'); if (b.dataset.g) startGuide(); }
 });
@@ -3061,6 +3084,7 @@ function renderHome() {
   h += `<button class="hcard go" data-i="${nextI}"><div class="lbl">${d ? 'Continuer le parcours' : 'Commencer le parcours'}</div><h2>${nextI + 1}. ${LESSONS[nextI].title}</h2><p>${CHAPTERS[LESSONS[nextI].ch]} · ${d} leçon${d > 1 ? 's' : ''} réussie${d > 1 ? 's' : ''} sur ${n}</p><div class="hbar"><i style="width:${Math.round(d / n * 100)}%"></i></div></button>`;
   h += `<button class="hcard" id="hSch" style="margin-top:2px"><h2>📐 Schémas <span class="tag">Nouveau</span></h2><p>Escalier 3-1 et 2-2, sandwich, GTR, virage, crêpes, mélanges… Choisis une forme et sa longueur, vois toute la série, apprends-la pas à pas.</p></button>`;
   h += `<div class="hsec">S'entraîner</div><div class="hgrid">` +
+    `<div class="hcard hbuild"><h2>🏗 Construire un schéma <span class="tag">Nouveau</span></h2><p>Vraie partie, vrai tirage : la pose conseillée vers ta forme, et quoi faire des Puyos qui ne servent pas (réserve, poubelle, éclater). L’aide diminue et la vitesse monte jusqu’au réel.</p><div class="hpat">${buildList().map(s => `<button data-bs="${s.id}">${s.name}</button>`).join('')}</div></div>` +
     `<button class="hcard" data-m="guide"><h2>🧭 Libre guidé <span class="tag">Nouveau</span></h2><p>Joue librement : le guide calcule la plus longue chaîne que ton plateau peut devenir, quoi qu’il y ait dessus, et te montre le chemin (forme, maillons, virage). Aide réglable.</p></button>` +
     `<button class="hcard" data-m="chantier"><h2>Chantier <span class="tag">Nouveau</span></h2><p>Une vraie partie, tirage officiel. Monte 5, 7, 10 ou 12 maillons avec ce qui tombe. Le coach te dit où ranger chaque paire, et pourquoi.</p></button>` +
     `<div class="hcard" data-m="atelier"><h2>Atelier de schémas</h2><p>Une forme dessinée en pointillés, des paires au hasard. Choisis :</p><div class="hpat">${PATTERNS.map((P, i) => `<button data-p="${i}">${P.title}</button>`).join('')}</div></div>` +
@@ -3084,6 +3108,7 @@ $('home').addEventListener('click', e => {
   if (b.id === 'hSch') { closeHome(); schSel = null; openSchemas(); return; }
   if (b.tagName === 'A') return;
   touched = true;
+  if (b.dataset.bs) { startBuild(b.dataset.bs); return; }
   if (b.dataset.i !== undefined) { S.li = +b.dataset.i; setMode('lecon'); save(); }
   else if (b.dataset.p !== undefined) { S.pi = +b.dataset.p; setMode('atelier'); }
   else if (b.dataset.m === 'atelier') { S.pi = 0; setMode('atelier'); }
@@ -3127,6 +3152,405 @@ function openLexique() {
   $('lexList').innerHTML = LEXIQUE.map(T => `<div class="lexrow"><div class="lexh"><b>${T.fr}</b><span class="lexen">${T.en}</span>${T.jp && T.jp !== '—' ? `<span class="lexjp">${T.jp}</span>` : ''}</div><p>${T.d}</p></div>`).join('');
   $('lexique').hidden = false;
 }
+// Construire le schéma X : conseiller qui suit une forme cible avec de vraies paires
+function makeBuilder(AI) {
+  const W = 6, H = 13, VIS = 12, G = 9, N = W * H;
+  const CHR = { R: 1, G: 2, B: 3, Y: 4, P: 5 };
+  function parse(rows) { const a = new Int8Array(N), n = rows.length; rows.forEach((r, i) => { const y = n - 1 - i; for (let x = 0; x < W; x++) { const v = CHR[r[x]] || 0; if (v) a[x * H + y] = v; } }); return a; }
+  function heights(a) { const h = new Int8Array(W); for (let x = 0; x < W; x++) { let y = 0; while (y < H && a[x * H + y]) y++; h[x] = y; } return h; }
+  // maillon où éclate chaque case de la forme (avec le déclencheur)
+  function fates(a, tp, tx, trot) {
+    const v = AI.drop(a, tp, tx, trot), id = new Int16Array(N); const pos = {}; let nid = 1;
+    for (let i = 0; i < N; i++) if (a[i]) { id[i] = nid; pos[nid++] = i; }
+    const out = new Int8Array(N); let chain = 0;
+    for (;;) {
+      const seen = new Uint8Array(N), kill = [];
+      for (let i = 0; i < N; i++) { const c = v[i]; if (!c || c === G || seen[i] || (i % H) >= VIS) continue;
+        const st = [i], g = []; seen[i] = 1;
+        while (st.length) { const j = st.pop(); g.push(j); const x = (j / H) | 0, y = j % H;
+          for (const k of [y + 1 < VIS ? j + 1 : -1, y > 0 ? j - 1 : -1, x < W - 1 ? j + H : -1, x > 0 ? j - H : -1]) if (k >= 0 && !seen[k] && v[k] === c) { seen[k] = 1; st.push(k); } }
+        if (g.length >= 4) kill.push(...g); }
+      if (!kill.length) break; chain++;
+      kill.forEach(j => { if (id[j]) out[pos[id[j]]] = chain; v[j] = 0; id[j] = 0; });
+      for (let x = 0; x < W; x++) { let w = x * H; for (let y = 0; y < H; y++) { const k = x * H + y; if (v[k]) { v[w] = v[k]; id[w] = id[k]; w++; } } for (; w < x * H + H; w++) { v[w] = 0; id[w] = 0; } }
+    }
+    return { out, chain };
+  }
+  function tpl(o) {
+    const a = parse(o.rows), cells = [], h = heights(a);
+    for (let i = 0; i < N; i++) if (a[i]) cells.push(i);
+    const letters = [...new Set(cells.map(i => a[i]))];
+    const tr = o.trig, tp = { a: CHR[tr.pair[0]], b: CHR[tr.pair[1]] };
+    const F = fates(a, tp, tr.x, tr.rot);
+    // cases du déclencheur
+    const ty = h[tr.x]; const tcells = tr.rot === 0 ? [tr.x * H + ty, tr.x * H + ty + 1] : tr.rot === 2 ? [tr.x * H + ty, tr.x * H + ty + 1] : [tr.x * H + ty, (tr.rot === 1 ? tr.x + 1 : tr.x - 1) * H + h[tr.rot === 1 ? tr.x + 1 : tr.x - 1]];
+    return { a, cells, h, n: o.n, chain: F.chain, fate: F.out, letters, trig: { x: tr.x, rot: tr.rot, a: tp.a, b: tp.b }, tcells, rows: o.rows, id: o.id };
+  }
+  function superset(T, U) { if (!U) return false; for (const i of T.cells) if (U.a[i] !== T.a[i]) return false; return true; }
+  // état du plateau par rapport à la forme : couleurs attribuées, cases remplies, cassées, réserve
+  function cons(b, T, U) {
+    const map = new Int8Array(10), inv = new Int8Array(10); let filled = 0, broken = 0, reserve = 0, rbad = 0, extra = 0; const bad = [];
+    for (const i of T.cells) { const v = b[i]; if (!v) continue; const L = T.a[i];
+      if (v === G) { broken++; bad.push(i); continue; }
+      if (map[L]) { if (map[L] === v) filled++; else { broken++; bad.push(i); } }
+      else if (inv[v]) { broken++; bad.push(i); } else { map[L] = v; inv[v] = L; filled++; } }
+    if (U) for (const i of U.cells) { if (T.a[i]) continue; const v = b[i]; if (!v) continue; const L = U.a[i];
+      if (v === G) { rbad++; continue; }
+      if (map[L]) { if (map[L] === v) reserve++; else rbad++; } else if (inv[v]) rbad++; else { map[L] = v; inv[v] = L; reserve++; } }
+    for (let i = 0; i < N; i++) if (b[i] && !T.a[i] && !(U && U.a[i])) extra++;
+    return { map, inv, filled, broken, reserve, rbad, extra, bad, total: T.cells.length, done: filled === T.cells.length && !broken };
+  }
+  function assigns(un, free, f) {
+    if (un.length > free.length) return;
+    const cur = {}, used = new Set();
+    (function rec(k) { if (k === un.length) { f(cur); return; } for (const c of free) { if (used.has(c)) continue; used.add(c); cur[un[k]] = c; rec(k + 1); used.delete(c); } })(0);
+  }
+  // la chaîne qu'on obtiendrait en finissant la forme puis en posant le déclencheur
+  const pjCache = new Map();
+  function project(b, T, c, colors) {
+    if (c.broken) return 0;
+    const key = T.id + '|' + b.join('') + '|' + colors.join(''); const hit = pjCache.get(key); if (hit !== undefined) return hit;
+    const free = colors.filter(v => !c.inv[v]), un = T.letters.filter(L => !c.map[L]);
+    let best = 0;
+    assigns(un, free, as => {
+      if (best >= T.chain) return;
+      const P = b.slice(); for (const i of T.cells) if (!P[i]) P[i] = c.map[T.a[i]] || as[T.a[i]];
+      if (AI.chainOf(P.slice())) return;
+      const tp = { a: c.map[T.trig.a] || as[T.trig.a], b: c.map[T.trig.b] || as[T.trig.b] };
+      const R = AI.drop(P, tp, T.trig.x, T.trig.rot); const n = AI.chainOf(R); if (n > best) best = n;
+    });
+    if (pjCache.size > 20000) pjCache.clear(); pjCache.set(key, best);
+    return best;
+  }
+  // zone poubelle : les colonnes basses de la forme (hors colonne du déclencheur), du haut de la forme à la ligne 9
+  function zoneOf(T, U) {
+    const hh = [...Array(W).keys()].map(x => Math.max(T.h[x], U ? U.h[x] : 0));
+    const cand = [...Array(W).keys()].filter(x => x !== T.trig.x && !T.tcells.some(i => ((i / H) | 0) === x));
+    cand.sort((p, q) => hh[p] - hh[q] || q - p);
+    const cols = cand.slice(0, 2).filter(x => hh[x] < 8);
+    const z = new Uint8Array(N); cols.forEach(x => { for (let y = hh[x]; y < (x === 2 ? 8 : 9); y++) z[x * H + y] = 1; });
+    return { z, cols, hh };
+  }
+  function landCells(a, pair, x, rot) {
+    const h = heights(a), out = [];
+    const put = (c, v) => { out.push([c * H + h[c], v]); h[c]++; };
+    if (rot === 0) { put(x, pair.a); put(x, pair.b); } else if (rot === 2) { put(x, pair.b); put(x, pair.a); }
+    else { put(x, pair.a); put(rot === 1 ? x + 1 : x - 1, pair.b); }
+    return out;
+  }
+  function groupSize(b, i) { const v = b[i]; if (!v || v === G) return 0; const seen = new Set([i]), st = [i];
+    while (st.length) { const j = st.pop(); const x = (j / H) | 0, y = j % H; for (const k of [y + 1 < VIS ? j + 1 : -1, y > 0 ? j - 1 : -1, x < W - 1 ? j + H : -1, x > 0 ? j - H : -1]) if (k >= 0 && !seen.has(k) && b[k] === v) { seen.add(k); st.push(k); } }
+    return seen.size; }
+  // valeur d'un plateau déjà résolu
+  function value(b, ctx) {
+    const { T, U, colors, zone } = ctx, c = cons(b, T, U);
+    let s = 40 * c.filled - 300 * c.broken + 14 * c.reserve - 30 * c.rbad;
+    const pj = c.broken ? 0 : (c.extra || c.reserve) ? project(b, T, c, colors) : T.chain;
+    if (pj < T.chain) s -= 260 + 40 * (T.chain - pj);
+    const h = heights(b);
+    if (h[2] >= 9) s -= (h[2] - 8) * 220; for (let x = 0; x < W; x++) if (h[x] >= 11) s -= 80;
+    for (let i = 0; i < N; i++) if (b[i] && !T.a[i] && !(U && U.a[i])) { s -= zone.z[i] ? 1 : 7; s -= (i % H) * 0.6; }
+    return { s, c, pj };
+  }
+  function evalMove(a, pair, m, ctx) {
+    const d = AI.drop(a, pair, m.x, m.rot), r = d.slice(), ch = AI.chainOf(r);
+    if (r[2 * H + VIS - 1]) return { v: -1e6, dead: true, ch, b: r, d };
+    if (ch >= ctx.goal) return { v: 1e5 + ch * 100, fire: ch, ch, b: r, d };
+    const V = value(r, ctx); let v = V.s, dmg = false, popTrash = false;
+    if (ch) { const c0 = cons(d, ctx.T, ctx.U); if (c0.filled > V.c.filled || c0.reserve > V.c.reserve) { dmg = true; v -= 150 + 25 * (c0.filled - V.c.filled); }
+      else { popTrash = true; let mx = 0; for (let i = 0; i < N; i++) if (d[i] && !ctx.T.a[i] && !(ctx.U && ctx.U.a[i])) mx = Math.max(mx, i % H); v += mx >= 6 ? 25 : -12; } }
+    return { v, ch, dmg, popTrash, V, b: r, d };
+  }
+  // tous les coups de la paire, notés avec un coup d'avance (paire suivante)
+  function advise(board, pair, next, ctx) {
+    const a = board.length === N ? board : AI.flat(board);
+    const list = [];
+    for (const m of AI.moves(a, pair)) {
+      const e = evalMove(a, pair, m, ctx); let tot = e.v;
+      if (!e.fire && !e.dead && !e.dmg && next) { let b2 = -1e9; for (const m2 of AI.moves(e.b, next)) { const e2 = evalMove(e.b, next, m2, ctx); const v2 = e2.fire ? 2e4 + e2.fire * 50 + e.V.s * 0.01 : e2.v; if (v2 > b2) b2 = v2; } tot = 0.35 * e.v + 0.65 * (b2 > -1e9 ? b2 : e.v); }
+      list.push({ x: m.x, rot: m.rot, v: tot, e });
+    }
+    list.sort((p, q) => q.v - p.v);
+    return list;
+  }
+  // rôle de chaque Puyo posé : chain, reserve, trash, pop, fire, bad, block
+  function labels(board, pair, m, ctx) {
+    const a = board.length === N ? board : AI.flat(board);
+    const e = evalMove(a, pair, m, ctx), land = landCells(a, pair, m.x, m.rot), c = cons(e.d, ctx.T, ctx.U), before = value(a, ctx);
+    return land.map(([i, v]) => {
+      const o = { i, x: (i / H) | 0, y: i % H, v };
+      if (e.fire) o.k = 'fire';
+      else if (ctx.T.a[i]) { o.k = c.bad.includes(i) ? 'bad' : 'chain'; o.link = ctx.T.fate[i]; }
+      else if (ctx.U && ctx.U.a[i]) { const L = ctx.U.a[i]; o.k = c.map[L] === v ? 'reserve' : 'block'; }
+      else if (e.ch && !e.dmg && groupSize(e.d, i) >= 4) o.k = 'pop';
+      else o.k = (e.V && e.V.pj < ctx.T.chain && before.pj >= ctx.T.chain) ? 'block' : ctx.zone.z[i] ? 'trash' : 'trashOut';
+      if (o.k === 'chain' && e.ch && e.dmg) o.k = 'bad';
+      return o;
+    }).concat([]).map(o => Object.assign(o, { fire: e.fire, ch: e.ch, dmg: e.dmg }));
+  }
+  function context(o, oNext, colors, goal) {
+    const T = tpl(o), U0 = oNext ? tpl(oNext) : null, U = superset(T, U0) ? U0 : null;
+    return { T, U, colors, goal: goal || T.chain, zone: zoneOf(T, U) };
+  }
+  return { tpl, cons, project, advise, labels, context, evalMove, value, landCells, heights, zoneOf, parse };
+}
+
+/* ---------- Construire le schéma X : vraie partie, pose conseillée, Chaîne / Réserve / Poubelle / Éclater ---------- */
+// niveaux proposés : ceux que le conseiller réussit au moins 3 fois sur 4 avec le tirage officiel (simulation)
+const BUILD_LV = {"st31": [2, 3, 4, 5, 6], "st22": [2, 3, 4, 5, 6], "sand": [2, 3, 4, 5, 6], "crepe": [2, 3, 4, 5, 6], "gtr": [4, 5, 6], "fold": [6], "mixst": [4, 5], "mixsd": [4, 5, 6], "aval": [3, 4, 5, 6, 7], "chute": [4, 5, 6]};
+const BUILD_ORDER = ['st31', 'st22', 'gtr', 'sand', 'crepe', 'aval', 'chute', 'fold', 'mixst', 'mixsd'];
+const PuyoBuild = makeBuilder(PuyoAI);
+let BST = {}; try { BST = JSON.parse(localStorage.getItem('puyodojo.build') || '{}') || {}; } catch (e) {}
+function bSave() { try { localStorage.setItem('puyodojo.build', JSON.stringify(BST)); } catch (e) {} }
+function bPrefs(id) { const P = BST[id] = Object.assign({ n: (BUILD_LV[id] || [0])[0], aid: 0, spd: 0.4, streak: 0, wins: 0 }, BST[id] || {}); if (!(BUILD_LV[id] || []).includes(P.n)) P.n = (BUILD_LV[id] || [0])[0]; return P; }
+const AIDN = ['Guidé', 'Si tu hésites', 'Seul'];
+const AIDD = ['le fantôme de la pose conseillée est toujours là, et le jeu va lentement', 'le conseil n’apparaît que si tu hésites plus de 3 secondes (ou avec le bouton Aide)', 'aucune aide pendant la partie, comme en vrai : à la fin, la revue note chaque pose'];
+const BLBL = { chain: ['Chaîne', '#7dff9a'], reserve: ['Réserve', '#9fd8ff'], trash: ['Poubelle', '#ffd23f'], trashOut: ['Rangé', '#ffe9a0'], pop: ['Éclater', '#ff9de0'], fire: ['Déclenche', '#ff9a3d'], bad: ['Casse', '#ff6b6b'], block: ['Gêne', '#ff6b6b'] };
+function bSchema() { return SCHEMAS.find(s => s.id === S.bsc) || SCHEMAS[0]; }
+function buildList() { return BUILD_ORDER.map(id => SCHEMAS.find(s => s.id === id)).filter(s => s && BUILD_LV[s.id] && BUILD_LV[s.id].length); }
+function startBuild(id, n) { const P = bPrefs(id); S.bsc = id; if (n && (BUILD_LV[id] || []).includes(n)) P.n = n; bSave(); $('schemas').hidden = true; $('review').hidden = true; closeHome(); setMode('build'); }
+function bCtxFor(n) {
+  const Sc = bSchema(); let i = Sc.series.findIndex(o => o.n === n); if (i < 0) i = 0;
+  return { o: Sc.series[i], ctx: PuyoBuild.context(Sc.series[i], Sc.series[i + 1], (S.deck && S.deck.colors) || [1, 2, 3, 4]) };
+}
+function buildSetup() {
+  if (!S.bsc) S.bsc = 'st31';
+  const P = bPrefs(S.bsc), C0 = bCtxFor(P.n);
+  S.b = { sc: S.bsc, n: C0.o.n, n0: C0.o.n, aid: P.aid, ctx: C0.ctx, log: [], adv: null, advK: '', t0: performance.now(), shown: false, up: 0 };
+  S.grav = true; $('grav').checked = true; setSpeed(P.spd, true);
+}
+function bAdvice() {
+  if (S.mode !== 'build' || !S.b || S.phase !== 'control' || !S.piece || S.status) return null;
+  const pair = S.queue[S.qi], next = S.queue[S.qi + 1]; if (!pair) return null;
+  const k = S.qi + '|' + S.b.n + '|' + JSON.stringify(S.board); if (S.b.advK === k) return S.b.adv;
+  const a = PuyoAI.flat(S.board), list = PuyoBuild.advise(a, pair, next, S.b.ctx), best = list[0];
+  const lab = best ? PuyoBuild.labels(a, pair, best, S.b.ctx) : [];
+  S.b.adv = { list, best, lab, a, pair, c: PuyoBuild.cons(a, S.b.ctx.T, S.b.ctx.U) }; S.b.advK = k; S.b.t0 = performance.now(); S.b.shown = false;
+  return S.b.adv;
+}
+function bVisible() {
+  if (!S.b) return false; if (S.b.aid === 0) return true; if (S.b.aid >= 2) return false;
+  if (!S.b.shown && performance.now() - S.b.t0 > 3000) S.b.shown = true; return S.b.shown;
+}
+const cap = t => t ? t[0].toUpperCase() + t.slice(1) : t;
+function bLabShort(lab) {
+  if (!lab.length) return '';
+  if (lab[0].k === 'fire') return `🔥 Déclenche : ${lab[0].fire} maillons`;
+  const same = lab.length === 2 && lab[0].k === lab[1].k && lab[0].v === lab[1].v;
+  if (same) return `Les 2 ${CN[lab[0].v]}s → ${BLBL[lab[0].k][0]}${lab[0].k === 'chain' ? ` (maillon ${lab[0].link})` : ''}`;
+  return lab.map(o => `${cap(CN[o.v])} → ${BLBL[o.k][0]}${o.k === 'chain' ? ` (maillon ${o.link})` : o.k === 'trash' || o.k === 'trashOut' ? ` (col. ${o.x + 1})` : ''}`).join(' · ');
+}
+function bWhyOne(o, ctx, c, n) {
+  const col = CN[o.v], T = ctx.T;
+  switch (o.k) {
+    case 'fire': return `Le schéma est complet : ce coup déclenche ${o.fire} maillons d’un coup.`;
+    case 'chain': return `${cap(col)} → chaîne : il prend sa place dans le schéma, dans le groupe qui éclatera au maillon ${o.link}${o.link === 1 ? ' (le premier, celui que le déclencheur complète)' : ''}.`;
+    case 'reserve': return `${cap(col)} → réserve : il se pose sur le haut du schéma, là où viendra le maillon ${n + 1}. Il ne touche pas la chaîne de ${n} et la rallongera plus tard.`;
+    case 'trash': return `${cap(col)} → poubelle : il ne sert pas tout de suite. On le range dans la zone poubelle (colonne ${o.x + 1}, en jaune), loin des groupes du schéma et de la place du déclencheur : il ne colle à rien et ne gêne pas la chaîne.`;
+    case 'trashOut': return `${cap(col)} → rangé en colonne ${o.x + 1} : la zone poubelle n’a pas de meilleure place pour lui, et ici il ne casse rien.`;
+    case 'pop': return `${cap(col)} → éclater : avec les ${col}s déjà dans la poubelle, ça fait 4. Ils éclatent tout seuls et libèrent de la place, sans toucher au schéma. On ne le fait que quand la poubelle se remplit.`;
+    case 'bad': { const L = T.a[o.i], want = c.map[L]; return `${cap(col)} → casse : cette case du schéma attend ${want ? 'un ' + CN[want] : 'une autre couleur'}. Aucune place n’est bonne pour ce Puyo, c’est le moindre mal.`; }
+    case 'block': return `${cap(col)} → gêne : posé là, il prend une case prévue pour plus tard ou bouche la route du déclencheur.`;
+  }
+  return '';
+}
+function bWhy(A, lab) {
+  const ctx = S.b.ctx, c = A.c, n = S.b.n; lab = lab || A.lab;
+  if (!lab.length) return '';
+  if (lab[0].k === 'fire') return bWhyOne(lab[0], ctx, c, n);
+  let t = lab.length === 2 && lab[0].k === lab[1].k && lab[0].v === lab[1].v && lab[0].link === lab[1].link ? bWhyOne(lab[0], ctx, c, n).replace(/^(\S+) →/, 'Les deux ' + CN[lab[0].v] + 's →').replace(/\bil (prend|se pose|ne sert|ne touche)/g, 'ils $1').replace(/\bsa place\b/, 'leur place') : lab.map(o => bWhyOne(o, ctx, c, n)).join(' ');
+  if (lab[0].dmg) t = 'Attention : ça éclate trop tôt et le schéma perd des Puyos. Ici, aucun coup ne sauve toute la forme : c’est le moindre mal, on reconstruit. ' + t;
+  return t;
+}
+function bState(A) {
+  const c = A.c, T = S.b.ctx.T; const tc = c.map[T.trig.a];
+  if (c.done) return `Schéma prêt ✓ Il manque le déclencheur : ${tc ? 'un ' + CN[tc] : 'la bonne couleur'} en colonne ${T.trig.x + 1}. En attendant, range en réserve ou à la poubelle.`;
+  return `Schéma : ${c.filled}/${c.total} Puyos${c.reserve ? ` · réserve : ${c.reserve}` : ''}.`;
+}
+// conseil (boîte à droite du plateau)
+function buildTip() {
+  const A = bAdvice(), out = { key: 'bno' + S.status, txt: '', see: false, why: false, und: false, cur: null, hint: null };
+  if (!A || !A.best) { out.txt = S.status === 'ok' ? 'Schéma lancé ! « Encore » pour une nouvelle partie, ou la revue de tes poses.' : S.status === 'ko' ? 'Partie finie : regarde la revue de tes poses.' : ''; return out; }
+  const vis = bVisible();
+  out.key = 'b' + S.qi + S.b.n + (vis ? 'v' : 'h') + S.b.aid + A.best.x + '.' + A.best.rot;
+  out.und = S.hist.length > 0 && S.b.aid < 2;
+  if (vis) { out.txt = '★ ' + bLabShort(A.lab) + '. ' + bState(A); out.see = true; out.why = true; out.cur = { text: bWhy(A), rep: bState(A) };
+    if (S.ghostOn && S.piece) out.hint = { x: A.best.x, y: 11, rot: A.best.rot, a: S.piece.a, b: S.piece.b, qt: false }; }
+  else out.txt = S.b.aid === 1 ? 'À toi. Si tu hésites, le conseil apparaît (ou bouton Aide).' : 'Seul, comme en vrai. La revue de chaque pose arrive à la fin.';
+  return out;
+}
+function buildHint() {
+  if (!S.b) return;
+  if (S.b.aid === 1) { S.b.shown = true; S.ghostOn = true; tipKey = ''; say('Conseil affiché pour cette paire.'); return; }
+  if (S.b.aid >= 2) { say('Mode Seul : pas d’aide pendant la partie. Tu peux changer le niveau d’aide dans la leçon.'); return; }
+  S.ghostOn = !S.ghostOn; try { localStorage.setItem('puyodojo.ghost', S.ghostOn ? '1' : '0'); } catch (e) {} S.hint = null; tipKey = '';
+  say(S.ghostOn ? 'Fantôme de la pose conseillée affiché.' : 'Fantôme caché.');
+}
+function buildRates() {
+  const A = bAdvice(); if (!A) return null; const pair = A.pair, seen = {}, list = [];
+  A.list.forEach(o => { const p = { x: o.x, y: 11, rot: o.rot, a: pair.a, b: pair.b, qt: false }; if (!E.fits(S.board, p)) return; const sig = landSig(S.board, p); if (seen[sig]) return; seen[sig] = 1; list.push({ x: o.x, rot: o.rot, v: Math.max(o.v, -1e6), sig }); });
+  return list;
+}
+// juste avant la pose : on garde tout pour la revue
+function buildMark(p) {
+  const A = bAdvice(); if (!A || !A.best) return;
+  const a = A.a, pair = A.pair, sig = q => PuyoBuild.landCells(a, pair, q.x, q.rot).map(c => c.join(':')).sort().join(';');
+  const ps = sig(p), me = A.list.find(o => sig(o) === ps);
+  const lp = PuyoBuild.labels(a, pair, me || { x: p.x, rot: p.rot }, S.b.ctx);
+  S.b.log.length = Math.min(S.b.log.length, S.qi);
+  S.b.log[S.qi] = { a: a.slice(), pair, played: { x: p.x, rot: p.rot }, best: { x: A.best.x, rot: A.best.rot }, same: sig(A.best) === ps, lp, lb: A.lab, rt: S.lastRt, n: S.b.n, c: A.c, seen: bVisible(), why: bWhy(A), whyMe: bWhy(A, lp) };
+}
+function buildFeedback(res) {
+  const L = S.b.log[S.qi - 1], P = bPrefs(S.b.sc);
+  if (res.chain >= S.b.n) {
+    S.status = 'ok'; P.wins++; P.streak++;
+    let up = '';
+    if (P.streak >= 2 && P.spd < 1) { P.spd = Math.min(1, Math.round((P.spd + 0.15) * 20) / 20); P.streak = 0; up = ` Vitesse → ${Math.round(P.spd * 100)} %${P.spd >= 1 ? ' (réelle !)' : ''}.`; }
+    else if (P.spd < 1) up = ` Encore ${2 - P.streak} et la vitesse monte.`;
+    else if (P.streak >= 2 && P.aid < 2) up = ` Passe à l’aide « ${AIDN[P.aid + 1]} ».`;
+    bSave(); renderPanel();
+    const rs = S.b.log.filter(Boolean).map(l => l.rt).filter(v => v != null), av = rs.length ? ` Note ${(rs.reduce((x, y) => x + y, 0) / rs.length).toFixed(1).replace('.', ',')}/10.` : '';
+    showBanner('Bravo !', `${res.chain} maillons, ${S.flags.placed} paires.${av}${up}`, 'Encore');
+    $('banR').hidden = false; return;
+  }
+  if (res.chain) { if (L && L.lp[0] && L.lp[0].dmg) say(`Éclatement trop tôt (${res.chain} maillon${res.chain > 1 ? 's' : ''}) : le schéma a perdu des Puyos. Continue, le conseil repart de ce qu’il reste.`); else say('Éclater ✓ Des Puyos inutiles sont partis : de la place en plus, le schéma est intact.'); }
+  else if (L && S.b.aid < 2) say(L.same ? `✓ Comme conseillé : ${bLabShort(L.lp)}.` : `Conseillé : ${bLabShort(L.lb)}. Toi : ${bLabShort(L.lp)}.`);
+  else if (S.b.aid >= 2) say('');
+  // réserve complète : la forme grandit d'un maillon
+  const ctx = S.b.ctx;
+  if (ctx.U && !res.chain) { const a = PuyoAI.flat(S.board), Sc = bSchema(), i = Sc.series.findIndex(o => o.n === S.b.n), nx2 = Sc.series[i + 2];
+    const cU = PuyoBuild.cons(a, ctx.U, nx2 ? PuyoBuild.tpl(nx2) : null);
+    if (cU.done) { S.b.n = Sc.series[i + 1].n; S.b.ctx = PuyoBuild.context(Sc.series[i + 1], nx2, (S.deck && S.deck.colors) || [1, 2, 3, 4]); S.b.advK = ''; S.b.up++; renderPanel(); say(`Réserve complète : ta forme vaut maintenant ${S.b.n} maillons ! On vise ${S.b.n}.`); } }
+}
+// forme cible en pointillés, réserve, zone poubelle (masqués en mode Seul)
+function drawBuild() {
+  if (!S.b || S.b.aid >= 2 || S.phase === 'anim') return;
+  const ctx = S.b.ctx, T = ctx.T, U = ctx.U, a = PuyoAI.flat(S.board), c = PuyoBuild.cons(a, T, U), H = 13;
+  const h = PuyoBuild.heights(a);
+  // zone poubelle (colonnes voisines réunies en un seul cadre)
+  const zc = ctx.zone.cols.slice().sort((p, q) => p - q), runs = [];
+  zc.forEach(x => { const y0 = Math.max(h[x], ctx.zone.hh[x]), y1 = x === 2 ? 8 : 9; if (y0 >= y1) return; const r = runs[runs.length - 1]; if (r && r.x1 === x - 1) { r.x1 = x; r.y0 = Math.min(r.y0, y0); r.y1 = Math.max(r.y1, y1); } else runs.push({ x0: x, x1: x, y0, y1 }); });
+  runs.forEach(r => { const top = sy(r.y1 - 1), bot = sy(r.y0) + C, L = r.x0 * C + 3, Wd = (r.x1 - r.x0 + 1) * C - 6;
+    cx.save(); cx.fillStyle = 'rgba(255,210,63,.09)'; cx.strokeStyle = 'rgba(255,210,63,.5)'; cx.lineWidth = 2; cx.setLineDash([6, 5]);
+    cx.beginPath(); cx.rect(L, top + 3, Wd, bot - top - 6); cx.fill(); cx.stroke(); cx.setLineDash([]);
+    cx.font = `900 ${Math.round(C * (Wd > C ? 0.3 : 0.22))}px Nunito, sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'top'; cx.fillStyle = 'rgba(255,225,120,.9)'; cx.fillText(Wd > C ? 'poubelle' : 'poub.', L + Wd / 2, top + 7); cx.restore(); });
+  cx.save(); cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  const ring = (i, L, dash, alpha, num) => { const x = (i / H) | 0, y = i % H; if (y > 11) return; const px = (x + 0.5) * C, py = sy(y) + C / 2, v = c.map[L];
+    cx.globalAlpha = alpha; cx.strokeStyle = v ? COL[v] : '#c9d3ff'; cx.lineWidth = 2; cx.setLineDash(dash); cx.beginPath(); cx.arc(px, py, C * 0.4, 0, 7); cx.stroke(); cx.setLineDash([]);
+    if (v) { cx.globalAlpha = alpha * 0.3; cx.fillStyle = COL[v]; cx.beginPath(); cx.arc(px, py, C * 0.34, 0, 7); cx.fill(); }
+    if (num && S.b.aid === 0) { cx.globalAlpha = alpha; cx.font = `900 ${Math.round(C * 0.32)}px Nunito, sans-serif`; cx.lineWidth = 3; cx.strokeStyle = '#141c6b'; cx.fillStyle = '#fff'; cx.strokeText(num, px, py); cx.fillText(num, px, py); }
+    cx.globalAlpha = 1; };
+  for (const i of T.cells) { if (a[i]) { if (c.bad.includes(i)) { const x = (i / H) | 0, y = i % H, px = (x + 0.5) * C, py = sy(y) + C / 2, k = C * 0.25; cx.strokeStyle = '#ff3b3b'; cx.lineWidth = 4; cx.beginPath(); cx.moveTo(px - k, py - k); cx.lineTo(px + k, py + k); cx.moveTo(px + k, py - k); cx.lineTo(px - k, py + k); cx.stroke(); } continue; }
+    ring(i, T.a[i], [4, 4], 0.9, T.fate[i]); }
+  if (U) for (const i of U.cells) { if (T.a[i] || a[i]) continue; ring(i, U.a[i], [2, 5], 0.45, ''); }
+  // déclencheur
+  if (c.done) { const x = T.trig.x, y = h[x]; if (y < 12) { cx.globalAlpha = 0.6 + 0.4 * Math.sin(S.popAnim / 160); cx.font = `900 ${Math.round(C * 0.6)}px Nunito, sans-serif`; cx.fillStyle = '#ffd23f'; cx.fillText('★', (x + 0.5) * C, sy(y) + C / 2); cx.globalAlpha = 1; } }
+  cx.restore();
+}
+// étiquettes au-dessus du fantôme
+function drawBuildTags() {
+  if (S.mode !== 'build' || !S.b || S.phase !== 'control' || !S.piece) return;
+  const A = S.b.adv; if (!A || S.b.advK.split('|')[0] !== String(S.qi)) return;
+  let lab = null;
+  if (S.optHint) lab = PuyoBuild.labels(A.a, A.pair, S.optHint, S.b.ctx);
+  else if (S.hint && bVisible() && S.hint.x === A.best.x && S.hint.rot === A.best.rot) lab = A.lab;
+  if (!lab) return;
+  cx.save(); cx.font = `900 ${Math.max(9, Math.round(C * 0.3))}px Nunito, sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  // deux Puyos côte à côte avec la même étiquette : une seule étiquette au milieu
+  const tags = [];
+  lab.forEach(o => { if (o.y > 11) return; const t = tags.find(q => q.k === o.k && q.y === o.y && Math.abs(q.x1 - o.x) === 1); if (t) { t.x0 = Math.min(t.x0, o.x); t.x1 = Math.max(t.x1, o.x); } else tags.push({ k: o.k, y: o.y, x0: o.x, x1: o.x }); });
+  tags.forEach(t => {
+    const txt = BLBL[t.k][0], span = (t.x1 - t.x0 + 1) * C - 2, side = tags.some(q => q !== t && q.y === t.y && Math.abs(q.x0 - t.x0) === 1);
+    let fs = Math.max(9, Math.round(C * 0.3)); cx.font = `900 ${fs}px Nunito, sans-serif`;
+    while (side && cx.measureText(txt).width + 6 > span && fs > 7) { fs--; cx.font = `900 ${fs}px Nunito, sans-serif`; }
+    const w = Math.min(side ? span : 1e9, cx.measureText(txt).width + 8), hh = Math.round(C * 0.36), cxm = (t.x0 + t.x1 + 1) / 2 * C, px = Math.max(w / 2 + 1, Math.min(C * 6 - w / 2 - 1, cxm));
+    const above = lab.some(q => q.x >= t.x0 && q.x <= t.x1 && q.y === t.y + 1), py = above ? sy(t.y) + C * 0.82 : sy(t.y) - hh * 0.1;
+    cx.fillStyle = '#141c6bee'; cx.beginPath(); if (cx.roundRect) cx.roundRect(px - w / 2, py - hh / 2, w, hh, hh / 2); else cx.rect(px - w / 2, py - hh / 2, w, hh); cx.fill();
+    cx.fillStyle = BLBL[t.k][1]; cx.fillText(txt, px, py + 1); });
+  cx.restore();
+}
+// panneau « Prochaine étape » (paysage) et texte de la leçon
+let bOptKey = '';
+function renderBuildPanel() {
+  const el = $('opts'); if (!el || !S.b) return;
+  if (S.phase === 'anim') { el.classList.add('wait'); return; }
+  el.classList.remove('wait');
+  const A = bAdvice(), vis = A && bVisible(), P = bPrefs(S.b.sc);
+  const key = 'B' + S.qi + S.b.n + S.b.aid + vis + S.status + (A ? A.best && A.best.x + '.' + A.best.rot : '') + JSON.stringify(S.board).length; if (key === bOptKey && !el.hidden) return; bOptKey = key;
+  const c = A ? A.c : PuyoBuild.cons(PuyoAI.flat(S.board), S.b.ctx.T, S.b.ctx.U);
+  const gt = `🎯 ${S.b.n} maillons · forme ${c.filled}/${c.total}${c.done ? ' · prête ✓' : ''}`; if ($('goalT').textContent !== gt) $('goalT').textContent = gt;
+  let h = `<h3>Construire <span class="glv">${AIDN[S.b.aid]}</span></h3>`;
+  h += `<p class="seek">🎯 <b>${bSchema().name}, ${S.b.n} maillons</b> · forme <b>${c.filled}/${c.total}</b>${c.reserve ? ` · réserve ${c.reserve}` : ''} · vitesse ${Math.round(P.spd * 100)} %</p>`;
+  if (A && A.best && vis) {
+    const seen = {}, top = [];
+    for (const o of A.list) { const s = PuyoBuild.landCells(A.a, A.pair, o.x, o.rot).map(q => q.join(':')).sort().join(';'); if (seen[s]) continue; seen[s] = 1; top.push(o); if (top.length >= 3) break; }
+    h += top.map((o, i) => { const lb = i ? PuyoBuild.labels(A.a, A.pair, o, S.b.ctx) : A.lab; return `<button class="opt" data-bo="${i}"><span class="ic">${i ? i + 1 : '★'}</span><span><b>${cap(moveText(A.pair, o))}</b><i>${bLabShort(lb)}${i ? '' : ' · le meilleur'}</i></span></button>`; }).join('');
+    el._top = top;
+  } else if (A && A.best) h += `<p class="ohelp">${S.b.aid === 1 ? 'Le conseil arrive si tu hésites.' : 'Mode Seul : pas d’aide pendant la partie.'}</p>`;
+  h += `<p class="blg">${['chain', 'reserve', 'trash', 'pop'].map(k => `<span style="color:${BLBL[k][1]}">● ${BLBL[k][0]}</span>`).join(' ')}</p>`;
+  h += `<div class="gtools"><button class="btn" data-baid="next">Aide : ${AIDN[S.b.aid]}</button><button class="btn" data-brev="1">📋 Revue</button></div>`;
+  el.innerHTML = h; el.hidden = false;
+}
+function buildLessonHTML() {
+  const Sc = bSchema(), P = bPrefs(Sc.id), lv = BUILD_LV[Sc.id] || [];
+  return `<div class="chap">Construire en vraie partie · ${Sc.name}</div><h2>Construis ${Sc.short || Sc.name}, avec ce qui tombe</h2>
+  <p>Tirage officiel, paires au hasard, chute automatique. La forme à construire est en pointillés (le chiffre = le maillon où chaque Puyo éclatera). À chaque paire, le conseil cherche la pose qui fait avancer la forme vers <b>la plus longue chaîne</b>, et dit pourquoi en un mot :</p>
+  <p><b style="color:#2e9e4f">Chaîne</b> : le Puyo prend sa place dans le schéma. <b style="color:#2c6e8a">Réserve</b> : il va sur le haut, là où viendra le maillon suivant. <b style="color:#b8860b">Poubelle</b> : il ne sert pas, on le range dans la zone jaune, loin des groupes et du déclencheur. <b style="color:#c2369b">Éclater</b> : rarement, 4 inutiles éclatent pour faire de la place.</p>
+  <p>La règle des pros : on évite de faire éclater les Puyos inutiles un par un (ça gaspille et ça abîme le plan). On les range, ou on les garde pour la suite.</p>
+  <div class="hsec" style="color:inherit">Maillons</div><div class="cgoal">${lv.map(n => `<button data-bn="${n}" aria-pressed="${n === S.b.n0}">${n}</button>`).join('')}</div>
+  <div class="hsec" style="color:inherit">Aide</div><div class="cgoal">${AIDN.map((t, i) => `<button data-baid="${i}" aria-pressed="${i === S.b.aid}">${t}</button>`).join('')}</div>
+  <p class="small">${cap(AIDD[S.b.aid])}. Vitesse : ${Math.round(P.spd * 100)} %. Elle monte de 15 % après 2 réussites de suite, jusqu’à la vitesse réelle.</p>
+  <div class="cgoal">${buildList().map(s => `<button data-bs="${s.id}" aria-pressed="${s.id === Sc.id}">${s.name}</button>`).join('')}</div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-bo],[data-baid],[data-bn],[data-brev],[data-bs]'); if (!b) return;
+  if (b.closest('#home')) return;   // l'accueil gère ses propres boutons
+  if (b.dataset.bo !== undefined) { const o = $('opts')._top && $('opts')._top[+b.dataset.bo]; if (!o || !S.piece) return; S.optHint = { x: o.x, y: 11, rot: o.rot, a: S.piece.a, b: S.piece.b, qt: false }; $('opts').querySelectorAll('.opt').forEach(q => q.classList.toggle('on', q === b)); return; }
+  if (b.dataset.brev) { openReview(); return; }
+  if (S.mode !== 'build' || !S.b) return;
+  const P = bPrefs(S.b.sc);
+  if (b.dataset.baid !== undefined) { P.aid = b.dataset.baid === 'next' ? (S.b.aid + 1) % 3 : +b.dataset.baid; S.b.aid = P.aid; S.b.shown = false; if (P.aid === 0) S.ghostOn = true; bSave(); tipKey = ''; bOptKey = ''; renderPanel(); say(`Aide : ${AIDN[P.aid]}. ${cap(AIDD[P.aid])}.`); return; }
+  if (b.dataset.bn) { P.n = +b.dataset.bn; bSave(); setup(); say(`Nouvelle partie : ${P.n} maillons.`); return; }
+  if (b.dataset.bs) { startBuild(b.dataset.bs); return; }
+});
+// revue pose par pose
+function drawReviewMini(cvs, L) {
+  const a = L.a, H = 13; let top = 5; for (let x = 0; x < 6; x++) for (let y = 0; y < 12; y++) if (a[x * H + y]) top = Math.max(top, y + 3);
+  top = Math.min(12, top); const c = 18, dpr = 2; cvs.width = 6 * c * dpr; cvs.height = top * c * dpr; cvs.style.width = 6 * c + 'px'; cvs.style.height = top * c + 'px';
+  const g = cvs.getContext('2d'); g.scale(dpr, dpr); g.fillStyle = '#26307a'; g.fillRect(0, 0, 6 * c, top * c);
+  const P = (x, y) => [(x + 0.5) * c, (top - 1 - y + 0.5) * c];
+  for (let x = 0; x < 6; x++) for (let y = 0; y < top; y++) { const v = a[x * H + y]; if (!v) continue; const [px, py] = P(x, y); g.fillStyle = COL[v]; g.globalAlpha = 0.85; g.beginPath(); g.arc(px, py, c * 0.44, 0, 7); g.fill(); g.globalAlpha = 1; }
+  const put = (m, ghost) => PuyoBuild.landCells(a, L.pair, m.x, m.rot).forEach(([i, v]) => { const x = (i / H) | 0, y = i % H; if (y >= top) return; const [px, py] = P(x, y);
+    g.globalAlpha = ghost ? 0.5 : 1; g.fillStyle = COL[v]; g.beginPath(); g.arc(px, py, c * 0.44, 0, 7); g.fill(); g.globalAlpha = 1;
+    g.lineWidth = 2.5; g.strokeStyle = ghost ? '#ffd23f' : '#fff'; g.setLineDash(ghost ? [3, 2] : []); g.beginPath(); g.arc(px, py, c * 0.46, 0, 7); g.stroke(); g.setLineDash([]); });
+  if (!L.same) put(L.best, true); put(L.played, false);
+}
+function openReview(onlyBad) {
+  if (S.mode !== 'build' || !S.b) return;
+  closeSheets(); const el = $('review'), log = S.b.log.slice(0, S.qi).map((l, i) => l && Object.assign({ k: i }, l)).filter(Boolean);
+  const rs = log.map(l => l.rt).filter(v => v != null), av = rs.length ? (rs.reduce((x, y) => x + y, 0) / rs.length).toFixed(1).replace('.', ',') : '–';
+  const cnt = k => log.reduce((s, l) => s + l.lp.filter(o => o.k === k).length, 0), cntB = k => log.reduce((s, l) => s + l.lb.filter(o => o.k === k).length, 0);
+  const tips = [];
+  const same = log.filter(l => l.same).length; tips.push(`${same} pose${same > 1 ? 's' : ''} sur ${log.length} comme le conseil.`);
+  if (cnt('bad') > cntB('bad')) tips.push(`${cnt('bad') - cntB('bad')} Puyo${cnt('bad') - cntB('bad') > 1 ? 's' : ''} posé${cnt('bad') - cntB('bad') > 1 ? 's' : ''} sur une case du schéma qui attendait une autre couleur (Casse).`);
+  if (cnt('trashOut') + cnt('block') > cntB('trashOut') + cntB('block')) tips.push('Des Puyos inutiles rangés hors de la zone poubelle : ils finissent par gêner la forme ou le déclencheur.');
+  if (cnt('pop') > cntB('pop')) tips.push('Des éclatements de Puyos inutiles en trop : garde-les à la poubelle tant qu’elle a de la place.');
+  if (cntB('reserve') > cnt('reserve')) tips.push('Le conseil utilisait plus la réserve (le haut du schéma) : c’est elle qui rallonge la chaîne.');
+  const bad = log.filter(l => !l.same && (l.rt == null || l.rt < 8));
+  const show = onlyBad ? bad : log;
+  el.innerHTML = `<div class="hin"><div class="hbrand"><div><h1>Revue des poses</h1><p>${bSchema().name} · ${S.b.n} maillons · aide « ${AIDN[S.b.aid]} » · note moyenne ${av}/10</p></div><button class="btn" data-rv="close">Fermer</button></div>
+    <div class="hcard" style="cursor:default"><h2>Ce qu’il faut retenir</h2><p>${tips.join('<br>')}</p></div>
+    <div class="cgoal"><button data-rv="all" aria-pressed="${!onlyBad}">Toutes (${log.length})</button><button data-rv="bad" aria-pressed="${!!onlyBad}">À revoir (${bad.length})</button></div>
+    ${show.length ? '' : '<p>Rien à revoir ici.</p>'}
+    ${show.map(l => `<div class="hcard rvc${l.same ? ' ok' : l.rt != null && l.rt < 5 ? ' bad' : ''}" style="cursor:default"><canvas data-rvi="${l.k}"></canvas><div><h2>Paire ${l.k + 1} : ${pairName(l.pair)} ${l.rt != null ? `<span class="rvn">${l.rt}/10</span>` : ''}</h2>
+      <p><b>Toi :</b> ${moveText(l.pair, l.played)} → ${bLabShort(l.lp)}</p>${l.same ? '<p>✓ C’était la pose conseillée.</p>' : `<p><b>Conseillé</b> (pointillés jaunes) : ${moveText(l.pair, l.best)} → ${bLabShort(l.lb)}</p><p class="rvw">${l.why}</p>`}</div></div>`).join('')}</div>`;
+  el.hidden = false; el.scrollTop = 0; el._only = !!onlyBad;
+  show.forEach(l => drawReviewMini(el.querySelector(`canvas[data-rvi="${l.k}"]`), l));
+  if (!S.paused && S.phase === 'control' && S.status === '') setPause(true);
+}
+document.addEventListener('click', e => { const b = e.target.closest('#review [data-rv]'); if (!b) return;
+  if (b.dataset.rv === 'close') { $('review').hidden = true; return; } openReview(b.dataset.rv === 'bad'); });
+
 /* ---------- démarrage ---------- */
 function start(data) {
   if (data && data.mode) { S.li = data.li || 0; S.pi = data.pi || 0; setSpeed(data.speed || 1); setMode(data.mode); }
