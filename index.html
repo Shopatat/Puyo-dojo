@@ -307,10 +307,11 @@ nav button[aria-current=true],.chips button[aria-current=true]{background:var(--
   .stage{grid-template-rows:auto minmax(0,1fr) auto auto}
   .qacts{display:flex;grid-column:1/-1;grid-row:3;gap:6px}
   .qacts .btn{flex:1;min-height:38px;padding:4px 6px;font-size:14px;white-space:nowrap}
-  .qacts .btn[hidden]{display:none}
+  .qacts .btn[hidden]{display:none} #qForm[aria-pressed=false]{opacity:.65}
   .pad{grid-row:4}
   .ready{font-size:11px;padding:1px 5px}
 }
+@media(max-width:600px) and (orientation:portrait){ #tipForm{display:none!important} }
 @media(max-height:500px) and (orientation:landscape),(pointer:coarse) and (orientation:landscape) and (min-width:900px) and (max-width:1400px){ .stage{grid-template-rows:minmax(0,1fr) auto} .qacts{display:none} .side .pbtns #pHome{display:inline-flex} .side .pbtns #pLesson{display:none} }
 
 #padmap:not([hidden]){position:fixed;inset:0;z-index:40;background:#0009;display:flex;align-items:center;justify-content:center;padding:16px}
@@ -445,10 +446,10 @@ nav button[aria-current=true],.chips button[aria-current=true]{background:var(--
       <div class="box"><h3>Chaîne</h3><div class="big" id="chain">0</div><div class="pill" style="color:#9fb6c0">meilleure : <b id="best" style="color:#fff">0</b></div><div class="ready" id="readyP" title="La plus longue chaîne que tu déclencherais en ajoutant 1 ou 2 Puyos">prête : <b id="ready">0</b></div></div>
       <div class="box"><h3>Score</h3><div class="big" id="score">0</div><div class="pill" style="color:#9fb6c0"><b id="sent" style="color:#fff">0</b> Ojama envoyés</div></div>
       <div class="box" id="logbox"><h3>Détail</h3><div class="log" id="log">Le détail de chaque maillon s'affiche ici.</div></div>
-      <div class="box" id="tipbox"><h3>Conseil</h3><p id="tipT"></p><div class="tipb"><button class="btn" id="tipSee">Voir</button><button class="btn" id="tipWhy">Pourquoi ?</button><button class="btn" id="tipRead">👁 Lire la chaîne</button><button class="btn" id="tipUndo">Annuler</button></div></div>
+      <div class="box" id="tipbox"><h3>Conseil</h3><p id="tipT"></p><div class="tipb"><button class="btn" id="tipSee">Voir</button><button class="btn" id="tipWhy">Pourquoi ?</button><button class="btn" id="tipRead">👁 Lire la chaîne</button><button class="btn" id="tipUndo">Annuler</button><button class="btn" id="tipForm" hidden aria-pressed="true">Forme ✓</button></div></div>
       <div class="steps" id="steps"><button class="btn" id="stPrev" aria-label="Étape précédente">◀</button><button class="btn" id="stNext" aria-label="Étape suivante">▶</button></div>
     </div>
-    <div class="qacts" id="qacts"><button class="btn" id="qUndo">↶ Annuler</button><button class="btn" id="qReset">⟲ Refaire</button><button class="btn" id="qExplain">? Explique</button><button class="btn pri" id="qNext">Suivant ▶</button></div>
+    <div class="qacts" id="qacts"><button class="btn" id="qUndo">↶ Annuler</button><button class="btn" id="qReset">⟲ Refaire</button><button class="btn" id="qExplain">? Explique</button><button class="btn" id="qForm" hidden>◌ Forme</button><button class="btn pri" id="qNext">Suivant ▶</button></div>
     <div class="pad" id="tpad">
       <div class="pl"><button class="btn" data-k="left" aria-label="Gauche">◀</button><button class="btn" data-k="right" aria-label="Droite">▶</button><button class="btn" data-k="down" aria-label="Descendre">▼</button></div>
       <div class="pr"><button class="btn" data-k="ccw" aria-label="Tourner anti-horaire">↺</button><button class="btn" data-k="cw" aria-label="Tourner horaire">↻</button></div>
@@ -2028,7 +2029,7 @@ function updateTip() {
   if (key === tipKey) return; tipKey = key; tipCur = cur;
   $('tipbox').hidden = key.startsWith('hide');
   $('tipT').textContent = txt; $('tipSee').hidden = !see; $('tipWhy').hidden = !why; $('tipUndo').hidden = !und;
-  $('tipSee').setAttribute('aria-pressed', String(!!S.ghostOn)); $('tipSee').textContent = S.ghostOn ? 'Cacher' : 'Voir';
+  $('tipSee').setAttribute('aria-pressed', String(!!S.ghostOn)); $('tipSee').textContent = S.ghostOn ? 'Cacher' : 'Voir'; syncForm();
 }
 function openWhy() {
   if (!tipCur) return;
@@ -2239,7 +2240,7 @@ function drawPlan() {
   const r = guideRes(), g = S.g; if (!r || !r.plan) return; const F = r.plan.F, b = S.board;
   cx.save(); cx.font = `800 ${Math.round(C * 0.38)}px Nunito, sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle';
   for (let x = 0; x < 6; x++) for (let y = 0; y < 12; y++) {
-    const v = F[x * 13 + y]; if (!v || b[x][y]) continue;
+    const v = F[x * 13 + y]; if (!v || b[x][y] || !bForm) continue;
     const px = (x + 0.5) * C, py = sy(y) + C / 2;
     blob(cx, px, py, C, v, 0.26);
     cx.strokeStyle = COL[v]; cx.globalAlpha = 0.75; cx.lineWidth = 2; cx.setLineDash([4, 4]); cx.beginPath(); cx.arc(px, py, C * 0.4, 0, 7); cx.stroke(); cx.setLineDash([]);
@@ -2613,9 +2614,9 @@ function drawPattern() {
   cx.save(); cx.font = `800 ${Math.round(C * 0.4)}px Nunito, sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle';
   for (const c of cells) {
     const px = (c.x + 0.5) * C, py = sy(c.y) + C / 2, v = S.map[c.l];
-    cx.strokeStyle = v ? COL[v] : '#6d8792'; cx.lineWidth = 2; cx.setLineDash([4, 4]);
-    cx.beginPath(); cx.arc(px, py, C * 0.4, 0, 7); cx.stroke();
-    if (v && !(b && b[c.x][c.y])) { cx.save(); cx.globalAlpha = 0.28; cx.fillStyle = COL[v]; cx.beginPath(); cx.arc(px, py, C * 0.36, 0, 7); cx.fill(); cx.restore(); }
+    if (bForm) { cx.strokeStyle = v ? COL[v] : '#6d8792'; cx.lineWidth = 2; cx.setLineDash([4, 4]);
+    cx.beginPath(); cx.arc(px, py, C * 0.4, 0, 7); cx.stroke(); }
+    if (bForm && v && !(b && b[c.x][c.y])) { cx.save(); cx.globalAlpha = 0.28; cx.fillStyle = COL[v]; cx.beginPath(); cx.arc(px, py, C * 0.36, 0, 7); cx.fill(); cx.restore(); }
     if (b && b[c.x][c.y] && b[c.x][c.y] !== v) { cx.setLineDash([]); cx.strokeStyle = '#ff3b3b'; cx.lineWidth = 4; const k = C * 0.25; cx.beginPath(); cx.moveTo(px - k, py - k); cx.lineTo(px + k, py + k); cx.moveTo(px + k, py - k); cx.lineTo(px - k, py + k); cx.stroke(); }
   }
   const px = (tx + 0.5) * C, py = sy(ty) + C / 2; cx.setLineDash([]); cx.strokeStyle = '#ffffff'; cx.globalAlpha = 0.4 + 0.4 * Math.abs(Math.sin(S.popAnim / 300));
@@ -2704,6 +2705,7 @@ function press(k, on) {
   else if (k === 'hint') hint();
   else if (k === 'reset') { if (S.guide) quitGuide(); else setup(); }
   else if (k === 'redo') redo();
+  else if (k === 'form') toggleForm();
   else if (k === 'read') { if (S.guide && S.guide.read) stopReading(); else startReading(); }
   else if (k === 'why') { if (!$('tipmodal').hidden) $('tipmodal').hidden = true; else if (!$('tipWhy').hidden && !$('tipbox').hidden) openWhy(); else if (S.mode === 'lecon' && !$('bExplain').hidden) $('bExplain').click(); }
   else if (k === 'home') { if ($('home').hidden) openHome(); else closeHome(); }
@@ -2714,7 +2716,7 @@ function press(k, on) {
   else if (k === 'banner') $('banB').click();
   else act(k);
 }
-const KEYS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowDown: 'down', ArrowUp: 'place', KeyX: 'ccw', KeyZ: 'ccw', KeyC: 'cw', Space: 'pause', KeyP: 'pause', KeyU: 'undo', Backspace: 'undo', KeyY: 'redo', KeyW: 'why', KeyL: 'read', Escape: 'home', KeyH: 'hint', KeyR: 'reset', Minus: 'slower', NumpadSubtract: 'slower', Equal: 'faster', NumpadAdd: 'faster', Enter: 'banner', PageUp: 'prev', PageDown: 'next' };
+const KEYS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowDown: 'down', ArrowUp: 'place', KeyX: 'ccw', KeyZ: 'ccw', KeyC: 'cw', Space: 'pause', KeyP: 'pause', KeyU: 'undo', Backspace: 'undo', KeyY: 'redo', KeyW: 'why', KeyL: 'read', Escape: 'home', KeyH: 'hint', KeyR: 'reset', KeyF: 'form', Minus: 'slower', NumpadSubtract: 'slower', Equal: 'faster', NumpadAdd: 'faster', Enter: 'banner', PageUp: 'prev', PageDown: 'next' };
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' && e.target.type === 'range' && e.code.startsWith('Arrow')) return;
   const k = KEYS[e.code]; if (!k) return; e.preventDefault(); if (e.repeat) return;
@@ -2734,10 +2736,12 @@ document.querySelectorAll('#tpad button').forEach(b => {
    Les boutons sont lus par POSITION : 0 = bas, 1 = droite, 2 = gauche, 3 = haut.
    Sur une 8BitDo (disposition Nintendo) : B tourne à gauche, A à droite, comme dans le jeu sur Switch. */
 const PAD_DPAD = { 14: 'left', 15: 'right', 13: 'down', 12: 'place' };
-const PAD_DEF = { 0: 'ccw', 1: 'cw', 2: 'hint', 3: 'why', 4: 'slower', 5: 'faster', 6: 'undo', 7: 'redo', 8: 'reset', 9: 'pause', 10: 'read', 11: 'read', 16: 'home' };
-const ACTIONS = [['ccw', 'Tourner anti-horaire'], ['cw', 'Tourner horaire'], ['down', 'Descendre'], ['hint', 'Aide visuelle (Voir)'], ['why', 'Pourquoi ? / Explique-moi'], ['read', 'Lire la chaîne'],
+const PAD_DEF = { 0: 'ccw', 1: 'cw', 2: 'hint', 3: 'why', 4: 'slower', 5: 'faster', 6: 'undo', 7: 'redo', 8: 'reset', 9: 'pause', 10: 'read', 11: 'form', 16: 'home' };
+const ACTIONS = [['ccw', 'Tourner anti-horaire'], ['cw', 'Tourner horaire'], ['down', 'Descendre'], ['hint', 'Aide visuelle (Voir)'], ['why', 'Pourquoi ? / Explique-moi'], ['read', 'Lire la chaîne'], ['form', 'Forme en pointillés (masquer / afficher)'],
   ['undo', 'Annuler le coup'], ['redo', 'Refaire le coup'], ['reset', 'Recommencer'], ['pause', 'Pause'], ['slower', 'Ralentir'], ['faster', 'Accélérer'], ['prev', 'Exercice précédent'], ['next', 'Exercice suivant'], ['home', 'Accueil']];
 let PADUSER = {}; try { PADUSER = JSON.parse(localStorage.getItem('puyodojo.padmap') || 'null') || { ...PAD_DEF }; } catch (e) { PADUSER = { ...PAD_DEF }; }
+// ancienne disposition (L3 et R3 = Lire la chaîne) : R3 passe à « Forme du schéma »
+if (PADUSER[10] === 'read' && PADUSER[11] === 'read' && !Object.values(PADUSER).includes('form')) PADUSER[11] = 'form';
 let PADMAP = {};
 function buildPadMap() { PADMAP = { ...PAD_DPAD }; for (const [i, k] of Object.entries(PADUSER)) if (k && !PAD_DPAD[i]) PADMAP[i] = k; }
 buildPadMap();
@@ -2839,7 +2843,7 @@ function padTestTick() {
   $('ptout').textContent = L.join('\n');
   requestAnimationFrame(padTestTick);
 }
-$('tipRead').onclick = startReading; $('tipSee').onclick = hint; $('tipWhy').onclick = openWhy; $('tipUndo').onclick = undo; $('tmClose').onclick = () => { $('tipmodal').hidden = true; };
+$('tipRead').onclick = startReading; $('tipForm').onclick = toggleForm; $('tipSee').onclick = hint; $('tipWhy').onclick = openWhy; $('tipUndo').onclick = undo; $('tmClose').onclick = () => { $('tipmodal').hidden = true; };
 $('bPadTest').onclick = () => { if (typeof closeSheets === 'function') closeSheets(); $('padtest').hidden = false; requestAnimationFrame(padTestTick); };
 $('ptClose').onclick = () => { $('padtest').hidden = true; };
 $('bLex').onclick = openLexique; $('lexClose').onclick = () => { $('lexique').hidden = true; };
@@ -3117,7 +3121,7 @@ $('home').addEventListener('click', e => {
   closeHome();
 });
 $('bHome').onclick = openHome; $('pHome').onclick = openHome;
-$('qUndo').onclick = undo; $('qReset').onclick = setup; $('qExplain').onclick = () => $('bExplain').click();
+$('qUndo').onclick = undo; $('qForm').onclick = toggleForm; $('qReset').onclick = setup; $('qExplain').onclick = () => $('bExplain').click();
 $('qNext').onclick = () => { hideBanner(); if (S.mode === 'lecon') { if (!schemaNext()) goLesson(1); } else setup(); };
 document.addEventListener('click', e => { const b = e.target.closest('[data-cg]'); if (!b) return; S.cgoal = +b.dataset.cg; try { localStorage.setItem('puyodojo.cgoal', String(S.cgoal)); } catch (e2) {} setup(); });
 
@@ -3301,6 +3305,18 @@ const BUILD_LV = {"st31": [2, 3, 4, 5, 6], "st22": [2, 3, 4, 5, 6], "sand": [2, 
 const BUILD_ORDER = ['st31', 'st22', 'gtr', 'sand', 'crepe', 'aval', 'chute', 'fold', 'mixst', 'mixsd'];
 const PuyoBuild = makeBuilder(PuyoAI);
 let BST = {}; try { BST = JSON.parse(localStorage.getItem('puyodojo.build') || '{}') || {}; } catch (e) {}
+let bForm = true; try { bForm = localStorage.getItem('puyodojo.bform') !== '0'; } catch (e) {}
+// afficher / masquer la forme cible en pointillés (schéma + réserve), mémorisé
+function toggleForm() {
+  if (!formMode()) return;
+  bForm = !bForm; try { localStorage.setItem('puyodojo.bform', bForm ? '1' : '0'); } catch (e) {}
+  tipKey = ''; bOptKey = ''; renderPanel(); syncForm();
+  say(bForm ? 'Forme en pointillés affichée.' : 'Forme en pointillés masquée (le conseil de la paire reste).');
+}
+// modes où une forme cible est dessinée en pointillés pendant qu'on joue
+function formMode() { return (S.mode === 'build' && S.b && S.b.aid < 2) || S.mode === 'atelier' || (S.mode === 'guide' && S.gLevel >= 1); }
+function syncForm() { const b = $('tipForm'); if (!b) return; b.hidden = !!S.guide || !formMode(); b.setAttribute('aria-pressed', String(bForm)); b.textContent = bForm ? 'Forme ✓' : 'Forme ✗'; b.title = bForm ? 'Masquer la forme en pointillés' : 'Afficher la forme en pointillés';
+  const q = $('qForm'); if (q) { q.hidden = b.hidden; q.setAttribute('aria-pressed', String(bForm)); q.textContent = bForm ? '◌ Forme ✓' : '◌ Forme ✗'; q.title = b.title; } }
 function bSave() { try { localStorage.setItem('puyodojo.build', JSON.stringify(BST)); } catch (e) {} }
 function bPrefs(id) { const P = BST[id] = Object.assign({ n: (BUILD_LV[id] || [0])[0], aid: 0, spd: 0.4, streak: 0, wins: 0 }, BST[id] || {}); if (!(BUILD_LV[id] || []).includes(P.n)) P.n = (BUILD_LV[id] || [0])[0]; return P; }
 const AIDN = ['Guidé', 'Si tu hésites', 'Seul'];
@@ -3441,8 +3457,8 @@ function drawBuild() {
     if (num && S.b.aid === 0) { cx.globalAlpha = alpha; cx.font = `900 ${Math.round(C * 0.32)}px Nunito, sans-serif`; cx.lineWidth = 3; cx.strokeStyle = '#141c6b'; cx.fillStyle = '#fff'; cx.strokeText(num, px, py); cx.fillText(num, px, py); }
     cx.globalAlpha = 1; };
   for (const i of T.cells) { if (a[i]) { if (c.bad.includes(i)) { const x = (i / H) | 0, y = i % H, px = (x + 0.5) * C, py = sy(y) + C / 2, k = C * 0.25; cx.strokeStyle = '#ff3b3b'; cx.lineWidth = 4; cx.beginPath(); cx.moveTo(px - k, py - k); cx.lineTo(px + k, py + k); cx.moveTo(px + k, py - k); cx.lineTo(px - k, py + k); cx.stroke(); } continue; }
-    ring(i, T.a[i], [4, 4], 0.9, T.fate[i]); }
-  if (U) for (const i of U.cells) { if (T.a[i] || a[i]) continue; ring(i, U.a[i], [2, 5], 0.45, ''); }
+    if (bForm) ring(i, T.a[i], [4, 4], 0.9, T.fate[i]); }
+  if (U && bForm) for (const i of U.cells) { if (T.a[i] || a[i]) continue; ring(i, U.a[i], [2, 5], 0.45, ''); }
   // déclencheur
   if (c.done) { const x = T.trig.x, y = h[x]; if (y < 12) { cx.globalAlpha = 0.6 + 0.4 * Math.sin(S.popAnim / 160); cx.font = `900 ${Math.round(C * 0.6)}px Nunito, sans-serif`; cx.fillStyle = '#ffd23f'; cx.fillText('★', (x + 0.5) * C, sy(y) + C / 2); cx.globalAlpha = 1; } }
   cx.restore();
@@ -3488,25 +3504,27 @@ function renderBuildPanel() {
     el._top = top;
   } else if (A && A.best) h += `<p class="ohelp">${S.b.aid === 1 ? 'Le conseil arrive si tu hésites.' : 'Mode Seul : pas d’aide pendant la partie.'}</p>`;
   h += `<p class="blg">${['chain', 'reserve', 'trash', 'pop'].map(k => `<span style="color:${BLBL[k][1]}">● ${BLBL[k][0]}</span>`).join(' ')}</p>`;
-  h += `<div class="gtools"><button class="btn" data-baid="next">Aide : ${AIDN[S.b.aid]}</button><button class="btn" data-brev="1">📋 Revue</button></div>`;
+  h += `<div class="gtools"><button class="btn" data-baid="next">Aide : ${AIDN[S.b.aid]}</button>${S.b.aid < 2 ? `<button class="btn" data-bform="1" aria-pressed="${bForm}">Forme : ${bForm ? 'visible' : 'masquée'}</button>` : ''}<button class="btn" data-brev="1">📋 Revue</button></div>`;
   el.innerHTML = h; el.hidden = false;
 }
 function buildLessonHTML() {
   const Sc = bSchema(), P = bPrefs(Sc.id), lv = BUILD_LV[Sc.id] || [];
   return `<div class="chap">Construire en vraie partie · ${Sc.name}</div><h2>Construis ${Sc.short || Sc.name}, avec ce qui tombe</h2>
-  <p>Tirage officiel, paires au hasard, chute automatique. La forme à construire est en pointillés (le chiffre = le maillon où chaque Puyo éclatera). À chaque paire, le conseil cherche la pose qui fait avancer la forme vers <b>la plus longue chaîne</b>, et dit pourquoi en un mot :</p>
+  <p>Tirage officiel, paires au hasard, chute automatique. La forme à construire est en pointillés (le chiffre = le maillon où chaque Puyo éclatera). Trop d’infos ? Le bouton « Forme » la masque (manette : R3 par défaut, clavier : F). À chaque paire, le conseil cherche la pose qui fait avancer la forme vers <b>la plus longue chaîne</b>, et dit pourquoi en un mot :</p>
   <p><b style="color:#2e9e4f">Chaîne</b> : le Puyo prend sa place dans le schéma. <b style="color:#2c6e8a">Réserve</b> : il va sur le haut, là où viendra le maillon suivant. <b style="color:#b8860b">Poubelle</b> : il ne sert pas, on le range dans la zone jaune, loin des groupes et du déclencheur. <b style="color:#c2369b">Éclater</b> : rarement, 4 inutiles éclatent pour faire de la place.</p>
   <p>La règle des pros : on évite de faire éclater les Puyos inutiles un par un (ça gaspille et ça abîme le plan). On les range, ou on les garde pour la suite.</p>
   <div class="hsec" style="color:inherit">Maillons</div><div class="cgoal">${lv.map(n => `<button data-bn="${n}" aria-pressed="${n === S.b.n0}">${n}</button>`).join('')}</div>
   <div class="hsec" style="color:inherit">Aide</div><div class="cgoal">${AIDN.map((t, i) => `<button data-baid="${i}" aria-pressed="${i === S.b.aid}">${t}</button>`).join('')}</div>
+  <div class="hsec" style="color:inherit">Forme en pointillés</div><div class="cgoal"><button data-bform="1" aria-pressed="${bForm}">${bForm ? 'Visible' : 'Masquée'}</button></div>
   <p class="small">${cap(AIDD[S.b.aid])}. Vitesse : ${Math.round(P.spd * 100)} %. Elle monte de 15 % après 2 réussites de suite, jusqu’à la vitesse réelle.</p>
   <div class="cgoal">${buildList().map(s => `<button data-bs="${s.id}" aria-pressed="${s.id === Sc.id}">${s.name}</button>`).join('')}</div>`;
 }
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-bo],[data-baid],[data-bn],[data-brev],[data-bs]'); if (!b) return;
+  const b = e.target.closest('[data-bo],[data-baid],[data-bn],[data-brev],[data-bs],[data-bform]'); if (!b) return;
   if (b.closest('#home')) return;   // l'accueil gère ses propres boutons
   if (b.dataset.bo !== undefined) { const o = $('opts')._top && $('opts')._top[+b.dataset.bo]; if (!o || !S.piece) return; S.optHint = { x: o.x, y: 11, rot: o.rot, a: S.piece.a, b: S.piece.b, qt: false }; $('opts').querySelectorAll('.opt').forEach(q => q.classList.toggle('on', q === b)); return; }
   if (b.dataset.brev) { openReview(); return; }
+  if (b.dataset.bform) { toggleForm(); if ($('lesson').contains(b)) $('lesson').innerHTML = buildLessonHTML(); return; }
   if (S.mode !== 'build' || !S.b) return;
   const P = bPrefs(S.b.sc);
   if (b.dataset.baid !== undefined) { P.aid = b.dataset.baid === 'next' ? (S.b.aid + 1) % 3 : +b.dataset.baid; S.b.aid = P.aid; S.b.shown = false; if (P.aid === 0) S.ghostOn = true; bSave(); tipKey = ''; bOptKey = ''; renderPanel(); say(`Aide : ${AIDN[P.aid]}. ${cap(AIDD[P.aid])}.`); return; }
