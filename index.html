@@ -1394,7 +1394,7 @@ function renderPanel() {
   $('bNext').hidden = S.mode === 'libre' || S.mode === 'chantier' || S.mode === 'guide' || S.mode === 'build';
   $('qExplain').hidden = $('bExplain').hidden; $('qNext').hidden = S.status !== 'ok' || S.mode === 'libre' || S.mode === 'guide';
   $('qNext').textContent = S.mode === 'lecon' ? 'Suivant ▶' : 'Encore ▶';
-  $('pTitle').textContent = S.mode === 'lecon' ? (lesson().schema ? lesson().title : `${S.li + 1}. ${lesson().title}`) : S.mode === 'chantier' ? `Chantier : ${S.cgoal} maillons` : S.mode === 'atelier' ? `Atelier : ${pattern().title}` : S.mode === 'guide' ? 'Libre guidé' : S.mode === 'build' ? `Construire : ${bSchema().name}` : 'Bac à sable';
+  $('pTitle').textContent = S.mode === 'lecon' ? (lesson().schema ? lesson().title : `${S.li + 1}. ${lesson().title}`) : S.mode === 'chantier' ? `Chantier : ${S.cgoal} maillons` : S.mode === 'atelier' ? `Atelier : ${pattern().title}` : S.mode === 'guide' ? 'Libre guidé' : S.mode === 'build' ? (isLeg() ? LEG.name : `Construire : ${bSchema().name}`) : 'Bac à sable';
   if (S.mode === 'chantier') {
     $('lesson').innerHTML = `<div class="chap">Chantier · partie normale</div><h2>Monte une longue chaîne</h2><p>Les paires tombent comme dans une vraie partie : <b>tirage officiel</b>, 128 paires avec autant de Puyos de chaque couleur (les 2 premières n'ont que 3 couleurs). Tu vois les 2 paires suivantes.</p><p>Tout l'art est là : <b>ranger</b> ce qui ne sert pas encore, sans boucher ta chaîne, en attendant les couleurs dont tu as besoin.</p><p>Le chiffre <b>« prête »</b> sous Chaîne te dit combien de maillons partiraient si tu déclenchais maintenant. Le <b>Conseil</b> te propose un coup et t'explique pourquoi. La silhouette du coup conseillé est affichée sur le plateau (Cacher pour l'enlever), avec l'étoile du déclencheur.</p><div class="cgoal" id="cgoal">${[5, 7, 10, 12].map(n => `<button data-cg="${n}" aria-pressed="${S.cgoal === n}">${n} maillons</button>`).join('')}</div>`;
     $('goalT').textContent = `Déclenche une chaîne de ${S.cgoal} maillons ou plus`;
@@ -1407,7 +1407,7 @@ function renderPanel() {
     $('lesson').innerHTML = `<div class="chap">Atelier de schémas</div><h2>${P.title}</h2><p>${P.dyn ? 'Tu as appris cette forme pas à pas. Maintenant, vas-y avec de <b>vraies paires au hasard</b>.' : 'La forme à construire est dessinée en pointillés.'} Les couleurs sont libres : dès que tu poses une couleur dans un groupe de la forme, ce groupe prend sa couleur.</p><p>Le <b>coup conseillé</b> s’affiche en fantôme sur le plateau (« Cacher » pour l’enlever), avec le pourquoi dans Conseil. En haut à gauche, <b>« Ici : n/10 »</b> note la place où tu es pendant que tu déplaces la paire : 1 = ça te gêne, 10 = parfait. Chaque coup posé reçoit sa note.</p><p>Une couleur qui ne rentre pas ? Range-la hors de la forme, loin de la case ★.</p><p>${P.tip}</p>`;
     $('goalT').textContent = 'Remplis le schéma puis pose le déclencheur (case qui clignote)';
   } else if (S.mode === 'build') {
-    $('lesson').innerHTML = buildLessonHTML(); $('goalT').textContent = `Construis ${bSchema().short || bSchema().name} (${S.b ? S.b.n : ''} maillons), puis déclenche`; bOptKey = '';
+    $('lesson').innerHTML = buildLessonHTML(); $('goalT').textContent = isLeg() ? `Vise ${LEG.goal} maillons avec ce qui tombe` : `Construis ${bSchema().short || bSchema().name} (${S.b ? S.b.n : ''} maillons), puis prolonge`; bOptKey = '';
   } else if (S.mode === 'guide') {
     $('lesson').innerHTML = `<div class="chap">Libre guidé · vers la plus longue chaîne</div><h2>Joue libre, le guide te montre le chemin</h2><p>Les paires tombent comme en vraie partie (tirage officiel). À chaque paire, le guide cherche <b>la plus longue chaîne que ton plateau peut encore devenir</b>, quel que soit ce qu’il y a dessus, et la dessine : les Puyos qui manquent en transparence, avec le <b>numéro de leur maillon</b>, et le déclencheur ★.</p><p>Il garde le même plan tant que tu le suis. Si une paire n’y rentre pas, il la range sans gêner, ou il change de plan et te dit pourquoi. Le panneau dit aussi <b>à quelle forme ressemble ta base</b> (escalier, GTR, sandwich…) et par où passera la chaîne (virage, 2e étage).</p><p>Tu choisis l’aide : <b>libre</b> (rien sur le plateau), <b>plan</b> (le plan seul, à toi de trouver les coups) ou <b>plan + coup</b> (le coup conseillé en silhouette et son pourquoi).</p><div class="gtools"><button class="btn" data-ga="lvl">Aide : ${['libre', 'plan', 'plan + coup'][S.gLevel]}</button><button class="btn" data-ga="surprise">🎲 Plateau surprise</button><button class="btn" data-ga="edit">✎ ${S.gEdit ? 'Fini' : 'Poser des Puyos'}</button><button class="btn" data-ga="clear">Vider</button></div><p class="pill">Record en mode guidé : <b>${GREC}</b> maillons</p>`;
     $('goalT').textContent = 'La plus longue chaîne possible';
@@ -3088,7 +3088,7 @@ function renderHome() {
   h += `<button class="hcard go" data-i="${nextI}"><div class="lbl">${d ? 'Continuer le parcours' : 'Commencer le parcours'}</div><h2>${nextI + 1}. ${LESSONS[nextI].title}</h2><p>${CHAPTERS[LESSONS[nextI].ch]} · ${d} leçon${d > 1 ? 's' : ''} réussie${d > 1 ? 's' : ''} sur ${n}</p><div class="hbar"><i style="width:${Math.round(d / n * 100)}%"></i></div></button>`;
   h += `<button class="hcard" id="hSch" style="margin-top:2px"><h2>📐 Schémas <span class="tag">Nouveau</span></h2><p>Escalier 3-1 et 2-2, sandwich, GTR, virage, crêpes, mélanges… Choisis une forme et sa longueur, vois toute la série, apprends-la pas à pas.</p></button>`;
   h += `<div class="hsec">S'entraîner</div><div class="hgrid">` +
-    `<div class="hcard hbuild"><h2>🏗 Construire un schéma <span class="tag">Nouveau</span></h2><p>Vraie partie, vrai tirage : la pose conseillée vers ta forme, et quoi faire des Puyos qui ne servent pas (réserve, poubelle, éclater). L’aide diminue et la vitesse monte jusqu’au réel.</p><div class="hpat">${buildList().map(s => `<button data-bs="${s.id}">${s.name}</button>`).join('')}</div></div>` +
+    `<div class="hcard hbuild"><h2>🏗 Construire un schéma <span class="tag">Nouveau</span></h2><p>Vraie partie, vrai tirage : ta forme d’abord, puis le conseil la prolonge vers la plus longue chaîne (virage, 2e étage…). Quoi faire des Puyos qui ne servent pas (réserve, poubelle, éclater). L’aide diminue et la vitesse monte jusqu’au réel. Exercice final : la chaîne de 13.</p><div class="hpat">${buildList().map(s => `<button data-bs="${s.id}">${s.name}</button>`).join('')}<button data-bs="${LEG.id}">🏆 ${LEG.name}</button></div></div>` +
     `<button class="hcard" data-m="guide"><h2>🧭 Libre guidé <span class="tag">Nouveau</span></h2><p>Joue librement : le guide calcule la plus longue chaîne que ton plateau peut devenir, quoi qu’il y ait dessus, et te montre le chemin (forme, maillons, virage). Aide réglable.</p></button>` +
     `<button class="hcard" data-m="chantier"><h2>Chantier <span class="tag">Nouveau</span></h2><p>Une vraie partie, tirage officiel. Monte 5, 7, 10 ou 12 maillons avec ce qui tombe. Le coach te dit où ranger chaque paire, et pourquoi.</p></button>` +
     `<div class="hcard" data-m="atelier"><h2>Atelier de schémas</h2><p>Une forme dessinée en pointillés, des paires au hasard. Choisis :</p><div class="hpat">${PATTERNS.map((P, i) => `<button data-p="${i}">${P.title}</button>`).join('')}</div></div>` +
@@ -3299,11 +3299,90 @@ function makeBuilder(AI) {
   return { tpl, cons, project, advise, labels, context, evalMove, value, landCells, heights, zoneOf, parse };
 }
 
+/* ---------- Le schéma est une priorité, pas une limite ----------
+   On suit la forme choisie tant qu'elle avance (Chaîne / Réserve / Poubelle). Dès qu'elle coince (paire qui la casserait,
+   forme finie, réserve qui attend une couleur qui ne vient pas, plateau trop haut), le planificateur du Libre guidé prend
+   le relais depuis le plateau tel qu'il est et prolonge la chaîne sans plafond (virage, 2e étage…).
+   Simulations (tirage officiel, 12 parties, escalier 3-1 de départ) : ≈ 7,8 maillons en moyenne, jusqu'à 10-12, autant que le
+   planificateur seul, en suivant la forme ~16 paires. L'ancien mode s'arrêtait à la forme (6 au plus). Attente max : 4 paires. */
+function makeHybrid(AI, PP, B) {
+  const H = 13;
+  function ctxAt(st, i) { const s = st.sc.series; return B.context(s[i], s[i + 1], st.colors, 99); }
+  function start(sc, n, colors) {
+    let i = sc.series.findIndex(o => o.n === n); if (i < 0) i = 0;
+    const st = { sc, i, n: sc.series[i].n, colors, free: false, whyK: '', idle: 0, ctx: null };
+    st.ctx = ctxAt(st, i); return st;
+  }
+  const useful = lab => lab.some(o => o.k === 'chain' || o.k === 'reserve');
+  // conseil « schéma » : la meilleure pose qui suit la forme, ou pourquoi la forme ne suffit plus (out)
+  function schema(a, pair, next, st) {
+    if (st.free) return { out: st.whyK };
+    const ctx = st.ctx, c = B.cons(a, ctx.T, ctx.U);
+    if (c.broken) return { out: 'tirage' };
+    if (c.done && !ctx.U) return { out: 'fin' };
+    const list = B.advise(a, pair, next, ctx), best = list[0]; if (!best) return { out: 'haut' };
+    const lab = B.labels(a, pair, best, ctx), e = best.e;
+    if (e.dead) return { out: 'haut' };
+    if (e.dmg || lab.some(o => o.k === 'bad') || (e.V && e.V.pj < ctx.T.chain)) return { out: 'tirage' };
+    const h = B.heights(e.b); if (h[2] >= 9 || h[1] >= 11 || h[3] >= 11) return { out: 'haut' };
+    if (c.done && !useful(lab) && st.idle >= (st.maxIdle ?? 4)) return { out: 'attente' };
+    return { out: '', list, best, lab, c };
+  }
+  // une fois sorti, on ne revient plus au schéma : le plan garde le cap
+  function leave(st, why) { if (!st.free) { st.free = true; st.whyK = why; return true; } return false; }
+  // après chaque pose : compteur d'attente, et la forme grandit quand la réserve est complète
+  function placed(a, st, lab, ch) {
+    if (st.free) return 0;
+    const c = B.cons(a, st.ctx.T, st.ctx.U); st.idle = c.done && lab && !useful(lab) ? st.idle + 1 : 0;
+    let up = 0;
+    while (!ch && st.ctx.U) { const s = st.sc.series, nx2 = s[st.i + 2];
+      if (!B.cons(a, st.ctx.U, nx2 ? B.tpl(nx2) : null).done) break;
+      st.i++; st.n = s[st.i].n; st.ctx = ctxAt(st, st.i); st.idle = 0; up++; }
+    return up;
+  }
+  // rôle des Puyos d'une pose hors schéma, d'après le plan
+  function planLabels(a, pair, m, P, fate) {
+    const d = AI.drop(a, pair, m.x, m.rot), b = d.slice(), ch = AI.chainOf(b), land = B.landCells(a, pair, m.x, m.rot);
+    return land.map(([i, v]) => { const o = { i, x: (i / H) | 0, y: i % H, v, ch, fire: ch >= 3 ? ch : 0, plan: 1 };
+      if (ch >= 3) o.k = 'fire'; else if (ch) o.k = 'pop';
+      else if (P && P.F[i] === v && fate && fate[i]) { o.k = 'chain'; o.link = fate[i]; }
+      else o.k = 'trashOut';
+      return o; });
+  }
+  // coup du plan selon le but : goal 0 = le plus long possible (le planificateur décide quand déclencher)
+  // min : sans but fixé, on ne lance pas une chaîne plus courte que la forme de départ (sauf danger)
+  function planMove(r, goal, a, min) {
+    let mv = r.move, act = r.action; const bf = r.bestFire;
+    if (!goal && min && act === 'fire' && bf && bf.chain < min && !r.danger && r.plan && r.plan.m1 && r.plan.chain > bf.chain) { mv = r.plan.m1; act = 'build'; }
+    if (goal && mv) {
+      // avec un but, on tient plus longtemps : la sécurité passe donc avant (centre plus bas qu'en Libre guidé)
+      const h = a ? B.heights(a) : null, risky = r.danger || (h && (h[2] >= 10 || h[1] >= 11 || h[3] >= 11));
+      if (bf && bf.chain >= goal) { mv = bf.m1; act = 'fire'; }
+      else if (risky && bf) { mv = bf.m1; act = bf.chain >= 3 ? 'fire' : 'clear'; }
+      else if ((act === 'fire' || act === 'prep') && r.plan && r.plan.m1 && (!bf || r.plan.chain > bf.chain)) { mv = r.plan.m1; act = 'build'; }
+    }
+    return { move: mv, action: act };
+  }
+  // pour l'exercice final : la forme qui colle le mieux aux premières paires
+  function pick(a, pair, next, cands, colors, cur) {
+    let best = null;
+    for (const { sc, n } of cands) { const st = start(sc, n, colors), s = schema(a, pair, next, st); if (s.out) continue;
+      const v = s.best.v + (cur && cur.sc.id === sc.id ? 45 : 0); if (!best || v > best.v) best = { v, st }; }
+    return best ? best.st : null;
+  }
+  return { start, schema, leave, placed, planLabels, planMove, pick, useful };
+}
+
 /* ---------- Construire le schéma X : vraie partie, pose conseillée, Chaîne / Réserve / Poubelle / Éclater ---------- */
 // niveaux proposés : ceux que le conseiller réussit au moins 3 fois sur 4 avec le tirage officiel (simulation)
 const BUILD_LV = {"st31": [2, 3, 4, 5, 6], "st22": [2, 3, 4, 5, 6], "sand": [2, 3, 4, 5, 6], "crepe": [2, 3, 4, 5, 6], "gtr": [4, 5, 6], "fold": [6], "mixst": [4, 5], "mixsd": [4, 5, 6], "aval": [3, 4, 5, 6, 7], "chute": [4, 5, 6]};
 const BUILD_ORDER = ['st31', 'st22', 'gtr', 'sand', 'crepe', 'aval', 'chute', 'fold', 'mixst', 'mixsd'];
 const PuyoBuild = makeBuilder(PuyoAI);
+const PuyoHy = makeHybrid(PuyoAI, PuyoPlan, PuyoBuild);
+// exercice final : la chaîne de 13, avec la forme qui colle au tirage
+const LEG = { id: 'leg13', name: 'La chaîne de 13', short: 'la chaîne de 13', goal: 13, ids: ['st31', 'st22', 'gtr', 'sand', 'crepe', 'aval', 'chute'] };
+const isLeg = () => S.bsc === LEG.id;
+function legCands() { return LEG.ids.map(id => ({ sc: SCHEMAS.find(s => s.id === id), n: (BUILD_LV[id] || [0])[0] })).filter(o => o.sc && o.n); }
 let BST = {}; try { BST = JSON.parse(localStorage.getItem('puyodojo.build') || '{}') || {}; } catch (e) {}
 let bForm = true; try { bForm = localStorage.getItem('puyodojo.bform') !== '0'; } catch (e) {}
 // afficher / masquer la forme cible en pointillés (schéma + réserve), mémorisé
@@ -3322,7 +3401,8 @@ function bPrefs(id) { const P = BST[id] = Object.assign({ n: (BUILD_LV[id] || [0
 const AIDN = ['Guidé', 'Si tu hésites', 'Seul'];
 const AIDD = ['le fantôme de la pose conseillée est toujours là, et le jeu va lentement', 'le conseil n’apparaît que si tu hésites plus de 3 secondes (ou avec le bouton Aide)', 'aucune aide pendant la partie, comme en vrai : à la fin, la revue note chaque pose'];
 const BLBL = { chain: ['Chaîne', '#7dff9a'], reserve: ['Réserve', '#9fd8ff'], trash: ['Poubelle', '#ffd23f'], trashOut: ['Rangé', '#ffe9a0'], pop: ['Éclater', '#ff9de0'], fire: ['Déclenche', '#ff9a3d'], bad: ['Casse', '#ff6b6b'], block: ['Gêne', '#ff6b6b'] };
-function bSchema() { return SCHEMAS.find(s => s.id === S.bsc) || SCHEMAS[0]; }
+function bSchema() { return S.mode === 'build' && S.b && S.b.st ? S.b.st.sc : SCHEMAS.find(s => s.id === S.bsc) || SCHEMAS[0]; }
+function bName() { return isLeg() ? LEG.name : bSchema().name; }
 function buildList() { return BUILD_ORDER.map(id => SCHEMAS.find(s => s.id === id)).filter(s => s && BUILD_LV[s.id] && BUILD_LV[s.id].length); }
 function startBuild(id, n) { const P = bPrefs(id); S.bsc = id; if (n && (BUILD_LV[id] || []).includes(n)) P.n = n; bSave(); $('schemas').hidden = true; $('review').hidden = true; closeHome(); setMode('build'); }
 function bCtxFor(n) {
@@ -3331,18 +3411,74 @@ function bCtxFor(n) {
 }
 function buildSetup() {
   if (!S.bsc) S.bsc = 'st31';
-  const P = bPrefs(S.bsc), C0 = bCtxFor(P.n);
-  S.b = { sc: S.bsc, n: C0.o.n, n0: C0.o.n, aid: P.aid, ctx: C0.ctx, log: [], adv: null, advK: '', t0: performance.now(), shown: false, up: 0 };
+  const P = bPrefs(S.bsc), cols = (S.deck && S.deck.colors) || [1, 2, 3, 4];
+  let st;
+  if (isLeg()) st = PuyoHy.pick(new Int8Array(78), S.queue[0], S.queue[1], legCands(), cols) || PuyoHy.start(SCHEMAS[0], 2, cols);
+  else { const Sc = SCHEMAS.find(o => o.id === S.bsc) || SCHEMAS[0]; st = PuyoHy.start(Sc, P.n, cols); }
+  S.b = { sc: S.bsc, st, n: st.n, n0: isLeg() ? LEG.goal : st.n, goal: isLeg() ? LEG.goal : 0, aid: P.aid, ctx: st.ctx, log: [], adv: null, advK: '', t0: performance.now(), shown: false, up: 0, prev: null, pres: null, pend: '', said: '', picks: [st.sc.id] };
   S.grav = true; $('grav').checked = true; setSpeed(P.spd, true);
 }
+function bSync() { S.b.ctx = S.b.st.ctx; S.b.n = S.b.st.n; }
+// le planificateur (le même que le Libre guidé) tourne dans un Worker pour ne pas figer le jeu
+let bWork = null, bSyncP = null;
+function bWorker() {
+  if (bWork !== null) return bWork;
+  try {
+    const src = `const PuyoAI=(${makePuyoAI})();const PP=(${makePuyoPlan})(PuyoAI);let P=null,K='';
+onmessage=e=>{const d=e.data;const k=JSON.stringify(d.cfg);if(k!==K){P=PP.makePlanner(d.cfg);K=k;}
+const r=P.plan(Int8Array.from(d.a),d.cur,d.next,d.prev?{F:Int8Array.from(d.prev.F),chain:d.prev.chain}:null,{evals:d.evals});
+if(r.plan){r.plan.F=Array.from(r.plan.F);}postMessage({key:d.key,r});};`;
+    bWork = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+    bWork.onmessage = e => bApply(e.data.key, e.data.r);
+    bWork.onerror = () => { bWork = false; if (S.b) S.b.pend = ''; };
+  } catch (e) { bWork = false; }
+  return bWork;
+}
+function bApply(key, r) {
+  if (!S.b || key !== S.b.pend) return;
+  if (r.plan) r.plan.F = Int8Array.from(r.plan.F);
+  S.b.pres = { key, r }; S.b.pend = ''; S.b.advK = ''; tipKey = ''; bOptKey = ''; rateCache.k = '';
+}
+// avec un but (chaîne de 13) on tient plus longtemps : le planificateur garde le centre plus bas
+function bPlanRes(key, a, pair, next) {
+  if (S.b.pres && S.b.pres.key === key) return S.b.pres.r;
+  if (S.b.pend === key) return null;
+  S.b.pend = key;
+  const msg = { key, a: Array.from(a), cur: pair, next: next || null, prev: S.b.prev ? { F: Array.from(S.b.prev.F), chain: S.b.prev.chain } : null,
+    cfg: Object.assign({ colors: colorsInPlay() }, GCFG, S.b.goal ? { midPen: 2 } : {}), evals: 6000 };
+  const w = bWorker(); if (w) { w.postMessage(msg); return null; }
+  const k = JSON.stringify(msg.cfg); if (!bSyncP || bSyncP.k !== k) bSyncP = { k, P: PuyoPlan.makePlanner(msg.cfg) };
+  setTimeout(() => { const r = bSyncP.P.plan(Int8Array.from(msg.a), msg.cur, msg.next, msg.prev ? { F: Int8Array.from(msg.prev.F), chain: msg.prev.chain } : null, { evals: 3500 }); bApply(key, r); }, 0);
+  return null;
+}
+// rôle des Puyos d'une pose, selon que le conseil vient du schéma ou du plan prolongé
+function bLabels(A, m) { return A.src === 'plan' ? PuyoHy.planLabels(A.a, A.pair, m, A.plan, A.fate) : PuyoBuild.labels(A.a, A.pair, m, S.b.ctx); }
 function bAdvice() {
   if (S.mode !== 'build' || !S.b || S.phase !== 'control' || !S.piece || S.status) return null;
   const pair = S.queue[S.qi], next = S.queue[S.qi + 1]; if (!pair) return null;
-  const k = S.qi + '|' + S.b.n + '|' + JSON.stringify(S.board); if (S.b.advK === k) return S.b.adv;
-  const a = PuyoAI.flat(S.board), list = PuyoBuild.advise(a, pair, next, S.b.ctx), best = list[0];
-  const lab = best ? PuyoBuild.labels(a, pair, best, S.b.ctx) : [];
-  S.b.adv = { list, best, lab, a, pair, c: PuyoBuild.cons(a, S.b.ctx.T, S.b.ctx.U) }; S.b.advK = k; S.b.t0 = performance.now(); S.b.shown = false;
-  return S.b.adv;
+  const k = S.qi + '|' + S.b.n + '|' + S.b.st.free + '|' + JSON.stringify(S.board); if (S.b.advK === k) return S.b.adv;
+  const a = PuyoAI.flat(S.board), st = S.b.st, fresh = !S.b.adv || S.b.adv.qi !== S.qi;
+  // chaîne de 13 : tant que le plateau est presque vide, on choisit la forme qui colle le mieux aux paires
+  if (isLeg() && !st.free) { let cnt = 0; for (let i = 0; i < a.length; i++) if (a[i]) cnt++;
+    if (cnt < 8) { const p = PuyoHy.pick(a, pair, next, legCands(), st.colors, st); if (p && p.sc.id !== st.sc.id) { S.b.st = p; bSync(); S.b.picks.push(p.sc.id); renderPanel(); } } }
+  const sres = PuyoHy.schema(a, pair, next, S.b.st);
+  let A;
+  if (!sres.out) A = { src: 'schema', list: sres.list, best: sres.best, lab: sres.lab, a, pair, c: sres.c };
+  else {
+    PuyoHy.leave(S.b.st, sres.out);
+    const pk = S.qi + '|' + JSON.stringify(S.board) + '|' + pair.a + pair.b + (next ? next.a + '' + next.b : ''), r = bPlanRes(pk, a, pair, next);
+    if (!r) { S.b.adv = { pending: true, a, pair, qi: S.qi, c: PuyoBuild.cons(a, S.b.ctx.T, S.b.ctx.U) }; if (fresh) { S.b.t0 = performance.now(); S.b.shown = false; } return S.b.adv; }
+    const D = PuyoHy.planMove(r, S.b.goal, a, S.b.n0), P = r.plan, desc = P ? PuyoPlan.describe(P.F, P.trig) : null, fate = desc ? desc.T.fate : null;
+    if (P && D.action === 'build') S.b.prev = { F: P.F, chain: P.chain };
+    const list = (r.rates || []).map(o => ({ x: o.x, rot: o.rot, v: o.v })); if (D.move) { const m0 = list.find(o => o.x === D.move.x && o.rot === D.move.rot); const mx = list.reduce((m, o) => Math.max(m, o.v), -1e9); if (m0) m0.v = mx + 1; else list.push({ x: D.move.x, rot: D.move.rot, v: mx + 1 }); }
+    list.sort((p, q) => q.v - p.v);
+    A = { src: 'plan', r, D, plan: P, fate, desc, list, best: D.move ? { x: D.move.x, rot: D.move.rot } : null, a, pair, c: PuyoBuild.cons(a, S.b.ctx.T, S.b.ctx.U), ready: PuyoAI.info(S.board).pot.chain };
+    A.lab = A.best ? bLabels(A, A.best) : [];
+  }
+  A.qi = S.qi; S.b.adv = A; S.b.advK = k; if (fresh) { S.b.t0 = performance.now(); S.b.shown = false; }
+  // une ligne pour dire pourquoi on sort du schéma (une seule fois)
+  if (A.src === 'plan' && !S.b.said) { S.b.said = bReason(A); S.b.saidQi = S.qi; say(S.b.said); }
+  return A;
 }
 function bVisible() {
   if (!S.b) return false; if (S.b.aid === 0) return true; if (S.b.aid >= 2) return false;
@@ -3356,8 +3492,22 @@ function bLabShort(lab) {
   if (same) return `Les 2 ${CN[lab[0].v]}s → ${BLBL[lab[0].k][0]}${lab[0].k === 'chain' ? ` (maillon ${lab[0].link})` : ''}`;
   return lab.map(o => `${cap(CN[o.v])} → ${BLBL[o.k][0]}${o.k === 'chain' ? ` (maillon ${o.link})` : o.k === 'trash' || o.k === 'trashOut' ? ` (col. ${o.x + 1})` : ''}`).join(' · ');
 }
+// pourquoi la pose conseillée sort du schéma, en une ligne
+function bReason(A) {
+  const st = S.b.st, sh = st.sc.short || st.sc.name, P = A.plan, turn = A.desc && A.desc.turn, n = st.n;
+  const tech = turn ? 'Virage' : 'Prolongement';
+  const head = { fin: `${tech} : ${sh} de ${n} est fini, on continue avec ce qui tombe`, attente: `${tech} : ${sh} attend une couleur qui ne vient pas, on continue autrement`,
+    tirage: `Hors schéma : cette paire casserait ${sh}, on s’adapte`, haut: `${tech} : ${sh} touche le haut, on repart ailleurs` }[st.whyK] || `${tech} : on continue au-delà de ${sh}`;
+  return head + (P ? `. Le plan vise ${P.chain} maillons${turn ? `, virage au maillon ${turn}` : ''}.` : '.');
+}
 function bWhyOne(o, ctx, c, n) {
   const col = CN[o.v], T = ctx.T;
+  if (o.plan) switch (o.k) {
+    case 'fire': return `Ce coup déclenche ${o.fire} maillons.`;
+    case 'pop': return `${cap(col)} → éclater : ça libère de la place sans toucher au plan.`;
+    case 'chain': return `${cap(col)} → chaîne : dans le plan prolongé, il éclatera au maillon ${o.link}.`;
+    default: return `${cap(col)} → rangé en colonne ${o.x + 1} : il ne sert pas au plan pour l’instant, et là il ne gêne rien.`;
+  }
   switch (o.k) {
     case 'fire': return `Le schéma est complet : ce coup déclenche ${o.fire} maillons d’un coup.`;
     case 'chain': return `${cap(col)} → chaîne : il prend sa place dans le schéma, dans le groupe qui éclatera au maillon ${o.link}${o.link === 1 ? ' (le premier, celui que le déclencheur complète)' : ''}.`;
@@ -3373,24 +3523,32 @@ function bWhyOne(o, ctx, c, n) {
 function bWhy(A, lab) {
   const ctx = S.b.ctx, c = A.c, n = S.b.n; lab = lab || A.lab;
   if (!lab.length) return '';
+  if (A.src === 'plan') { const D = A.D || {}, P = A.plan;
+    let t = lab.length === 2 && lab[0].k === lab[1].k && lab[0].v === lab[1].v && lab[0].link === lab[1].link ? bWhyOne(lab[0], ctx, c, n).replace(/^(\S+) →/, 'Les deux ' + CN[lab[0].v] + 's →').replace(/\bil (éclatera|ne sert)/g, 'ils $1').replace(/\bil ne gêne\b/, 'ils ne gênent') : lab.map(o => bWhyOne(o, ctx, c, n)).join(' ');
+    if (D.action === 'fire' && P && P.chain > (lab[0].fire || 0)) t += S.b.goal && lab[0].fire < S.b.goal ? ` Le plateau est trop haut pour tenir jusqu’à ${S.b.goal} sans risque : on lance ce qu’on a.` : ` Le plan pourrait aller jusqu’à ${P.chain}, mais le plateau est trop plein pour le finir sans risque.`;
+    else if (D.action === 'fire') t += ' C’est le maximum que ce plateau permet.';
+    else if (D.action === 'clear') t = 'Le centre monte trop haut : un petit éclatement maintenant te sauve. ' + t;
+    return (S.b.said ? S.b.said + ' ' : '') + t; }
   if (lab[0].k === 'fire') return bWhyOne(lab[0], ctx, c, n);
   let t = lab.length === 2 && lab[0].k === lab[1].k && lab[0].v === lab[1].v && lab[0].link === lab[1].link ? bWhyOne(lab[0], ctx, c, n).replace(/^(\S+) →/, 'Les deux ' + CN[lab[0].v] + 's →').replace(/\bil (prend|se pose|ne sert|ne touche)/g, 'ils $1').replace(/\bsa place\b/, 'leur place') : lab.map(o => bWhyOne(o, ctx, c, n)).join(' ');
   if (lab[0].dmg) t = 'Attention : ça éclate trop tôt et le schéma perd des Puyos. Ici, aucun coup ne sauve toute la forme : c’est le moindre mal, on reconstruit. ' + t;
   return t;
 }
 function bState(A) {
+  if (A.src === 'plan') return A.plan ? `Plan : ${A.plan.chain} maillons · prête maintenant : ${A.ready}${S.b.goal ? ` · but : ${S.b.goal}` : ''}.` : `Prête maintenant : ${A.ready}.`;
   const c = A.c, T = S.b.ctx.T; const tc = c.map[T.trig.a];
-  if (c.done) return `Schéma prêt ✓ Il manque le déclencheur : ${tc ? 'un ' + CN[tc] : 'la bonne couleur'} en colonne ${T.trig.x + 1}. En attendant, range en réserve ou à la poubelle.`;
+  if (c.done) return `Schéma prêt ✓ (${S.b.n} maillons, ★ = déclencheur). On ne s’arrête pas là : on le rallonge vers la plus longue chaîne.`;
   return `Schéma : ${c.filled}/${c.total} Puyos${c.reserve ? ` · réserve : ${c.reserve}` : ''}.`;
 }
 // conseil (boîte à droite du plateau)
 function buildTip() {
   const A = bAdvice(), out = { key: 'bno' + S.status, txt: '', see: false, why: false, und: false, cur: null, hint: null };
+  if (A && A.pending) { out.key = 'bpend' + S.qi; out.txt = 'Le guide cherche comment prolonger ta chaîne…'; return out; }
   if (!A || !A.best) { out.txt = S.status === 'ok' ? 'Schéma lancé ! « Encore » pour une nouvelle partie, ou la revue de tes poses.' : S.status === 'ko' ? 'Partie finie : regarde la revue de tes poses.' : ''; return out; }
   const vis = bVisible();
   out.key = 'b' + S.qi + S.b.n + (vis ? 'v' : 'h') + S.b.aid + A.best.x + '.' + A.best.rot;
   out.und = S.hist.length > 0 && S.b.aid < 2;
-  if (vis) { out.txt = '★ ' + bLabShort(A.lab) + '. ' + bState(A); out.see = true; out.why = true; out.cur = { text: bWhy(A), rep: bState(A) };
+  if (vis) { out.txt = (A.src === 'plan' && S.b.said && S.b.saidQi === S.qi ? S.b.said + ' ' : '') + '★ ' + bLabShort(A.lab) + '. ' + bState(A); out.see = true; out.why = true; out.cur = { text: bWhy(A), rep: bState(A) };
     if (S.ghostOn && S.piece) out.hint = { x: A.best.x, y: 11, rot: A.best.rot, a: S.piece.a, b: S.piece.b, qt: false }; }
   else out.txt = S.b.aid === 1 ? 'À toi. Si tu hésites, le conseil apparaît (ou bouton Aide).' : 'Seul, comme en vrai. La revue de chaque pose arrive à la fin.';
   return out;
@@ -3403,7 +3561,7 @@ function buildHint() {
   say(S.ghostOn ? 'Fantôme de la pose conseillée affiché.' : 'Fantôme caché.');
 }
 function buildRates() {
-  const A = bAdvice(); if (!A) return null; const pair = A.pair, seen = {}, list = [];
+  const A = bAdvice(); if (!A || !A.list) return null; const pair = A.pair, seen = {}, list = [];
   A.list.forEach(o => { const p = { x: o.x, y: 11, rot: o.rot, a: pair.a, b: pair.b, qt: false }; if (!E.fits(S.board, p)) return; const sig = landSig(S.board, p); if (seen[sig]) return; seen[sig] = 1; list.push({ x: o.x, rot: o.rot, v: Math.max(o.v, -1e6), sig }); });
   return list;
 }
@@ -3412,35 +3570,38 @@ function buildMark(p) {
   const A = bAdvice(); if (!A || !A.best) return;
   const a = A.a, pair = A.pair, sig = q => PuyoBuild.landCells(a, pair, q.x, q.rot).map(c => c.join(':')).sort().join(';');
   const ps = sig(p), me = A.list.find(o => sig(o) === ps);
-  const lp = PuyoBuild.labels(a, pair, me || { x: p.x, rot: p.rot }, S.b.ctx);
+  const lp = bLabels(A, me || { x: p.x, rot: p.rot });
   S.b.log.length = Math.min(S.b.log.length, S.qi);
-  S.b.log[S.qi] = { a: a.slice(), pair, played: { x: p.x, rot: p.rot }, best: { x: A.best.x, rot: A.best.rot }, same: sig(A.best) === ps, lp, lb: A.lab, rt: S.lastRt, n: S.b.n, c: A.c, seen: bVisible(), why: bWhy(A), whyMe: bWhy(A, lp) };
+  S.b.log[S.qi] = { a: a.slice(), pair, played: { x: p.x, rot: p.rot }, best: { x: A.best.x, rot: A.best.rot }, same: sig(A.best) === ps, lp, lb: A.lab, rt: S.lastRt, n: S.b.n, c: A.c, seen: bVisible(), why: bWhy(A), whyMe: bWhy(A, lp), src: A.src };
 }
 function buildFeedback(res) {
   const L = S.b.log[S.qi - 1], P = bPrefs(S.b.sc);
-  if (res.chain >= S.b.n) {
-    S.status = 'ok'; P.wins++; P.streak++;
+  // but : la forme de départ (on vise plus long, mais c'est réussi dès qu'on la dépasse), ou 13 pour l'exercice final
+  if (res.chain >= S.b.n0 && res.chain >= 3) {
+    S.status = 'ok'; P.wins++; P.streak++; const rec = res.chain > (P.best || 0); P.best = Math.max(P.best || 0, res.chain);
     let up = '';
     if (P.streak >= 2 && P.spd < 1) { P.spd = Math.min(1, Math.round((P.spd + 0.15) * 20) / 20); P.streak = 0; up = ` Vitesse → ${Math.round(P.spd * 100)} %${P.spd >= 1 ? ' (réelle !)' : ''}.`; }
     else if (P.spd < 1) up = ` Encore ${2 - P.streak} et la vitesse monte.`;
     else if (P.streak >= 2 && P.aid < 2) up = ` Passe à l’aide « ${AIDN[P.aid + 1]} ».`;
     bSave(); renderPanel();
     const rs = S.b.log.filter(Boolean).map(l => l.rt).filter(v => v != null), av = rs.length ? ` Note ${(rs.reduce((x, y) => x + y, 0) / rs.length).toFixed(1).replace('.', ',')}/10.` : '';
-    showBanner('Bravo !', `${res.chain} maillons, ${S.flags.placed} paires.${av}${up}`, 'Encore');
+    showBanner(isLeg() ? 'Légendaire !' : 'Bravo !', `${res.chain} maillons, ${S.flags.placed} paires${rec ? ' · nouveau record' : ` · record ${P.best}`}.${av}${up}`, 'Encore');
     $('banR').hidden = false; return;
   }
-  if (res.chain) { if (L && L.lp[0] && L.lp[0].dmg) say(`Éclatement trop tôt (${res.chain} maillon${res.chain > 1 ? 's' : ''}) : le schéma a perdu des Puyos. Continue, le conseil repart de ce qu’il reste.`); else say('Éclater ✓ Des Puyos inutiles sont partis : de la place en plus, le schéma est intact.'); }
+  if (res.chain >= 3 && isLeg()) { P.best = Math.max(P.best || 0, res.chain); bSave(); say(`${res.chain} maillons (record ${P.best}). Pas encore 13 : continue avec ce qu’il reste, ou « Encore » pour une nouvelle partie.`); }
+  else if (res.chain >= 3 && S.b.st.free) say(`${res.chain} maillons, mais ta forme de départ en valait ${S.b.n0} : continue avec ce qu’il reste.`);
+  else if (res.chain && S.b.st.free) say(`Éclater ✓ ${res.chain > 1 ? res.chain + ' maillons de Puyos inutiles' : 'Des Puyos inutiles'} : de la place en plus pour le plan.`);
+  else if (res.chain) { if (L && L.lp[0] && L.lp[0].dmg) say(`Éclatement trop tôt (${res.chain} maillon${res.chain > 1 ? 's' : ''}) : le schéma a perdu des Puyos. Continue, le conseil repart de ce qu’il reste.`); else say('Éclater ✓ Des Puyos inutiles sont partis : de la place en plus, le schéma est intact.'); }
   else if (L && S.b.aid < 2) say(L.same ? `✓ Comme conseillé : ${bLabShort(L.lp)}.` : `Conseillé : ${bLabShort(L.lb)}. Toi : ${bLabShort(L.lp)}.`);
   else if (S.b.aid >= 2) say('');
   // réserve complète : la forme grandit d'un maillon
-  const ctx = S.b.ctx;
-  if (ctx.U && !res.chain) { const a = PuyoAI.flat(S.board), Sc = bSchema(), i = Sc.series.findIndex(o => o.n === S.b.n), nx2 = Sc.series[i + 2];
-    const cU = PuyoBuild.cons(a, ctx.U, nx2 ? PuyoBuild.tpl(nx2) : null);
-    if (cU.done) { S.b.n = Sc.series[i + 1].n; S.b.ctx = PuyoBuild.context(Sc.series[i + 1], nx2, (S.deck && S.deck.colors) || [1, 2, 3, 4]); S.b.advK = ''; S.b.up++; renderPanel(); say(`Réserve complète : ta forme vaut maintenant ${S.b.n} maillons ! On vise ${S.b.n}.`); } }
+  const up = PuyoHy.placed(PuyoAI.flat(S.board), S.b.st, L && L.src === 'schema' ? L.lp : null, res.chain);
+  if (up) { bSync(); S.b.advK = ''; S.b.up += up; renderPanel(); say(`Réserve complète : ta forme vaut maintenant ${S.b.n} maillons ! Et on continue.`); }
 }
 // forme cible en pointillés, réserve, zone poubelle (masqués en mode Seul)
 function drawBuild() {
   if (!S.b || S.b.aid >= 2 || S.phase === 'anim') return;
+  if (S.b.st.free) { drawBuildPlan(); return; }
   const ctx = S.b.ctx, T = ctx.T, U = ctx.U, a = PuyoAI.flat(S.board), c = PuyoBuild.cons(a, T, U), H = 13;
   const h = PuyoBuild.heights(a);
   // zone poubelle (colonnes voisines réunies en un seul cadre)
@@ -3463,12 +3624,26 @@ function drawBuild() {
   if (c.done) { const x = T.trig.x, y = h[x]; if (y < 12) { cx.globalAlpha = 0.6 + 0.4 * Math.sin(S.popAnim / 160); cx.font = `900 ${Math.round(C * 0.6)}px Nunito, sans-serif`; cx.fillStyle = '#ffd23f'; cx.fillText('★', (x + 0.5) * C, sy(y) + C / 2); cx.globalAlpha = 1; } }
   cx.restore();
 }
+// hors schéma : le plan prolongé, comme dans le Libre guidé (Puyos qui manquent en pointillés + numéro du maillon, ★ déclencheur)
+function drawBuildPlan() {
+  const A = S.b.adv; if (!A || A.src !== 'plan' || !A.plan) return;
+  const P = A.plan, a = PuyoAI.flat(S.board), H = 13;
+  cx.save(); cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  if (bForm) for (let i = 0; i < P.F.length; i++) { const v = P.F[i]; if (!v || a[i]) continue; const x = (i / H) | 0, y = i % H; if (y > 11) continue;
+    const px = (x + 0.5) * C, py = sy(y) + C / 2, n = A.fate ? A.fate[i] : 0;
+    cx.globalAlpha = 0.85; cx.strokeStyle = COL[v]; cx.lineWidth = 2; cx.setLineDash([4, 4]); cx.beginPath(); cx.arc(px, py, C * 0.4, 0, 7); cx.stroke(); cx.setLineDash([]);
+    cx.globalAlpha = 0.25; cx.fillStyle = COL[v]; cx.beginPath(); cx.arc(px, py, C * 0.34, 0, 7); cx.fill();
+    if (n && S.b.aid === 0) { cx.globalAlpha = 0.9; cx.font = `900 ${Math.round(C * 0.32)}px Nunito, sans-serif`; cx.lineWidth = 3; cx.strokeStyle = '#141c6b'; cx.fillStyle = '#fff'; cx.strokeText(n, px, py); cx.fillText(n, px, py); } }
+  const t = P.trig; if (t && t.chain) { let y = 0; while (y < H && P.F[t.x * H + y]) y++; if (y < 12) { cx.globalAlpha = 0.6 + 0.4 * Math.sin(S.popAnim / 160); cx.font = `900 ${Math.round(C * 0.6)}px Nunito, sans-serif`; cx.fillStyle = '#ffd23f'; cx.fillText('★', (t.x + 0.5) * C, sy(y) + C / 2); } }
+  cx.globalAlpha = 1; cx.restore();
+}
 // étiquettes au-dessus du fantôme
 function drawBuildTags() {
   if (S.mode !== 'build' || !S.b || S.phase !== 'control' || !S.piece) return;
   const A = S.b.adv; if (!A || S.b.advK.split('|')[0] !== String(S.qi)) return;
   let lab = null;
-  if (S.optHint) lab = PuyoBuild.labels(A.a, A.pair, S.optHint, S.b.ctx);
+  if (!A.best) return;
+  if (S.optHint) lab = bLabels(A, S.optHint);
   else if (S.hint && bVisible() && S.hint.x === A.best.x && S.hint.rot === A.best.rot) lab = A.lab;
   if (!lab) return;
   cx.save(); cx.font = `900 ${Math.max(9, Math.round(C * 0.3))}px Nunito, sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle';
@@ -3492,32 +3667,39 @@ function renderBuildPanel() {
   if (S.phase === 'anim') { el.classList.add('wait'); return; }
   el.classList.remove('wait');
   const A = bAdvice(), vis = A && bVisible(), P = bPrefs(S.b.sc);
-  const key = 'B' + S.qi + S.b.n + S.b.aid + vis + S.status + (A ? A.best && A.best.x + '.' + A.best.rot : '') + JSON.stringify(S.board).length; if (key === bOptKey && !el.hidden) return; bOptKey = key;
-  const c = A ? A.c : PuyoBuild.cons(PuyoAI.flat(S.board), S.b.ctx.T, S.b.ctx.U);
-  const gt = `🎯 ${S.b.n} maillons · forme ${c.filled}/${c.total}${c.done ? ' · prête ✓' : ''}`; if ($('goalT').textContent !== gt) $('goalT').textContent = gt;
-  let h = `<h3>Construire <span class="glv">${AIDN[S.b.aid]}</span></h3>`;
-  h += `<p class="seek">🎯 <b>${bSchema().name}, ${S.b.n} maillons</b> · forme <b>${c.filled}/${c.total}</b>${c.reserve ? ` · réserve ${c.reserve}` : ''} · vitesse ${Math.round(P.spd * 100)} %</p>`;
+  const key = 'B' + S.qi + S.b.n + S.b.aid + vis + S.status + S.b.st.free + (A ? A.src + (A.best && A.best.x + '.' + A.best.rot) : '') + JSON.stringify(S.board).length; if (key === bOptKey && !el.hidden) return; bOptKey = key;
+  const c = A ? A.c : PuyoBuild.cons(PuyoAI.flat(S.board), S.b.ctx.T, S.b.ctx.U), pl = A && A.src === 'plan' ? A : null, lg = isLeg() ? `🏆 ${LEG.goal} · ` : '';
+  const gt = pl ? `${lg}🎯 Plan : ${pl.plan ? pl.plan.chain : '?'} maillons · prête : ${pl.ready}` : A && A.pending ? `${lg}Le guide prolonge ta chaîne…` : `${lg}🎯 ${bSchema().name} ${S.b.n} · forme ${c.filled}/${c.total}${c.done ? ' · prête ✓' : ''}`; if ($('goalT').textContent !== gt) $('goalT').textContent = gt;
+  let h = `<h3>${isLeg() ? 'Chaîne de 13' : 'Construire'} <span class="glv">${AIDN[S.b.aid]}</span></h3>`;
+  if (isLeg()) h += `<p class="seek">Forme choisie : <b>${bSchema().name}</b>${S.b.picks.length > 1 ? ` (le tirage a fait changer : ${S.b.picks.map(id => (SCHEMAS.find(o => o.id === id) || {}).name).join(' → ')})` : ' : elle colle le mieux aux premières paires'} · record ${P.best || 0}</p>`;
+  if (!pl && S.b.st.free) h += `<p class="seek">${S.b.said || ''} Le guide prolonge ta chaîne…</p>`;
+  else if (pl) h += `<p class="seek">${S.b.said || ''} ${pl.plan ? `🎯 <b>${pl.plan.chain} maillons</b> possibles · prête : <b>${pl.ready}</b> · reste ≈ ${pl.plan.todo} Puyos` : ''} · vitesse ${Math.round(P.spd * 100)} %</p>`;
+  else h += `<p class="seek">🎯 <b>${bSchema().name}, ${S.b.n} maillons</b> · forme <b>${c.filled}/${c.total}</b>${c.reserve ? ` · réserve ${c.reserve}` : ''} · puis on prolonge · vitesse ${Math.round(P.spd * 100)} %</p>`;
   if (A && A.best && vis) {
     const seen = {}, top = [];
     for (const o of A.list) { const s = PuyoBuild.landCells(A.a, A.pair, o.x, o.rot).map(q => q.join(':')).sort().join(';'); if (seen[s]) continue; seen[s] = 1; top.push(o); if (top.length >= 3) break; }
-    h += top.map((o, i) => { const lb = i ? PuyoBuild.labels(A.a, A.pair, o, S.b.ctx) : A.lab; return `<button class="opt" data-bo="${i}"><span class="ic">${i ? i + 1 : '★'}</span><span><b>${cap(moveText(A.pair, o))}</b><i>${bLabShort(lb)}${i ? '' : ' · le meilleur'}</i></span></button>`; }).join('');
+    h += top.map((o, i) => { const lb = i ? bLabels(A, o) : A.lab; return `<button class="opt" data-bo="${i}"><span class="ic">${i ? i + 1 : '★'}</span><span><b>${cap(moveText(A.pair, o))}</b><i>${bLabShort(lb)}${i ? '' : ' · le meilleur'}</i></span></button>`; }).join('');
     el._top = top;
   } else if (A && A.best) h += `<p class="ohelp">${S.b.aid === 1 ? 'Le conseil arrive si tu hésites.' : 'Mode Seul : pas d’aide pendant la partie.'}</p>`;
-  h += `<p class="blg">${['chain', 'reserve', 'trash', 'pop'].map(k => `<span style="color:${BLBL[k][1]}">● ${BLBL[k][0]}</span>`).join(' ')}</p>`;
+  h += `<p class="blg">${(pl ? ['chain', 'trashOut', 'pop'] : ['chain', 'reserve', 'trash', 'pop']).map(k => `<span style="color:${BLBL[k][1]}">● ${BLBL[k][0]}</span>`).join(' ')}</p>`;
   h += `<div class="gtools"><button class="btn" data-baid="next">Aide : ${AIDN[S.b.aid]}</button>${S.b.aid < 2 ? `<button class="btn" data-bform="1" aria-pressed="${bForm}">Forme : ${bForm ? 'visible' : 'masquée'}</button>` : ''}<button class="btn" data-brev="1">📋 Revue</button></div>`;
   el.innerHTML = h; el.hidden = false;
 }
 function buildLessonHTML() {
-  const Sc = bSchema(), P = bPrefs(Sc.id), lv = BUILD_LV[Sc.id] || [];
-  return `<div class="chap">Construire en vraie partie · ${Sc.name}</div><h2>Construis ${Sc.short || Sc.name}, avec ce qui tombe</h2>
-  <p>Tirage officiel, paires au hasard, chute automatique. La forme à construire est en pointillés (le chiffre = le maillon où chaque Puyo éclatera). Trop d’infos ? Le bouton « Forme » la masque (manette : R3 par défaut, clavier : F). À chaque paire, le conseil cherche la pose qui fait avancer la forme vers <b>la plus longue chaîne</b>, et dit pourquoi en un mot :</p>
-  <p><b style="color:#2e9e4f">Chaîne</b> : le Puyo prend sa place dans le schéma. <b style="color:#2c6e8a">Réserve</b> : il va sur le haut, là où viendra le maillon suivant. <b style="color:#b8860b">Poubelle</b> : il ne sert pas, on le range dans la zone jaune, loin des groupes et du déclencheur. <b style="color:#c2369b">Éclater</b> : rarement, 4 inutiles éclatent pour faire de la place.</p>
+  const Sc = bSchema(), P = bPrefs(S.bsc), lv = BUILD_LV[Sc.id] || [], leg = isLeg();
+  const intro = leg ? `<div class="chap">Exercice final · tout ce que tu as appris</div><h2>La chaîne de 13</h2>
+  <p>La chaîne légendaire. Pas de forme imposée : au début, le guide regarde les premières paires et choisit la forme qui leur colle le mieux (escalier, GTR, sandwich, crêpes, avalanche, chute). Il la suit tant qu’elle avance, puis il la prolonge avec ce qui tombe : virage, 2e étage… Il ne déclenche qu’à 13, ou si le plateau devient dangereux.</p>
+  <p>C’est dur, même pour le guide : en simulation, il y arrive environ une partie sur dix. Ton record est gardé : vise-le d’abord, puis 13.</p>`
+  : `<div class="chap">Construire en vraie partie · ${Sc.name}</div><h2>Construis ${Sc.short || Sc.name}, puis prolonge</h2>
+  <p>Tirage officiel, paires au hasard, chute automatique. ${Sc.short ? cap(Sc.short) : 'La forme'} est la <b>priorité</b>, pas une limite : le conseil la suit tant qu’elle avance. Quand elle coince (une paire qui la casserait, la forme finie, une couleur qui ne vient pas, le haut du plateau), il continue vers <b>la plus longue chaîne</b> avec ce qui tombe : virage, 2e étage, autre forme. Il te dit pourquoi en une ligne. Comme un pro : des habitudes, mais il s’adapte aux paires.</p>
+  <p>La forme est en pointillés (le chiffre = le maillon où chaque Puyo éclatera), puis le plan prolongé. Trop d’infos ? Le bouton « Forme » les masque (manette : R3 par défaut, clavier : F).</p>`;
+  return intro + `<p><b style="color:#2e9e4f">Chaîne</b> : le Puyo prend sa place dans la forme ou dans le plan. <b style="color:#2c6e8a">Réserve</b> : il va sur le haut, là où viendra le maillon suivant. <b style="color:#b8860b">Poubelle</b> / <b style="color:#b8860b">Rangé</b> : il ne sert pas, on le range là où il ne gêne rien. <b style="color:#c2369b">Éclater</b> : rarement, 4 inutiles éclatent pour faire de la place.</p>
   <p>La règle des pros : on évite de faire éclater les Puyos inutiles un par un (ça gaspille et ça abîme le plan). On les range, ou on les garde pour la suite.</p>
-  <div class="hsec" style="color:inherit">Maillons</div><div class="cgoal">${lv.map(n => `<button data-bn="${n}" aria-pressed="${n === S.b.n0}">${n}</button>`).join('')}</div>
+  ${leg ? '' : `<div class="hsec" style="color:inherit">Forme de départ (réussi dès que tu la dépasses)</div><div class="cgoal">${lv.map(n => `<button data-bn="${n}" aria-pressed="${n === S.b.n0}">${n}</button>`).join('')}</div>`}
   <div class="hsec" style="color:inherit">Aide</div><div class="cgoal">${AIDN.map((t, i) => `<button data-baid="${i}" aria-pressed="${i === S.b.aid}">${t}</button>`).join('')}</div>
   <div class="hsec" style="color:inherit">Forme en pointillés</div><div class="cgoal"><button data-bform="1" aria-pressed="${bForm}">${bForm ? 'Visible' : 'Masquée'}</button></div>
-  <p class="small">${cap(AIDD[S.b.aid])}. Vitesse : ${Math.round(P.spd * 100)} %. Elle monte de 15 % après 2 réussites de suite, jusqu’à la vitesse réelle.</p>
-  <div class="cgoal">${buildList().map(s => `<button data-bs="${s.id}" aria-pressed="${s.id === Sc.id}">${s.name}</button>`).join('')}</div>`;
+  <p class="small">${cap(AIDD[S.b.aid])}. Vitesse : ${Math.round(P.spd * 100)} %. Elle monte de 15 % après 2 réussites de suite, jusqu’à la vitesse réelle.${P.best ? ` Record : ${P.best} maillons.` : ''}</p>
+  <div class="cgoal">${buildList().map(s => `<button data-bs="${s.id}" aria-pressed="${!leg && s.id === Sc.id}">${s.name}</button>`).join('')}<button data-bs="${LEG.id}" aria-pressed="${leg}">🏆 ${LEG.name}</button></div>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-bo],[data-baid],[data-bn],[data-brev],[data-bs],[data-bform]'); if (!b) return;
